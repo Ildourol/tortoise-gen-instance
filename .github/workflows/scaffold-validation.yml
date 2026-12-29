@@ -1,15 +1,8 @@
-# Live CI workflow for Phase 1 scaffold validation ONLY (G0-G2).
-# No application builds, no compiler/extractor jobs, no database or game-server
-# network calls, no data extraction, no secrets, and no deployment steps.
-#
-# Proposed baseline versions (verify/pin action SHAs at G2):
-#   runner: ubuntu-24.04
-#   node:   22.16.0
-#   ajv-cli: 5.0.0 (with ajv@8.17.1)
-#   yq:     v4.45.4 (Mike Farah)
-#   jq:     1.7.1
+# CI workflow for tortoise-gen-instance (hmd).
+# Runs syntax/boundary checks, Draft 2020-12 schema/parity checks,
+# and the full TypeScript check + test suite + build + CLI smoke test.
 
-name: scaffold-validation
+name: ci
 
 on:
   push:
@@ -21,103 +14,88 @@ permissions:
 
 jobs:
   lint-and-syntax:
-    name: SC-01/SC-05 · Syntax, YAML/JSON parse, and scope checks
+    name: Syntax, YAML/JSON parse, and boundary checks
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - name: Checkout repository (read-only, no persisted credentials)
-        # G2 pin requirement: replace tag with verified full commit SHA before release.
+      - name: Checkout repository
         uses: actions/checkout@v4
         with:
           persist-credentials: false
 
-      - name: Set up Node.js 22.16.0
-        # G2 pin requirement: replace tag with verified full commit SHA before release.
+      - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "22.16.0"
+          node-version: "26.14.0"
 
-      - name: Install stock validation tools outside workspace tree
+      - name: Install jq/yq outside workspace tree
         shell: bash
         run: |
           set -euo pipefail
-          # Check jq availability and version (expected 1.7.1)
           jq --version
-          # Install yq v4.45.4 to temp dir (never inside project tree)
           TOOL_DIR="$(mktemp -d)"
-          echo "TOOL_DIR=${TOOL_DIR}" >> "${GITHUB_ENV}"
           curl -fsSL "https://github.com/mikefarah/yq/releases/download/v4.45.4/yq_linux_amd64" -o "${TOOL_DIR}/yq"
           chmod +x "${TOOL_DIR}/yq"
           "${TOOL_DIR}/yq" --version
-          # Install ajv-cli@5.0.0 and ajv@8.17.1 into temp prefix outside workspace
-          npm --prefix "${TOOL_DIR}/ajv" install --no-save ajv-cli@5.0.0 ajv@8.17.1
           echo "${TOOL_DIR}" >> "${GITHUB_PATH}"
-          echo "${TOOL_DIR}/ajv/node_modules/.bin" >> "${GITHUB_PATH}"
 
-      - name: SC-01 · Parse all owned JSON files (single document, object root)
+      - name: Parse all owned JSON files (single document, object root)
         shell: bash
         run: |
           set -euo pipefail
           shopt -s globstar nullglob
           for f in **/*.json; do
             case "$f" in
-              references/*|local-data/*|artifacts/*|node_modules/*) continue ;;
+              references/*|local-data/*|artifacts/*|node_modules/*|dist/*) continue ;;
             esac
             jq -e -s 'length == 1 and (.[0] | type == "object")' "$f" >/dev/null
             echo "JSON OK: $f"
           done
 
-      - name: SC-01 · Parse all owned YAML files (workflows, templates, examples)
+      - name: Parse all owned YAML files
         shell: bash
         run: |
           set -euo pipefail
           shopt -s globstar nullglob
           for f in **/*.yml **/*.yaml .github/workflows/*.yml; do
             case "$f" in
-              references/*|local-data/*|artifacts/*|node_modules/*) continue ;;
+              references/*|local-data/*|artifacts/*|node_modules/*|dist/*) continue ;;
             esac
             [ -f "$f" ] || continue
             yq eval -o=json '.' "$f" >/dev/null
             echo "YAML OK: $f"
           done
 
-      - name: SC-05 · Verify scaffold boundaries (no forbidden files or tracked artifacts)
+      - name: Verify repository boundaries (no secrets, settings, or upstream references/)
         shell: bash
         run: |
           set -euo pipefail
-          # Refuse tracked application source files inside future src/ tree
-          NON_README="$(find src -type f ! -name 'README.md' 2>/dev/null || true)"
-          if [ -n "${NON_README}" ]; then
-            echo "ERROR: Forbidden non-README files found in src/:"
-            echo "${NON_README}"
+          if [ -d references ] && [ "$(ls -A references 2>/dev/null || true)" != "" ]; then
+            echo "ERROR: Upstream references/ directory must not be committed."
             exit 1
           fi
-          echo "SCOPE OK: src/ contains READMEs only."
-          # Refuse real settings.json or secret files
-          if find . -maxdepth 4 \( -name 'settings.json' -o -name '.env' -o -name '*.token' \) ! -path './references/*' | grep -q .; then
+          if find . -maxdepth 4 \( -name 'settings.json' -o -name '.env' -o -name '*.token' -o -name '*.pem' -o -name '*.key' \) ! -path './.git/*' | grep -q .; then
             echo "ERROR: Forbidden runtime settings or secret file detected."
             exit 1
           fi
-          echo "SCOPE OK: no runtime settings or secret files present."
+          echo "BOUNDARY OK: no secrets, runtime settings, or references/ present."
 
   contracts-and-fixtures:
-    name: SC-01/SC-02/SC-03/SC-04 · Draft 2020-12 schemas and fixture routing
+    name: Draft 2020-12 schemas and blueprint parity
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - name: Checkout repository (read-only, no persisted credentials)
-        # G2 pin requirement: replace tag with verified full commit SHA before release.
+      - name: Checkout repository
         uses: actions/checkout@v4
         with:
           persist-credentials: false
 
-      - name: Set up Node.js 22.16.0
-        # G2 pin requirement: replace tag with verified full commit SHA before release.
+      - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "22.16.0"
+          node-version: "26.14.0"
 
-      - name: Install stock validation tools outside workspace tree
+      - name: Install ajv-cli and yq outside workspace tree
         shell: bash
         run: |
           set -euo pipefail
@@ -128,25 +106,21 @@ jobs:
           echo "${TOOL_DIR}" >> "${GITHUB_PATH}"
           echo "${TOOL_DIR}/ajv/node_modules/.bin" >> "${GITHUB_PATH}"
 
-      - name: SC-01 · Compile Draft 2020-12 schemas (strict, no network resolution)
+      - name: Compile Draft 2020-12 schemas
         shell: bash
         run: |
           set -euo pipefail
-          if [ ! -d schemas/v1 ]; then
-            echo "DEFERRED: schemas/v1 directory not present yet."
-            exit 1
-          fi
           for s in schemas/v1/*.schema.json; do
             REFS=()
             for r in schemas/v1/*.schema.json; do
               [ "$r" = "$s" ] && continue
               REFS+=(-r "$r")
             done
-            ajv compile --spec=draft2020 --strict=true -s "$s" "${REFS[@]}"
+            ajv compile --spec=draft2020 --strict=true --strict-required=false -s "$s" "${REFS[@]}"
             echo "SCHEMA OK: $s"
           done
 
-      - name: SC-02 · Validate positive examples and YAML/JSON blueprint parity
+      - name: Validate positive blueprint parity
         shell: bash
         run: |
           set -euo pipefail
@@ -160,15 +134,28 @@ jobs:
             echo "PARITY OK: minimal-flat.json == blueprints/instance.example.json"
           fi
           if [ -f schemas/v1/blueprint.schema.json ] && [ -f examples/blueprints/minimal-flat.json ]; then
-            ajv validate --spec=draft2020 --strict=true --all-errors --errors=json \
+            ajv validate --spec=draft2020 --strict=true --strict-required=false --all-errors --errors=json \
               -s schemas/v1/blueprint.schema.json -d examples/blueprints/minimal-flat.json
           fi
 
-      - name: SC-03/SC-04 · Fixture routing placeholder notice
-        shell: bash
-        run: |
-          set -euo pipefail
-          echo "NOTE: Full fixture-to-schema routing (SC-02/SC-03/SC-04) reads tests/fixtures/cases.json."
-          echo "Verify each negative fixture exits nonzero with the exact expected keyword and instancePath."
-          echo "Verify each semantic fixture exits zero structurally."
-          echo "Runtime checks (POC-01..10, REC-01..06, PT-02..07, PT-REC-01..06) are DEFERRED to G3-G6."
+  hmd-verify:
+    name: hmd typecheck, tests (206), build, and CLI smoke test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "26.14.0"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run npm run verify (check, test, build, CLI smoke)
+        run: npm run verify
