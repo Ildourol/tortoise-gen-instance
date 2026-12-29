@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "catalogId": "fixture-vault-catalog",
+  "profileId": "fixture-turtle-7272",
+  "evidenceMode": "synthetic",
+  "sources": [
+    {
+      "id": "syn-archive",
+      "kind": "synthetic",
+      "evidenceId": "ev-syn-src-archive"
+    }
+  ],
+  "entries": [
+    {
+      "id": "vault-hall-wmo",
+      "kind": "wmo",
+      "sourceAlias": "syn-archive",
+      "locator": {
+        "type": "archive-path",
+        "path": "../escape/VaultHall.wmo"
+      },
+      "provenance": {
+        "evidenceId": "ev-syn-wmo-01",
+        "method": "synthetic"
+      },
+      "geometryStatus": "unavailable",
+      "resolutionStatus": "unverified",
+      "details": {
+        "groupStatus": "unverified",
+        "groups": []
+      }
+    }
+  ]
+}

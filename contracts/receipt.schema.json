@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hmd:receipt:1",
+  "title": "Publication Receipt v1",
+  "description": "External trusted publication receipt binding bundleId, manifest SHA-256, and exact manifest byte count.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["bundleId", "manifestSha256", "manifestByteCount"],
+  "properties": {
+    "bundleId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,62}$"
+    },
+    "manifestSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "manifestByteCount": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 268435456
+    }
+  }
+}

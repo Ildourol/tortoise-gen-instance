@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "reportId": "fixture-telemetry-minimal-flat",
+  "runId": "fixture-run-minimal-flat",
+  "subject": {
+    "bundleId": "fixture-vault-bundle",
+    "bundleManifestSha256": "0000000000000000000000000000000000000000000000000000000000000001",
+    "blueprintSha256": "0000000000000000000000000000000000000000000000000000000000000002",
+    "targetProfileId": "fixture-turtle-7272",
+    "targetProfileSha256": "0000000000000000000000000000000000000000000000000000000000000003",
+    "planPath": "playtest/dungeons/minimal-flat.json",
+    "planName": "minimal-flat",
+    "planVersion": 1,
+    "planSha256": "636d33878bf2cdedc59151b3276b9c97691cfdf13ddcb18631f80b0d01108394"
+  },
+  "mode": "leader",
+  "evidenceMode": "synthetic",
+  "coverage": {
+    "pollIntervalMs": 1000,
+    "firstSeq": 0,
+    "lastSeq": 1,
+    "sequenceGaps": 0,
+    "resets": 0,
+    "stalePartyView": false,
+    "droppedObservations": false,
+    "mapsCovered": [60001],
+    "floorsCovered": ["vault-floor-0"],
+    "actorsCovered": ["actor.lead.synthetic"]
+  },
+  "events": [
+    {
+      "eventId": "evt-0001",
+      "seq": 1,
+      "elapsedMs": 1500,
+      "kind": "navigation",
+      "source": "walk_path",
+      "evidenceId": "ev.synthetic.nav.partial-0001",
+      "mapId": 60001,
+      "actorAlias": "actor.lead.synthetic",
+      "legIndex": 0,
+      "planPointer": "/legs/0/to",
+      "floorId": "vault-floor-0",
+      "payload": {
+        "goal": { "x": 122, "y": -192, "z": 25 },
+        "result": "partial",
+        "remainingYards": 4.25,
+        "replans": 2
+      }
+    }
+  ],
+  "checks": [
+    { "checkId": "PT-01", "status": "pending", "reason": "Structural schema checks run at G2; upstream plan-check deferred to G4." },
+    { "checkId": "PT-02", "status": "blocked", "reason": "No G5 isolated test-server approval or attachment performed." },
+    { "checkId": "PT-03", "status": "blocked", "reason": "Requires live portal crossing in an approved G5 run." },
+    { "checkId": "PT-04", "status": "blocked", "reason": "Requires live route and hazard walk on matching mmaps." },
+    { "checkId": "PT-05", "status": "blocked", "reason": "Requires live combat and chest reward observation." },
+    { "checkId": "PT-06", "status": "pending", "reason": "Synthetic feedback mapping illustrated; real coverage requires G5." },
+    { "checkId": "PT-07", "status": "blocked", "reason": "Requires verified teardown after an approved G5 run." }
+  ]
+}

@@ -1,0 +1,66 @@
+# Inactive workflow template: Markdown, syntax, link, and path-scope lint.
+# Mirrors the lint-and-syntax job in .github/workflows/scaffold-validation.yml.
+# NOT active (located outside .github/workflows/). Do not add application builds,
+# runtime dependencies, secrets, or network calls to game/database services.
+
+name: template-scaffold-lint
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint-and-syntax:
+    name: SC-01/SC-05 · Syntax, YAML/JSON parse, and scope lint (TEMPLATE)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository (read-only)
+        # Replace with verified full commit SHA before activating.
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 22.16.0
+        # Replace with verified full commit SHA before activating.
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.16.0"
+
+      - name: Parse owned JSON files (jq 1.7.1)
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s globstar nullglob
+          for f in **/*.json; do
+            case "$f" in
+              references/*|local-data/*|artifacts/*|node_modules/*) continue ;;
+            esac
+            jq -e -s 'length == 1 and (.[0] | type == "object")' "$f" >/dev/null
+          done
+
+      - name: Parse owned YAML files (yq v4.45.4)
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s globstar nullglob
+          for f in **/*.yml **/*.yaml .github/workflows/*.yml; do
+            case "$f" in
+              references/*|local-data/*|artifacts/*|node_modules/*) continue ;;
+            esac
+            [ -f "$f" ] || continue
+            yq eval -o=json '.' "$f" >/dev/null
+          done
+
+      - name: Verify scope exclusions and README-only future src/ tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          NON_README="$(find src -type f ! -name 'README.md' 2>/dev/null || true)"
+          if [ -n "${NON_README}" ]; then
+            echo "ERROR: Non-README files detected in src/:"
+            echo "${NON_README}"
+            exit 1
+          fi

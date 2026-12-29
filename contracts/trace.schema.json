@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hmd:trace:1",
+  "title": "Optimization Trace v1",
+  "description": "Closed revision-1 deterministic optimizer replay trace written outside immutable bundles.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "objectiveRevision",
+    "inputSha256",
+    "profileSha256",
+    "policySha256",
+    "dependencyDigests",
+    "seed",
+    "budgets",
+    "baseline",
+    "iterations",
+    "evaluationsUsed",
+    "best",
+    "eligible",
+    "stopReason"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "objectiveRevision": { "const": 1 },
+    "inputSha256": { "$ref": "#/$defs/sha256" },
+    "profileSha256": { "$ref": "#/$defs/sha256" },
+    "policySha256": { "$ref": "#/$defs/sha256" },
+    "dependencyDigests": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/sha256" }
+    },
+    "seed": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+    "budgets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["iterations", "evaluations"],
+      "properties": {
+        "iterations": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "evaluations": { "type": "integer", "minimum": 1, "maximum": 4096 }
+      }
+    },
+    "baseline": { "$ref": "#/$defs/scoreRecord" },
+    "best": { "$ref": "#/$defs/scoreRecord" },
+    "iterations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["index", "parentSha256", "trials", "selectedOrdinal"],
+        "properties": {
+          "index": { "type": "integer", "minimum": 0 },
+          "parentSha256": { "$ref": "#/$defs/sha256" },
+          "selectedOrdinal": { "type": ["integer", "null"], "minimum": 0 },
+          "trials": {
+            "type": "array",
+            "items": { "$ref": "#/$defs/trialRecord" }
+          }
+        }
+      }
+    },
+    "evaluationsUsed": { "type": "integer", "minimum": 0 },
+    "eligible": { "type": "boolean" },
+    "stopReason": {
+      "type": "string",
+      "enum": ["perfect", "exhausted-frontier", "plateau", "iteration-limit", "evaluation-limit"]
+    }
+  },
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "scoreRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "subjectSha256",
+        "termNumerators",
+        "termDenominators",
+        "activeWeights",
+        "errorIds",
+        "normalizedDeficit",
+        "roundedScoreHundredths",
+        "measurementDigests"
+      ],
+      "properties": {
+        "subjectSha256": { "$ref": "#/$defs/sha256" },
+        "termNumerators": { "type": "array", "items": { "type": ["string", "null"] } },
+        "termDenominators": { "type": "array", "items": { "type": ["string", "null"] } },
+        "activeWeights": { "type": "array", "items": { "type": "integer", "minimum": 0 } },
+        "errorIds": { "type": "array", "items": { "type": "string" } },
+        "normalizedDeficit": { "type": "string", "minLength": 1 },
+        "roundedScoreHundredths": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "measurementDigests": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/sha256" }
+        }
+      }
+    },
+    "trialRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ordinal", "operator", "witnessIds", "candidateSha256", "recheckIds", "decision"],
+      "properties": {
+        "ordinal": { "type": "integer", "minimum": 0 },
+        "operator": { "type": "string", "enum": ["snap", "widen", "split", "smooth", "adjust"] },
+        "witnessIds": { "type": "array", "items": { "type": "string" } },
+        "candidateSha256": { "$ref": "#/$defs/sha256" },
+        "recheckIds": { "type": "array", "items": { "type": "string" } },
+        "score": { "$ref": "#/$defs/scoreRecord" },
+        "rejectionCode": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "decision": { "type": "string", "enum": ["accepted", "rejected", "duplicate"] }
+      }
+    }
+  }
+}

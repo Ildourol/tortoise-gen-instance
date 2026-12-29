@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "feedbackId": "fixture-feedback-minimal-flat",
+  "runId": "fixture-run-minimal-flat",
+  "subject": {
+    "bundleId": "fixture-vault-bundle",
+    "bundleManifestSha256": "0000000000000000000000000000000000000000000000000000000000000001",
+    "blueprintSha256": "0000000000000000000000000000000000000000000000000000000000000002",
+    "targetProfileId": "fixture-turtle-7272",
+    "targetProfileSha256": "0000000000000000000000000000000000000000000000000000000000000003",
+    "planPath": "playtest/dungeons/minimal-flat.json",
+    "planName": "minimal-flat",
+    "planVersion": 1,
+    "planSha256": "636d33878bf2cdedc59151b3276b9c97691cfdf13ddcb18631f80b0d01108394"
+  },
+  "telemetryReportId": "fixture-telemetry-minimal-flat",
+  "telemetrySha256": "a6bc0007ba7f3fab1798d13e028bf56cb4c8d9d7809a522472a0b14655fa2717",
+  "evidenceMode": "synthetic",
+  "findings": [
+    {
+      "code": "PLAYTEST_NAVMESH_FAILURE",
+      "severity": "warning",
+      "status": "open",
+      "planPointer": "/legs/0/to",
+      "blueprintPointer": "/playtest/route/0/to",
+      "candidatePointers": [
+        "/playtest/route/0/to",
+        "/playtest/rooms/0"
+      ],
+      "objectIds": ["vault-route"],
+      "eventIds": ["evt-0001"],
+      "evidenceIds": ["ev.synthetic.nav.partial-0001"],
+      "attribution": "inferred",
+      "reviewOwner": "playtest-runner",
+      "suggestion": "Synthetic route-issue example only. In a real G5 run, confirm mmaps match the bundle digest before reviewing coordinates, floor/collision geometry, or navmesh generation."
+    }
+  ]
+}

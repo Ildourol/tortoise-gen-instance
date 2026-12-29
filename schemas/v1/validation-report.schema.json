@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://headless-map-design.local/schemas/v1/validation-report.schema.json",
+  "title": "Validation Report v1",
+  "description": "Tiered validation check report recording pass, fail, skipped, and blocked outcomes with diagnostic links.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "reportId",
+    "subject",
+    "tier",
+    "evidenceMode",
+    "validator",
+    "checks"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "reportId": {
+      "$ref": "#/$defs/idToken"
+    },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "projectId",
+        "targetProfileId",
+        "subjectSha256"
+      ],
+      "properties": {
+        "projectId": {
+          "$ref": "#/$defs/idToken"
+        },
+        "targetProfileId": {
+          "$ref": "#/$defs/idToken"
+        },
+        "subjectSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "bundleId": {
+          "$ref": "#/$defs/idToken"
+        }
+      }
+    },
+    "tier": {
+      "type": "string",
+      "enum": [
+        "scaffold",
+        "structural",
+        "semantic",
+        "preflight",
+        "future-runtime"
+      ]
+    },
+    "evidenceMode": {
+      "type": "string",
+      "enum": [
+        "synthetic",
+        "observed"
+      ]
+    },
+    "validator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      }
+    },
+    "diagnosticsReportId": {
+      "$ref": "#/$defs/idToken"
+    },
+    "checks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/check"
+      }
+    }
+  },
+  "$defs": {
+    "idToken": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,62}$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "checkId",
+        "status",
+        "expected",
+        "observed"
+      ],
+      "properties": {
+        "checkId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail",
+            "skipped",
+            "blocked"
+          ]
+        },
+        "expected": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "observed": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "evidenceLocator": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "diagnosticCodes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]{0,63}$"
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "skipped",
+              "blocked"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "reason"
+        ]
+      }
+    }
+  }
+}

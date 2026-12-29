@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "reportId": "fixture-vault-diagnostics",
+  "subject": {
+    "kind": "normalized",
+    "canonicalSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+    "projectId": "fixture-vault",
+    "targetProfileId": "fixture-turtle-7272",
+    "bundleId": "fixture-vault-bundle"
+  },
+  "evidenceMode": "synthetic",
+  "phase": "geometry",
+  "counts": {
+    "error": 1,
+    "warning": 1,
+    "info": 0
+  },
+  "findings": [
+    {
+      "code": "GEOMETRY_CLEARANCE",
+      "severity": "error",
+      "phase": "geometry",
+      "message": "Synthetic corridor width sample is below minimum clearance threshold.",
+      "instancePath": "/playtest/route/0/to",
+      "objectId": "vault-hall",
+      "tile": {
+        "tileX": 32,
+        "tileY": 31
+      },
+      "location": {
+        "frame": "blueprint-local",
+        "x": 22,
+        "y": 8,
+        "z": 5,
+        "contextRef": "vault-map"
+      },
+      "evidenceId": "ev-syn-diag-width",
+      "checkId": "POC-03",
+      "measurements": [
+        {
+          "metric": "corridorWidth",
+          "unit": "yards",
+          "actual": 1.19,
+          "threshold": 1.2,
+          "comparison": "gte"
+        }
+      ],
+      "remediation": {
+        "suggestion": "Widen the synthetic passage or adjust placement clearance before requesting emission.",
+        "targetPointer": "/placements/0/position",
+        "recheckId": "POC-03"
+      }
+    },
+    {
+      "code": "GEOMETRY_COLLISION_UNAVAILABLE",
+      "severity": "warning",
+      "phase": "geometry",
+      "message": "Only bounds-only metadata is available for the synthetic WMO placement; solid collision cannot be proved.",
+      "instancePath": "/placements/0/assetId",
+      "objectId": "vault-hall",
+      "tile": {
+        "tileX": 32,
+        "tileY": 31
+      },
+      "evidenceId": "ev-syn-wmo-bounds",
+      "checkId": "POC-03",
+      "remediation": {
+        "suggestion": "Supply verified collision geometry evidence before certifying corridor clearance.",
+        "targetPointer": "/placements/0/assetId",
+        "recheckId": "POC-03"
+      }
+    }
+  ]
+}

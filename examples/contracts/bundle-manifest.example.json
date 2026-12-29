@@ -1,0 +1,250 @@
+{
+  "schemaVersion": 1,
+  "bundleId": "fixture-vault-bundle",
+  "subject": {
+    "projectId": "fixture-vault",
+    "blueprintSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+    "targetProfileId": "fixture-turtle-7272",
+    "targetProfileSha256": "3333333333333333333333333333333333333333333333333333333333333333",
+    "build": 7272,
+    "locale": "enUS"
+  },
+  "generator": {
+    "name": "hmd-scaffold-placeholder",
+    "version": "0.0.0-design-only"
+  },
+  "status": "incomplete",
+  "evidenceMode": "synthetic",
+  "requestedRoles": [
+    "client-adt",
+    "client-wdt",
+    "client-wdl",
+    "client-dbc",
+    "client-mpq",
+    "preview-png",
+    "server-forward-sql",
+    "server-rollback-sql",
+    "server-instance-module",
+    "diagnostics",
+    "validation-report",
+    "turtle-agent-plan"
+  ],
+  "inputs": [
+    {
+      "kind": "blueprint",
+      "id": "fixture-vault",
+      "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+      "sourceAlias": "examples/blueprints/minimal-flat.json",
+      "evidenceId": "ev-syn-input-bp"
+    },
+    {
+      "kind": "profile",
+      "id": "fixture-turtle-7272",
+      "sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+      "sourceAlias": "examples/contracts/target-profile.example.json",
+      "evidenceId": "ev-syn-input-profile"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "client/loose/dbc/map.dbc",
+      "role": "client-dbc",
+      "byteCount": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "placeholder": true
+    },
+    {
+      "path": "client/loose/world/maps/fixturevault/fixturevault.wdt",
+      "role": "client-wdt",
+      "byteCount": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "placeholder": true
+    },
+    {
+      "path": "client/loose/world/maps/fixturevault/fixturevault.wdl",
+      "role": "client-wdl",
+      "byteCount": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "placeholder": true
+    },
+    {
+      "path": "client/loose/world/maps/fixturevault/fixturevault_32_31.adt",
+      "role": "client-adt",
+      "byteCount": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "placeholder": true
+    },
+    {
+      "path": "client/patch/patch-x.mpq",
+      "role": "client-mpq",
+      "byteCount": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "placeholder": true,
+      "archiveMembers": [
+        {
+          "logicalPath": "World/Maps/FixtureVault/FixtureVault_32_31.adt",
+          "loosePath": "client/loose/world/maps/fixturevault/fixturevault_32_31.adt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "path": "playtest/dungeons/minimal-flat.json",
+      "role": "turtle-agent-plan",
+      "byteCount": 1121,
+      "sha256": "636d33878bf2cdedc59151b3276b9c97691cfdf13ddcb18631f80b0d01108394",
+      "placeholder": true
+    },
+    {
+      "path": "preview/topdown.png",
+      "role": "preview-png",
+      "byteCount": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "placeholder": true,
+      "preview": {
+        "widthPx": 16,
+        "heightPx": 16,
+        "contentRect": {
+          "x": 0,
+          "y": 0,
+          "width": 16,
+          "height": 16
+        },
+        "originE": 180,
+        "originN": 144,
+        "yardsPerPixel": 2,
+        "elevationMinYards": 25,
+        "elevationMaxYards": 25,
+        "frameId": "coord-05-synthetic",
+        "paletteVersion": "v1-synthetic",
+        "layers": [
+          {
+            "name": "heightmap",
+            "status": "rendered"
+          },
+          {
+            "name": "water-mask",
+            "status": "empty"
+          },
+          {
+            "name": "wmo-footprints",
+            "status": "blocked"
+          },
+          {
+            "name": "m2-markers",
+            "status": "empty"
+          },
+          {
+            "name": "portal-chest-markers",
+            "status": "rendered"
+          },
+          {
+            "name": "spawns-patrols",
+            "status": "rendered"
+          },
+          {
+            "name": "corridor-diagnostics",
+            "status": "blocked"
+          },
+          {
+            "name": "legend",
+            "status": "rendered"
+          }
+        ]
+      }
+    },
+    {
+      "path": "reports/diagnostics.json",
+      "role": "diagnostics",
+      "byteCount": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "placeholder": true
+    },
+    {
+      "path": "reports/validation-report.json",
+      "role": "validation-report",
+      "byteCount": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "placeholder": true
+    },
+    {
+      "path": "server/module/instance-fixture-vault.md",
+      "role": "server-instance-module",
+      "byteCount": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "placeholder": true
+    },
+    {
+      "path": "server/sql/fixture-vault-forward.sql",
+      "role": "server-forward-sql",
+      "byteCount": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "placeholder": true,
+      "pairId": "fixture-vault-sql-pair"
+    },
+    {
+      "path": "server/sql/fixture-vault-rollback.sql",
+      "role": "server-rollback-sql",
+      "byteCount": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "placeholder": true,
+      "pairId": "fixture-vault-sql-pair"
+    }
+  ],
+  "rollbackPairs": [
+    {
+      "id": "fixture-vault-sql-pair",
+      "forwardPath": "server/sql/fixture-vault-forward.sql",
+      "rollbackPath": "server/sql/fixture-vault-rollback.sql",
+      "dialectId": "vmangos-unverified",
+      "ownershipRef": "fixture-vault-ownership"
+    }
+  ],
+  "playtest": {
+    "planPath": "playtest/dungeons/minimal-flat.json",
+    "planName": "minimal-flat",
+    "planVersion": 1,
+    "mapId": 60001,
+    "agentRevision": "b52ca58c297e00ecfc3ca741b9412360f5195e7d",
+    "profileCapabilityId": "turtle-agent-dungeon-v1",
+    "transformId": "coord-01-candidate",
+    "bindings": [
+      {
+        "planPointer": "/avoid/0",
+        "blueprintPointer": "/playtest/hazards/0",
+        "objectId": "fixture-hazard"
+      },
+      {
+        "planPointer": "/entrance",
+        "blueprintPointer": "/portals/0/destination",
+        "objectId": "vault-entry"
+      },
+      {
+        "planPointer": "/legs/0/after_boss/0/loot_object/expect_item",
+        "blueprintPointer": "/lootTables/0/entries/0",
+        "objectId": "vault-reward",
+        "relatedObjectIds": [
+          "vault-chest",
+          "vault-loot"
+        ]
+      },
+      {
+        "planPointer": "/legs/0/boss",
+        "blueprintPointer": "/encounters/0/boss",
+        "objectId": "vault-keeper",
+        "relatedObjectIds": [
+          "vault-encounter"
+        ]
+      },
+      {
+        "planPointer": "/portal",
+        "blueprintPointer": "/portals/0",
+        "objectId": "vault-entry"
+      }
+    ]
+  },
+  "reports": {
+    "diagnosticsPath": "reports/diagnostics.json",
+    "validationReportPath": "reports/validation-report.json"
+  }
+}

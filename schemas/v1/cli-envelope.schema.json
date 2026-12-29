@@ -1,0 +1,800 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://headless-map-design.local/schemas/v1/cli-envelope.schema.json",
+  "title": "HMD CLI Envelope v1",
+  "description": "Closed single-emitter wire envelope for the future hmd CLI (success, projected success, and error variants).",
+  "type": "object",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/successEnvelope"
+    },
+    {
+      "$ref": "#/$defs/errorEnvelope"
+    }
+  ],
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "jsonPointer": {
+      "type": "string",
+      "pattern": "^(?:/(?:[^~/]|~[01])*)*$"
+    },
+    "commandName": {
+      "type": "string",
+      "enum": [
+        "",
+        "doctor",
+        "schema",
+        "validate",
+        "plan",
+        "preview",
+        "compile",
+        "export",
+        "rollback",
+        "playtest"
+      ]
+    },
+    "query": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "schemaName": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "blueprintAlias": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "targetProfileId": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,62}$"
+            },
+            "catalogAlias": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "allocationAlias": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "baseAlias": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "bundleAlias": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "runnerAlias": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "tier": {
+              "type": "string",
+              "enum": [
+                "structural",
+                "semantic",
+                "preflight"
+              ]
+            },
+            "pairId": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,62}$"
+            },
+            "planSha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "manifestSha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "dryRun": {
+              "type": "boolean"
+            },
+            "profile": {
+              "type": "string",
+              "enum": [
+                "agent",
+                "human"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidenceMode",
+        "toolVersion",
+        "fields_missing",
+        "compacted_paths",
+        "projected"
+      ],
+      "properties": {
+        "evidenceMode": {
+          "type": "string",
+          "enum": [
+            "synthetic",
+            "observed"
+          ]
+        },
+        "toolVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "subjectDigests": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "blueprintSha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "targetProfileSha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "planSha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "manifestSha256": {
+              "$ref": "#/$defs/sha256"
+            }
+          }
+        },
+        "fields_missing": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "uniqueItems": true
+        },
+        "compacted_paths": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "uniqueItems": true
+        },
+        "projected": {
+          "type": "boolean"
+        }
+      }
+    },
+    "errorDetail": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "checkId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "diagnosticCode": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]{0,63}$"
+        },
+        "instancePath": {
+          "$ref": "#/$defs/jsonPointer"
+        },
+        "missingFields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "globalFlag": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "retryable": {
+          "type": "boolean"
+        }
+      }
+    },
+    "errorObject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "enum": [
+            "internal_error",
+            "io_failed",
+            "verification_failed",
+            "publish_failed",
+            "invalid_argument",
+            "invalid_blueprint",
+            "missing_fields",
+            "validation_failed",
+            "auth_failed",
+            "scope_refused",
+            "not_found",
+            "timeout",
+            "upstream_error",
+            "capability_blocked",
+            "fingerprint_mismatch",
+            "ownership_conflict",
+            "destination_exists"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10000
+        },
+        "details": {
+          "$ref": "#/$defs/errorDetail"
+        }
+      }
+    },
+    "capabilitiesData": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "availableCommands",
+        "installedTools"
+      ],
+      "properties": {
+        "availableCommands": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          }
+        },
+        "installedTools": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "available"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "available": {
+                "type": "boolean"
+              },
+              "version": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            }
+          }
+        }
+      }
+    },
+    "schemaData": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaName",
+        "schemaId",
+        "sha256"
+      ],
+      "properties": {
+        "schemaName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "schemaId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "schema": {
+          "type": "object"
+        }
+      }
+    },
+    "validationData": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tier",
+        "status",
+        "reportId"
+      ],
+      "properties": {
+        "tier": {
+          "type": "string",
+          "enum": [
+            "structural",
+            "semantic",
+            "preflight"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail",
+            "blocked"
+          ]
+        },
+        "reportId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,62}$"
+        },
+        "diagnosticsRef": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "validationReportRef": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      }
+    },
+    "buildPlanBlocker": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "instancePath",
+        "checkId"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]{0,63}$"
+        },
+        "instancePath": {
+          "$ref": "#/$defs/jsonPointer"
+        },
+        "checkId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      }
+    },
+    "buildPlanData": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ready": {
+          "type": "boolean"
+        },
+        "blockers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/buildPlanBlocker"
+          }
+        },
+        "plan": {
+          "$ref": "https://headless-map-design.local/schemas/v1/build-plan.schema.json"
+        },
+        "planSha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      },
+      "minProperties": 1
+    },
+    "previewData": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dryRun",
+        "previewPath",
+        "diagnosticsRef"
+      ],
+      "properties": {
+        "dryRun": {
+          "type": "boolean"
+        },
+        "previewPath": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "previewSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "diagnosticsRef": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      }
+    },
+    "bundleData": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dryRun",
+        "bundleId",
+        "status",
+        "manifestPath"
+      ],
+      "properties": {
+        "dryRun": {
+          "type": "boolean"
+        },
+        "bundleId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,62}$"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "complete",
+            "incomplete",
+            "failed"
+          ]
+        },
+        "manifestPath": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "manifestSha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "exportData": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dryRun",
+        "manifestSha256",
+        "copiedCount"
+      ],
+      "properties": {
+        "dryRun": {
+          "type": "boolean"
+        },
+        "manifestSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "destinationAlias": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "copiedCount": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "rollbackReviewData": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pairId",
+        "manifestSha256",
+        "ready",
+        "blockers"
+      ],
+      "properties": {
+        "pairId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,62}$"
+        },
+        "manifestSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "ready": {
+          "type": "boolean"
+        },
+        "blockers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/buildPlanBlocker"
+          }
+        }
+      }
+    },
+    "playtestReviewData": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "manifestSha256",
+        "eligible",
+        "blockers"
+      ],
+      "properties": {
+        "manifestSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "eligible": {
+          "type": "boolean"
+        },
+        "planSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "blockers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/buildPlanBlocker"
+          }
+        }
+      }
+    },
+    "successEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ok",
+        "provider",
+        "command",
+        "kind",
+        "schema_version",
+        "query",
+        "provenance",
+        "data"
+      ],
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "provider": {
+          "const": "hmd"
+        },
+        "command": {
+          "$ref": "#/$defs/commandName"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "capabilities",
+            "schema",
+            "validation",
+            "build_plan",
+            "preview",
+            "bundle",
+            "export",
+            "rollback_review",
+            "playtest_review"
+          ]
+        },
+        "schema_version": {
+          "const": "1"
+        },
+        "query": {
+          "$ref": "#/$defs/query"
+        },
+        "provenance": {
+          "$ref": "#/$defs/provenance"
+        },
+        "data": {
+          "type": "object"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "capabilities"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/capabilitiesData"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "schema"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/schemaData"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "validation"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/validationData"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "build_plan"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/buildPlanData"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "preview"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/previewData"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "bundle"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/bundleData"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "export"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/exportData"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "rollback_review"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/rollbackReviewData"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "playtest_review"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/playtestReviewData"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "errorEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ok",
+        "provider",
+        "command",
+        "kind",
+        "schema_version",
+        "query",
+        "provenance",
+        "data",
+        "error"
+      ],
+      "properties": {
+        "ok": {
+          "const": false
+        },
+        "provider": {
+          "const": "hmd"
+        },
+        "command": {
+          "$ref": "#/$defs/commandName"
+        },
+        "kind": {
+          "const": "error"
+        },
+        "schema_version": {
+          "const": "1"
+        },
+        "query": {
+          "$ref": "#/$defs/query"
+        },
+        "provenance": {
+          "$ref": "#/$defs/provenance"
+        },
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "maxProperties": 0
+        },
+        "error": {
+          "$ref": "#/$defs/errorObject"
+        }
+      }
+    }
+  }
+}

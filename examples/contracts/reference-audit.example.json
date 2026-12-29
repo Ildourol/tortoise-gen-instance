@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "repoKey": "turtle-agent",
+  "sourceUrl": "https://gitlab.com/tortoisebots/turtle-agent.git",
+  "expectedPrefix": "b52ca58",
+  "observedCommit": "b52ca58c297e00ecfc3ca741b9412360f5195e7d",
+  "licenseComponents": [
+    {
+      "component": "turtle-agent",
+      "path": "LICENSE",
+      "spdx": "AGPL-3.0-or-later",
+      "disposition": "copyleft-review",
+      "integrationMode": "subprocess",
+      "evidenceLocator": "references/turtle-agent/LICENSE"
+    }
+  ],
+  "claims": [
+    {
+      "id": "TA-PLAN-01",
+      "profile": "turtle-7272",
+      "operation": "cli-contract",
+      "pathOrSymbol": "internal/dungeon/plan.go",
+      "evidenceLevel": "source-inspected",
+      "summary": "Pinned revision consumes version 1 dungeon JSON plan over an external subprocess boundary.",
+      "reuseStatus": "reference-only"
+    }
+  ],
+  "unresolvedItems": [
+    "No G4 build or G5 isolated test-server execution has been authorized.",
+    "Review agent-wow MIT portions, Detour zlib portions, addon material, and data sources separately."
+  ]
+}

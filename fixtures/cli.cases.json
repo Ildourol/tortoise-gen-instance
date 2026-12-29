@@ -1,0 +1,167 @@
+{
+  "schemaVersion": 1,
+  "cases": [
+    {
+      "id": "CLI-DOCTOR",
+      "tier": "future-runtime",
+      "subjectPath": "schemas/v1/cli-envelope.schema.json",
+      "setup": "hmd doctor",
+      "expected": "stdout single JSON envelope, stderr empty, exit 0, kind=capabilities, read-only metadata only.",
+      "owner": "build-steward",
+      "checkId": "SC-01"
+    },
+    {
+      "id": "CLI-SCHEMA",
+      "tier": "future-runtime",
+      "subjectPath": "schemas/v1/blueprint.schema.json",
+      "setup": "hmd --pretty schema --name blueprint",
+      "expected": "stdout pretty-printed JSON envelope, stderr empty, exit 0, kind=schema with local schemaId and sha256.",
+      "owner": "build-steward",
+      "checkId": "SC-01"
+    },
+    {
+      "id": "CLI-VALIDATE",
+      "tier": "future-runtime",
+      "subjectPath": "examples/blueprints/minimal-flat.json",
+      "setup": "hmd validate --blueprint examples/blueprints/minimal-flat.json --target examples/contracts/target-profile.example.json --catalog examples/contracts/asset-catalog.example.json --allocation examples/contracts/id-allocation.example.json --tier structural",
+      "expected": "stdout envelope, stderr empty, exit 0, kind=validation, no filesystem writes.",
+      "owner": "blueprint-schema-architect",
+      "checkId": "SC-02"
+    },
+    {
+      "id": "CLI-PLAN-PROJECTED",
+      "tier": "future-runtime",
+      "subjectPath": "fixtures/cli-projection.example.json",
+      "setup": "hmd --fields data.ready,data.blockers --fields-strict plan --blueprint blueprints/world.example.json --target examples/contracts/target-profile.example.json --catalog examples/contracts/asset-catalog.example.json --allocation examples/contracts/id-allocation.example.json",
+      "expected": "stdout envelope, stderr empty, exit 0, kind=build_plan, provenance.projected=true, data.ready=false, data.blockers present.",
+      "owner": "blueprint-schema-architect",
+      "checkId": "SC-02"
+    },
+    {
+      "id": "CLI-PREVIEW-DRYRUN",
+      "tier": "future-runtime",
+      "subjectPath": "schemas/v1/cli-envelope.schema.json",
+      "setup": "hmd preview --blueprint blueprints/world.example.json --target examples/contracts/target-profile.example.json --catalog examples/contracts/asset-catalog.example.json --allocation examples/contracts/id-allocation.example.json --out out/preview --dry-run",
+      "expected": "stdout envelope, stderr empty, exit 0 or 6 when blocked, kind=preview, data.dryRun=true, no filesystem mutations.",
+      "owner": "build-steward",
+      "checkId": "POC-04"
+    },
+    {
+      "id": "CLI-COMPILE-BLOCKED",
+      "tier": "future-runtime",
+      "subjectPath": "schemas/v1/cli-envelope.schema.json",
+      "setup": "hmd compile --blueprint blueprints/world.example.json --target examples/contracts/target-profile.example.json --catalog examples/contracts/asset-catalog.example.json --allocation examples/contracts/id-allocation.example.json --plan-sha256 5555555555555555555555555555555555555555555555555555555555555555 --out out/bundle",
+      "expected": "stderr error envelope, stdout empty, exit 6, code=capability_blocked or fingerprint_mismatch, no partial bundle.",
+      "owner": "build-steward",
+      "checkId": "POC-05"
+    },
+    {
+      "id": "CLI-EXPORT-DEST-EXISTS",
+      "tier": "future-runtime",
+      "subjectPath": "schemas/v1/cli-envelope.schema.json",
+      "setup": "hmd export --bundle out/bundle --manifest-sha256 1111111111111111111111111111111111111111111111111111111111111111 --out existing/dir",
+      "expected": "stderr error envelope, stdout empty, exit 6, code=destination_exists, existing directory untouched.",
+      "owner": "build-steward",
+      "checkId": "POC-05"
+    },
+    {
+      "id": "CLI-ROLLBACK-REVIEW",
+      "tier": "future-runtime",
+      "subjectPath": "schemas/v1/cli-envelope.schema.json",
+      "setup": "hmd rollback --bundle out/bundle --manifest-sha256 1111111111111111111111111111111111111111111111111111111111111111 --pair fixture-vault-sql-pair",
+      "expected": "stdout envelope, stderr empty, exit 0, kind=rollback_review, read-only precondition report with no DB connection.",
+      "owner": "server-sql-script-specialist",
+      "checkId": "POC-09"
+    },
+    {
+      "id": "CLI-PLAYTEST-REVIEW",
+      "tier": "future-runtime",
+      "subjectPath": "schemas/v1/cli-envelope.schema.json",
+      "setup": "hmd playtest --bundle out/bundle --manifest-sha256 1111111111111111111111111111111111111111111111111111111111111111 --runner examples/playtest/attached-runner-config.example.json",
+      "expected": "stdout envelope, stderr empty, exit 0 or 3/6 when blocked, kind=playtest_review, never spawns turtle-agent or calls RPC.",
+      "owner": "playtest-runner",
+      "checkId": "PT-01"
+    },
+    {
+      "id": "CLI-EXIT1-INTERNAL",
+      "tier": "future-runtime",
+      "subjectPath": "schemas/v1/cli-envelope.schema.json",
+      "setup": "Simulated internal_error / io_failed / verification_failed / publish_failed.",
+      "expected": "stderr single compact JSON envelope, stdout empty, exit 1, kind=error, data={}.",
+      "owner": "build-steward",
+      "checkId": "SC-01"
+    },
+    {
+      "id": "CLI-EXIT2-MISPLACED-GLOBAL",
+      "tier": "future-runtime",
+      "subjectPath": "fixtures/cli-failure.example.json",
+      "setup": "hmd plan --pretty",
+      "expected": "stderr single compact JSON envelope, stdout empty, exit 2, code=invalid_argument, details.globalFlag=--pretty.",
+      "owner": "build-steward",
+      "checkId": "SC-01"
+    },
+    {
+      "id": "CLI-EXIT2-STRICT-MISSING-FIELD",
+      "tier": "future-runtime",
+      "subjectPath": "schemas/v1/cli-envelope.schema.json",
+      "setup": "hmd --fields data.nonexistent --fields-strict doctor",
+      "expected": "stderr error envelope, stdout empty, exit 2, code=missing_fields, details.missingFields lists data.nonexistent.",
+      "owner": "build-steward",
+      "checkId": "SC-01"
+    },
+    {
+      "id": "CLI-EXIT3-SCOPE-REFUSED",
+      "tier": "future-runtime",
+      "subjectPath": "schemas/v1/cli-envelope.schema.json",
+      "setup": "Simulated auth_failed or scope_refused request.",
+      "expected": "stderr error envelope, stdout empty, exit 3, code=scope_refused or auth_failed, no side effects.",
+      "owner": "governance",
+      "checkId": "PT-02"
+    },
+    {
+      "id": "CLI-EXIT4-NOT-FOUND",
+      "tier": "future-runtime",
+      "subjectPath": "schemas/v1/cli-envelope.schema.json",
+      "setup": "hmd validate --blueprint missing.json --target t.json --catalog c.json --allocation a.json --tier structural",
+      "expected": "stderr error envelope, stdout empty, exit 4, code=not_found, no raw host path leaked.",
+      "owner": "build-steward",
+      "checkId": "SC-01"
+    },
+    {
+      "id": "CLI-EXIT5-UPSTREAM-TIMEOUT",
+      "tier": "future-runtime",
+      "subjectPath": "schemas/v1/cli-envelope.schema.json",
+      "setup": "Reserved controller timeout or upstream_error response.",
+      "expected": "stderr error envelope, stdout empty, exit 5, code=timeout or upstream_error.",
+      "owner": "playtest-runner",
+      "checkId": "PT-REC-04"
+    },
+    {
+      "id": "CLI-FIELDS-LIST-NONSTRICT",
+      "tier": "future-runtime",
+      "subjectPath": "schemas/v1/cli-envelope.schema.json",
+      "setup": "hmd --fields data.ready --fields data.missing doctor",
+      "expected": "stdout envelope, exit 0, provenance.projected=true, provenance.fields_missing includes data.missing.",
+      "owner": "build-steward",
+      "checkId": "SC-01"
+    },
+    {
+      "id": "CLI-COMPACT-AND-PRETTY",
+      "tier": "future-runtime",
+      "subjectPath": "schemas/v1/cli-envelope.schema.json",
+      "setup": "hmd --compact --compact-max-chars 80 --pretty doctor",
+      "expected": "stdout pretty-printed whitespace with only display prose truncated to <=80 chars and compacted_paths recorded; IDs/digests/codes untouched.",
+      "owner": "build-steward",
+      "checkId": "SC-01"
+    },
+    {
+      "id": "CLI-REDACTION-AND-UNTOUCHED-FAILURE",
+      "tier": "future-runtime",
+      "subjectPath": "fixtures/cli-failure.example.json",
+      "setup": "Failure invocation with --fields and --compact enabled.",
+      "expected": "Failure envelope is never projected; no secrets, raw paths, settings, stacks, or private params echoed.",
+      "owner": "governance",
+      "checkId": "SC-01"
+    }
+  ]
+}

@@ -1,0 +1,237 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:project-headless-map-design:schema:v1:playtest-run-manifest",
+  "title": "Playtest Run Manifest (v1)",
+  "description": "External run manifest linking an immutable published bundle and plan digest to a future attached turtle-agent execution, its checkpoints, outcome, cleanup proof, and sanitized report references.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "runId",
+    "evidenceMode",
+    "subject",
+    "runner",
+    "target",
+    "approval",
+    "budgets",
+    "checkpoints",
+    "outcome",
+    "cleanup",
+    "reports"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "runId": {
+      "$ref": "#/$defs/idToken"
+    },
+    "evidenceMode": {
+      "type": "string",
+      "enum": ["synthetic", "observed"]
+    },
+    "subject": {
+      "$ref": "#/$defs/subject"
+    },
+    "runner": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "agentRevision",
+        "binarySha256",
+        "loginBuild",
+        "worldBuild",
+        "slotAlias",
+        "leaseAlias",
+        "processRef",
+        "mode",
+        "cgoNavmesh",
+        "features"
+      ],
+      "properties": {
+        "agentRevision": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "binarySha256": { "$ref": "#/$defs/sha256" },
+        "loginBuild": { "type": "integer", "minimum": 1, "maximum": 4294967295 },
+        "worldBuild": { "type": "integer", "minimum": 1, "maximum": 4294967295 },
+        "slotAlias": { "$ref": "#/$defs/opaqueAlias" },
+        "leaseAlias": { "$ref": "#/$defs/opaqueAlias" },
+        "processRef": { "$ref": "#/$defs/opaqueAlias" },
+        "mode": { "type": "string", "enum": ["leader", "commander"] },
+        "cgoNavmesh": { "type": "boolean" },
+        "features": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 64 }
+        }
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "serverAlias",
+        "coreRevisionSha256",
+        "serverSchemaSha256",
+        "mapId",
+        "navigationSha256",
+        "instanceAlias"
+      ],
+      "properties": {
+        "serverAlias": { "$ref": "#/$defs/idToken" },
+        "coreRevisionSha256": { "$ref": "#/$defs/sha256" },
+        "serverSchemaSha256": { "$ref": "#/$defs/sha256" },
+        "mapId": { "type": "integer", "minimum": 1, "maximum": 4294967295 },
+        "navigationSha256": { "$ref": "#/$defs/sha256" },
+        "instanceAlias": { "$ref": "#/$defs/opaqueAlias" }
+      }
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["approvalId", "scopeRef", "status", "expiresAt"],
+      "properties": {
+        "approvalId": { "$ref": "#/$defs/idToken" },
+        "scopeRef": { "$ref": "#/$defs/opaqueAlias" },
+        "status": { "type": "string", "enum": ["pending", "approved", "expired", "refused"] },
+        "expiresAt": { "type": ["string", "null"], "maxLength": 40 }
+      }
+    },
+    "budgets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rpcTimeoutMs",
+        "navTimeoutMs",
+        "combatTimeoutMs",
+        "runTimeoutMs",
+        "maxEventPages"
+      ],
+      "properties": {
+        "rpcTimeoutMs": { "type": "integer", "minimum": 1000, "maximum": 120000 },
+        "navTimeoutMs": { "type": "integer", "minimum": 5000, "maximum": 600000 },
+        "combatTimeoutMs": { "type": "integer", "minimum": 10000, "maximum": 1200000 },
+        "runTimeoutMs": { "type": "integer", "minimum": 30000, "maximum": 3600000 },
+        "maxEventPages": { "type": "integer", "minimum": 1, "maximum": 10000 }
+      }
+    },
+    "checkpoints": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "offlineCheck",
+        "staged",
+        "attached",
+        "ready",
+        "mapped",
+        "combat",
+        "terminal",
+        "cleanup"
+      ],
+      "properties": {
+        "offlineCheck": { "$ref": "#/$defs/checkpoint" },
+        "staged": { "$ref": "#/$defs/checkpoint" },
+        "attached": { "$ref": "#/$defs/checkpoint" },
+        "ready": { "$ref": "#/$defs/checkpoint" },
+        "mapped": { "$ref": "#/$defs/checkpoint" },
+        "combat": { "$ref": "#/$defs/checkpoint" },
+        "terminal": { "$ref": "#/$defs/checkpoint" },
+        "cleanup": { "$ref": "#/$defs/checkpoint" }
+      }
+    },
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "running",
+        "passed",
+        "failed",
+        "blocked",
+        "cancelled",
+        "inconclusive"
+      ]
+    },
+    "cleanup": {
+      "type": "string",
+      "enum": ["pending", "verified", "blocked"]
+    },
+    "reports": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "telemetryPath": { "type": "string", "pattern": "^[a-z0-9._/-]{1,160}$" },
+        "telemetrySha256": { "$ref": "#/$defs/sha256" },
+        "feedbackPath": { "type": "string", "pattern": "^[a-z0-9._/-]{1,160}$" },
+        "feedbackSha256": { "$ref": "#/$defs/sha256" },
+        "blockedReason": { "type": "string", "minLength": 1, "maxLength": 400 }
+      }
+    }
+  },
+  "$defs": {
+    "idToken": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,62}$"
+    },
+    "opaqueAlias": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9._-]{0,79}$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bundleId",
+        "bundleManifestSha256",
+        "blueprintSha256",
+        "targetProfileId",
+        "targetProfileSha256",
+        "planPath",
+        "planName",
+        "planVersion",
+        "planSha256"
+      ],
+      "properties": {
+        "bundleId": { "$ref": "#/$defs/idToken" },
+        "bundleManifestSha256": { "$ref": "#/$defs/sha256" },
+        "blueprintSha256": { "$ref": "#/$defs/sha256" },
+        "targetProfileId": { "$ref": "#/$defs/idToken" },
+        "targetProfileSha256": { "$ref": "#/$defs/sha256" },
+        "planPath": {
+          "type": "string",
+          "pattern": "^playtest/dungeons/[a-z0-9_-]{1,40}\\.json$"
+        },
+        "planName": {
+          "type": "string",
+          "pattern": "^[a-z0-9_-]{1,40}$"
+        },
+        "planVersion": {
+          "type": "integer",
+          "const": 1
+        },
+        "planSha256": { "$ref": "#/$defs/sha256" }
+      }
+    },
+    "checkpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "timestamp"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["pending", "passed", "failed", "blocked", "skipped"]
+        },
+        "timestamp": {
+          "type": ["string", "null"],
+          "maxLength": 40
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 280
+        }
+      }
+    }
+  }
+}

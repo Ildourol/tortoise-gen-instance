@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hmd:profile:1",
+  "title": "Profile Descriptor Supplement v1",
+  "description": "Versioned feature, transform, movement envelope, and format descriptor supplement to target-profile v1.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "profileId",
+    "targetProfileId",
+    "evidenceMode",
+    "transform",
+    "movement",
+    "features",
+    "descriptors"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "profileId": { "$ref": "#/$defs/idToken" },
+    "targetProfileId": { "$ref": "#/$defs/idToken" },
+    "evidenceMode": { "type": "string", "enum": ["synthetic", "observed"] },
+    "transform": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "originTileYards", "tileYards", "chunkYards", "yawConvention", "status"],
+      "properties": {
+        "id": { "$ref": "#/$defs/idToken" },
+        "originTileYards": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "tileYards": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "chunkYards": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "yawConvention": { "type": "string", "enum": ["ccw-z-up", "cw-z-up"] },
+        "status": { "type": "string", "enum": ["synthetic", "verified", "unverified"] }
+      }
+    },
+    "movement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["radiusYards", "sideMarginYards", "heightYards", "headMarginYards", "maxStepYards", "maxGrade"],
+      "properties": {
+        "radiusYards": { "type": "number", "exclusiveMinimum": 0 },
+        "sideMarginYards": { "type": "number", "minimum": 0 },
+        "heightYards": { "type": "number", "exclusiveMinimum": 0 },
+        "headMarginYards": { "type": "number", "minimum": 0 },
+        "maxStepYards": { "type": "number", "minimum": 0 },
+        "maxGrade": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "features": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["enabled", "status", "evidenceId"],
+        "properties": {
+          "enabled": { "type": "boolean" },
+          "status": { "type": "string", "enum": ["synthetic", "verified", "unverified", "blocked"] },
+          "evidenceId": { "type": "string", "minLength": 1, "maxLength": 64 }
+        }
+      }
+    },
+    "descriptors": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["revision", "sha256"],
+        "properties": {
+          "revision": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "sha256": { "$ref": "#/$defs/sha256" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "idToken": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,62}$" },
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  }
+}

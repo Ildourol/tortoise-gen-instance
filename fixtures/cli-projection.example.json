@@ -1,0 +1,36 @@
+{
+  "ok": true,
+  "provider": "hmd",
+  "command": "plan",
+  "kind": "build_plan",
+  "schema_version": "1",
+  "query": {
+    "blueprintAlias": "blueprints/world.example.json",
+    "targetProfileId": "fixture-turtle-7272",
+    "catalogAlias": "examples/contracts/asset-catalog.example.json",
+    "allocationAlias": "examples/contracts/id-allocation.example.json",
+    "profile": "agent"
+  },
+  "provenance": {
+    "evidenceMode": "synthetic",
+    "toolVersion": "0.0.0-design-only",
+    "subjectDigests": {
+      "blueprintSha256": "4444444444444444444444444444444444444444444444444444444444444444",
+      "targetProfileSha256": "3333333333333333333333333333333333333333333333333333333333333333",
+      "planSha256": "5555555555555555555555555555555555555555555555555555555555555555"
+    },
+    "fields_missing": [],
+    "compacted_paths": [],
+    "projected": true
+  },
+  "data": {
+    "ready": false,
+    "blockers": [
+      {
+        "code": "TARGET_PROFILE_UNVERIFIED",
+        "instancePath": "/targetProfileId",
+        "checkId": "POC-01"
+      }
+    ]
+  }
+}

@@ -1,0 +1,167 @@
+{
+  "schemaVersion": 1,
+  "status": "design-only",
+  "toolchain": null,
+  "note": "Inert solution dependency graph placeholder. No executable commands, build targets, runtime packages, or lockfiles.",
+  "dependencyEdges": [
+    {
+      "from": "cli",
+      "to": "compiler",
+      "entryGate": "G4",
+      "checks": ["SC-01", "POC-05"]
+    },
+    {
+      "from": "compiler",
+      "to": "assets",
+      "entryGate": "G4",
+      "checks": ["POC-01"]
+    },
+    {
+      "from": "compiler",
+      "to": "geometry",
+      "entryGate": "G4",
+      "checks": ["POC-03"]
+    },
+    {
+      "from": "compiler",
+      "to": "preview",
+      "entryGate": "G4",
+      "checks": ["POC-04"]
+    },
+    {
+      "from": "compiler",
+      "to": "server-export",
+      "entryGate": "G4",
+      "checks": ["POC-06", "REC-02", "REC-03"]
+    },
+    {
+      "from": "compiler",
+      "to": "packaging",
+      "entryGate": "G4",
+      "checks": ["POC-05", "REC-01"]
+    },
+    {
+      "from": "compiler",
+      "to": "playtest",
+      "entryGate": "G4",
+      "checks": ["PT-01", "POC-10"]
+    },
+    {
+      "from": "assets",
+      "to": "formats",
+      "entryGate": "G4",
+      "checks": ["POC-01", "POC-02"]
+    },
+    {
+      "from": "formats",
+      "to": "formats-adt",
+      "entryGate": "G4",
+      "checks": ["POC-02"]
+    },
+    {
+      "from": "formats",
+      "to": "formats-wdt",
+      "entryGate": "G4",
+      "checks": ["POC-02"]
+    },
+    {
+      "from": "formats",
+      "to": "formats-wdl",
+      "entryGate": "G4",
+      "checks": ["POC-02"]
+    },
+    {
+      "from": "formats",
+      "to": "formats-dbc",
+      "entryGate": "G4",
+      "checks": ["POC-02", "REC-05"]
+    },
+    {
+      "from": "formats",
+      "to": "formats-mpq",
+      "entryGate": "G4",
+      "checks": ["POC-05", "REC-04"]
+    },
+    {
+      "from": "formats",
+      "to": "formats-wmo",
+      "entryGate": "G4",
+      "checks": ["POC-03"]
+    },
+    {
+      "from": "formats",
+      "to": "formats-m2",
+      "entryGate": "G4",
+      "checks": ["POC-01"]
+    },
+    {
+      "from": "geometry",
+      "to": "formats-wmo",
+      "entryGate": "G4",
+      "checks": ["POC-03"]
+    },
+    {
+      "from": "geometry",
+      "to": "formats-m2",
+      "entryGate": "G4",
+      "checks": ["POC-03"]
+    },
+    {
+      "from": "preview",
+      "to": "geometry",
+      "entryGate": "G4",
+      "checks": ["POC-04"]
+    },
+    {
+      "from": "packaging",
+      "to": "formats-mpq",
+      "entryGate": "G4",
+      "checks": ["POC-05", "REC-04"]
+    },
+    {
+      "from": "packaging",
+      "to": "formats-adt",
+      "entryGate": "G4",
+      "checks": ["POC-02", "POC-05"]
+    },
+    {
+      "from": "packaging",
+      "to": "formats-wdt",
+      "entryGate": "G4",
+      "checks": ["POC-02", "POC-05"]
+    },
+    {
+      "from": "packaging",
+      "to": "formats-wdl",
+      "entryGate": "G4",
+      "checks": ["POC-02", "POC-05"]
+    },
+    {
+      "from": "packaging",
+      "to": "formats-dbc",
+      "entryGate": "G4",
+      "checks": ["POC-02", "POC-05"]
+    },
+    {
+      "from": "server-export",
+      "to": "geometry",
+      "entryGate": "G4",
+      "checks": ["POC-06", "REC-06"]
+    },
+    {
+      "from": "playtest",
+      "to": "geometry",
+      "entryGate": "G4",
+      "checks": ["PT-01", "POC-10"]
+    }
+  ],
+  "gates": {
+    "G0": { "status": "scaffold-scope", "checks": ["SC-05"] },
+    "G1": { "status": "design-only", "checks": ["SC-01"] },
+    "G2": { "status": "scaffold-acceptance", "checks": ["SC-01", "SC-02", "SC-03", "SC-04", "SC-05"] },
+    "G3": { "status": "future-approval-required", "checks": [] },
+    "G4": { "status": "future-approval-required", "checks": ["POC-01", "POC-02", "POC-03", "POC-04", "POC-05", "POC-06", "PT-01"] },
+    "G5": { "status": "future-approval-required", "checks": ["POC-07", "POC-08", "POC-09", "POC-10", "PT-02", "PT-03", "PT-04", "PT-05", "PT-06", "PT-07"] },
+    "G6": { "status": "future-approval-required", "checks": [] }
+  }
+}

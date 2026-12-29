@@ -1,0 +1,339 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://headless-map-design.local/schemas/v1/target-profile.schema.json",
+  "title": "Target Profile v1",
+  "description": "Profile-bound client, format, archive, DBC layout, server dialect, and turtle-agent capability record with explicit unknowns.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "profileId",
+    "evidenceMode",
+    "client",
+    "evidenceSource",
+    "capabilities",
+    "archivePrecedence",
+    "dbcLayouts",
+    "serverDialect",
+    "limitations"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "profileId": {
+      "$ref": "#/$defs/idToken"
+    },
+    "evidenceMode": {
+      "type": "string",
+      "enum": [
+        "synthetic",
+        "observed"
+      ]
+    },
+    "client": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "family",
+        "version",
+        "build",
+        "locale"
+      ],
+      "properties": {
+        "family": {
+          "type": "string",
+          "enum": [
+            "vanilla",
+            "turtle"
+          ]
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "build": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "locale": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 16
+        }
+      }
+    },
+    "evidenceSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidenceId",
+        "method"
+      ],
+      "properties": {
+        "evidenceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "method": {
+          "type": "string",
+          "enum": [
+            "synthetic",
+            "source-inspected",
+            "local-capture"
+          ]
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 512
+        }
+      }
+    },
+    "capabilities": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/capability"
+      }
+    },
+    "archivePrecedence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "evidenceId"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "verified",
+            "unverified",
+            "unknown",
+            "synthetic"
+          ]
+        },
+        "evidenceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "orderedSlotAliases": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        }
+      }
+    },
+    "dbcLayouts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/dbcLayout"
+      }
+    },
+    "serverDialect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dialectId",
+        "status",
+        "evidenceId"
+      ],
+      "properties": {
+        "dialectId": {
+          "$ref": "#/$defs/idToken"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "verified",
+            "unverified",
+            "unknown",
+            "synthetic"
+          ]
+        },
+        "serverSchemaSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "evidenceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      }
+    },
+    "turtleAgent": {
+      "$ref": "#/$defs/turtleAgentCapability"
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256
+      }
+    }
+  },
+  "$defs": {
+    "idToken": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,62}$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "capability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "operation",
+        "status",
+        "evidenceLevel"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "operation": {
+          "type": "string",
+          "enum": [
+            "read",
+            "new",
+            "edit",
+            "round-trip-exact",
+            "round-trip-semantic",
+            "pass-through",
+            "emit"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "supported",
+            "unverified",
+            "blocked",
+            "unsupported"
+          ]
+        },
+        "evidenceLevel": {
+          "type": "string",
+          "enum": [
+            "documented",
+            "source-inspected",
+            "fixture-verified",
+            "unknown",
+            "synthetic"
+          ]
+        },
+        "evidenceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      }
+    },
+    "dbcLayout": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "table",
+        "layoutId",
+        "status",
+        "evidenceId"
+      ],
+      "properties": {
+        "table": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "layoutId": {
+          "$ref": "#/$defs/idToken"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "verified",
+            "unverified",
+            "absent",
+            "unknown",
+            "synthetic"
+          ]
+        },
+        "fieldCount": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "recordSizeBytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "evidenceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      }
+    },
+    "turtleAgentCapability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capabilityId",
+        "planVersion",
+        "agentRevision",
+        "loginBuild",
+        "worldBuild",
+        "transformId",
+        "status",
+        "evidenceId"
+      ],
+      "properties": {
+        "capabilityId": {
+          "$ref": "#/$defs/idToken"
+        },
+        "planVersion": {
+          "const": 1
+        },
+        "agentRevision": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "loginBuild": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "worldBuild": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "transformId": {
+          "$ref": "#/$defs/idToken"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "verified",
+            "unverified",
+            "blocked",
+            "synthetic"
+          ]
+        },
+        "evidenceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      }
+    }
+  }
+}

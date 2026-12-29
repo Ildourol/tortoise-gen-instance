@@ -1,0 +1,194 @@
+{
+  "schemaVersion": 1,
+  "planPass4Sha256": "c24ad3c88179908e4dc2a1d87ae1e18cdbb7578ec5dea1d559de14ed098822d2",
+  "cloneManifestSha256": "490c8d7d5f821f14f436f82f7c623551ec77c4ee731d8e6b2388ce34f602dc02",
+  "toolchain": {
+    "node": "26.14.0",
+    "npm": "11.21.3",
+    "typescript": "5.9.3",
+    "typesNode": "24.0.0",
+    "ajv": "8.17.1"
+  },
+  "schemas": {
+    "v1/asset-catalog": {
+      "id": "https://headless-map-design.local/schemas/v1/asset-catalog.schema.json",
+      "path": "schemas/v1/asset-catalog.schema.json",
+      "sha256": "b915ab5b117d649f777e7cf836b06c734aa499046aecf774008147575e2f6728",
+      "byteCount": 18271
+    },
+    "v1/attached-runner-config": {
+      "id": "urn:project-headless-map-design:schema:v1:attached-runner-config",
+      "path": "schemas/v1/attached-runner-config.schema.json",
+      "sha256": "098b5023fefb4c9d52e9686ded5c7794d5cdb8e7c4f58ed5d67fdfdf046af49d",
+      "byteCount": 4469
+    },
+    "v1/blueprint": {
+      "id": "https://headless-map-design.local/schemas/v1/blueprint.schema.json",
+      "path": "schemas/v1/blueprint.schema.json",
+      "sha256": "836c2dc2e247b7fe67ef7fff6796cc5d75eb3b2f4d04dace719d77d5448e4409",
+      "byteCount": 24125
+    },
+    "v1/build-plan": {
+      "id": "https://headless-map-design.local/schemas/v1/build-plan.schema.json",
+      "path": "schemas/v1/build-plan.schema.json",
+      "sha256": "c3393cc55348bc438c1951154ce5c8e76de000f0d5feedc131fc1060d1b1a469",
+      "byteCount": 8523
+    },
+    "v1/bundle-manifest": {
+      "id": "https://headless-map-design.local/schemas/v1/bundle-manifest.schema.json",
+      "path": "schemas/v1/bundle-manifest.schema.json",
+      "sha256": "f3549cae33b2dd8747029e40b3a5774cee21a1fcc811a23353d4dd94b83d4804",
+      "byteCount": 11998
+    },
+    "v1/cli-envelope": {
+      "id": "https://headless-map-design.local/schemas/v1/cli-envelope.schema.json",
+      "path": "schemas/v1/cli-envelope.schema.json",
+      "sha256": "5a638e067a53f85c602d6982df0154b1ddabdaec5552e8c9aa2a2f7a76a935b6",
+      "byteCount": 17807
+    },
+    "v1/diagnostics": {
+      "id": "https://headless-map-design.local/schemas/v1/diagnostics.schema.json",
+      "path": "schemas/v1/diagnostics.schema.json",
+      "sha256": "b4174ba349d958032cb05b94327c9f6041941f42633b80e5ac9467604a03bdc6",
+      "byteCount": 7760
+    },
+    "v1/id-allocation": {
+      "id": "https://headless-map-design.local/schemas/v1/id-allocation.schema.json",
+      "path": "schemas/v1/id-allocation.schema.json",
+      "sha256": "8904799c49650be47f4430c362c89e55fa881186286411870aaee97108bd27fd",
+      "byteCount": 4535
+    },
+    "v1/playtest-feedback": {
+      "id": "urn:project-headless-map-design:schema:v1:playtest-feedback",
+      "path": "schemas/v1/playtest-feedback.schema.json",
+      "sha256": "674ebfadad8446607b7e188e240ff34089cf3b33d91325d9afdd1f33275e858b",
+      "byteCount": 4320
+    },
+    "v1/playtest-run-manifest": {
+      "id": "urn:project-headless-map-design:schema:v1:playtest-run-manifest",
+      "path": "schemas/v1/playtest-run-manifest.schema.json",
+      "sha256": "97d8e2a514e5bf4d63908e49fd76c923ce990c6fd20bc95dd0a5d9e0b60ff207",
+      "byteCount": 7117
+    },
+    "v1/playtest-telemetry": {
+      "id": "urn:project-headless-map-design:schema:v1:playtest-telemetry",
+      "path": "schemas/v1/playtest-telemetry.schema.json",
+      "sha256": "cfe1eb2c165a3ac8deb0c1e4388d996b544dabdcc4c6322cdb02e0abe56a33db",
+      "byteCount": 10546
+    },
+    "v1/reference-audit": {
+      "id": "https://headless-map-design.local/schemas/v1/reference-audit.schema.json",
+      "path": "schemas/v1/reference-audit.schema.json",
+      "sha256": "fd9b4b627b888338e06ce2da5f7d70ec8f35881ae82709713f9b5a0d6ea1a4c0",
+      "byteCount": 4259
+    },
+    "v1/target-profile": {
+      "id": "https://headless-map-design.local/schemas/v1/target-profile.schema.json",
+      "path": "schemas/v1/target-profile.schema.json",
+      "sha256": "15bc8c5bd0354fac5339aee4d14444233881f5d0b25f47aa96163ae085b92b21",
+      "byteCount": 7221
+    },
+    "v1/turtle-agent-plan": {
+      "id": "urn:project-headless-map-design:schema:v1:turtle-agent-plan",
+      "path": "schemas/v1/turtle-agent-plan.schema.json",
+      "sha256": "59646573dbb14775f59895f174dc88e7e02e82ab44a1180296eb4fb21664a752",
+      "byteCount": 6794
+    },
+    "v1/validation-report": {
+      "id": "https://headless-map-design.local/schemas/v1/validation-report.schema.json",
+      "path": "schemas/v1/validation-report.schema.json",
+      "sha256": "32855735734878013c8c1b252464105c8aca611f48401a6205ff67dad0bac520",
+      "byteCount": 3630
+    },
+    "agent": {
+      "id": "urn:hmd:wire:agent:1",
+      "path": "contracts/agent.schema.json",
+      "sha256": "b9773537e51fb6d752b896e321d9ac713087ebaa0cf30f7f576801fa72a7fcbf",
+      "byteCount": 2654
+    },
+    "blueprint": {
+      "id": "urn:hmd:blueprint:2",
+      "path": "contracts/blueprint.schema.json",
+      "sha256": "68e94d131e3fc892c9d32933962340b36d8fe92c623a1c0fdeca5501267e3f36",
+      "byteCount": 4638
+    },
+    "build-plan": {
+      "id": "urn:hmd:build-plan:2",
+      "path": "contracts/build-plan.schema.json",
+      "sha256": "3d02a5b4dd866225d614927b475831852ccff12d031194c236176dc6aae1c87a",
+      "byteCount": 3881
+    },
+    "bundle-manifest": {
+      "id": "urn:hmd:bundle-manifest:2",
+      "path": "contracts/bundle-manifest.schema.json",
+      "sha256": "7da9c2461c37696fee43b42d8aef3acc3aea50c5ef2d000f2c394ed49cca0a3d",
+      "byteCount": 9350
+    },
+    "ownership": {
+      "id": "urn:hmd:ownership:1",
+      "path": "contracts/ownership.schema.json",
+      "sha256": "76d9cdc978b7c21a4c1595e32eba213ccb15d1ab0404703d45c11a5a14f19128",
+      "byteCount": 2834
+    },
+    "pack": {
+      "id": "urn:hmd:pack:1",
+      "path": "contracts/pack.schema.json",
+      "sha256": "594b199e6c8622b592b6b6aa42619ae3193a6187419fbf966fb8ac7451aaa51e",
+      "byteCount": 2786
+    },
+    "patches": {
+      "id": "urn:hmd:patches:1",
+      "path": "contracts/patches.schema.json",
+      "sha256": "9dfbe03b6c068585ed3e10854af4ba94456a640bacab41b5a4f25c3858d98b3b",
+      "byteCount": 1781
+    },
+    "policy": {
+      "id": "urn:hmd:policy:1",
+      "path": "contracts/policy.schema.json",
+      "sha256": "4438185dd289e2c5953e4655fe894a9c733c3ecac15663553b695ffa28d39ee8",
+      "byteCount": 2450
+    },
+    "profile": {
+      "id": "urn:hmd:profile:1",
+      "path": "contracts/profile.schema.json",
+      "sha256": "1a37cf3c26ed2ec725dbe68982adc5835199b87cd514ca31b9e27d902da94a60",
+      "byteCount": 2993
+    },
+    "receipt": {
+      "id": "urn:hmd:receipt:1",
+      "path": "contracts/receipt.schema.json",
+      "sha256": "3d17073fa518ed972a65384f93d5c5009bd996f4a174cb1e434e6cf84235f5fa",
+      "byteCount": 683
+    },
+    "server": {
+      "id": "urn:hmd:server:1",
+      "path": "contracts/server.schema.json",
+      "sha256": "80429bd969a0b248cf5128f7c6545c31d09aea437e7f5de8e8c6d082ffc3943a",
+      "byteCount": 3055
+    },
+    "trace": {
+      "id": "urn:hmd:trace:1",
+      "path": "contracts/trace.schema.json",
+      "sha256": "ceaa291e9faef7be9985fb3fbe011a1c9d238a95820b1cdf7413634eba110855",
+      "byteCount": 4160
+    }
+  },
+  "references": {
+    "DBCD": "7230c497c697f2e27832613e266a4bb2d6797941",
+    "MangosSuperUI": "c04f490d39ef1a87951fdae138570e3ecb1964bb",
+    "OathForge": "435dd8942ed856c0bbea674b44bf5d78f81db719",
+    "Warcraft.NET": "7789b2e4817af9789111333c59df89d8c0fd6595",
+    "WoW-Map-Asset-Parser": "f3b1736525e8030f7c0653d51094b672251a4e1d",
+    "WoWDBDefs": "f7071517cd5f0d04e0abe90cdd377ad08e9cf2e3",
+    "noggit-cinder": "f0cbf2764773a9458e8fe44b94b93fb4adbfd83b",
+    "salmiak": "b5f61b02e9a9afe0c50fe8ad23edda27d8df27d0",
+    "salmiak-celguar": "92e42a168eb763e614c67a4222a38c2da25a71c7",
+    "stonegiant": "2675c526955b30f8f3024bfb4cdbe74340a95c5d",
+    "turtle-agent": "b52ca58c297e00ecfc3ca741b9412360f5195e7d",
+    "vale": "38550d5e539f997be37a4ac122db4c0211d98ea8",
+    "warcraft-rs": "476dd2786cb414e1e4e603ec5ca291d7917ad44c",
+    "warcraft_cli": "376f5aec0aad29b4cf4e290b2879ec3e91870fde",
+    "wow-alchemy": "cb470e9dcbefc9184ffcd70be7fd69e40140b1ee",
+    "wow_dbc": "cb5279bb6277d892dd64d66bdb81304a9f6abbb1"
+  }
+}

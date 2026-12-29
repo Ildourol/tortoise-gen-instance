@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "profileId": "fixture-turtle-7272",
+  "evidenceMode": "synthetic",
+  "client": {
+    "family": "turtle",
+    "version": "1.18.1",
+    "build": 7272,
+    "locale": "enUS"
+  },
+  "evidenceSource": {
+    "evidenceId": "ev-syn-profile-7272",
+    "method": "synthetic",
+    "notes": "Synthetic scaffold profile with zero verified write capabilities."
+  },
+  "capabilities": [
+    {
+      "id": "adt-terrain",
+      "operation": "new",
+      "status": "unverified",
+      "evidenceLevel": "unknown",
+      "evidenceId": "ev-cap-adt-01"
+    },
+    {
+      "id": "adt-water-mclq",
+      "operation": "edit",
+      "status": "blocked",
+      "evidenceLevel": "unknown",
+      "evidenceId": "ev-cap-water-01"
+    },
+    {
+      "id": "wdt-terrain",
+      "operation": "new",
+      "status": "unverified",
+      "evidenceLevel": "unknown",
+      "evidenceId": "ev-cap-wdt-01"
+    },
+    {
+      "id": "wdl-heights",
+      "operation": "new",
+      "status": "unverified",
+      "evidenceLevel": "unknown",
+      "evidenceId": "ev-cap-wdl-01"
+    },
+    {
+      "id": "dbc-map",
+      "operation": "edit",
+      "status": "unverified",
+      "evidenceLevel": "unknown",
+      "evidenceId": "ev-cap-dbc-01"
+    },
+    {
+      "id": "mpq-overlay",
+      "operation": "emit",
+      "status": "unverified",
+      "evidenceLevel": "unknown",
+      "evidenceId": "ev-cap-mpq-01"
+    }
+  ],
+  "archivePrecedence": {
+    "status": "synthetic",
+    "evidenceId": "ev-syn-mpq-order"
+  },
+  "dbcLayouts": [
+    {
+      "table": "Map",
+      "layoutId": "map-layout-unverified",
+      "status": "synthetic",
+      "evidenceId": "ev-syn-dbc-map"
+    },
+    {
+      "table": "AreaTable",
+      "layoutId": "areatable-layout-unverified",
+      "status": "synthetic",
+      "evidenceId": "ev-syn-dbc-areatable"
+    },
+    {
+      "table": "AreaTrigger",
+      "layoutId": "areatrigger-layout-unverified",
+      "status": "synthetic",
+      "evidenceId": "ev-syn-dbc-areatrigger"
+    }
+  ],
+  "serverDialect": {
+    "dialectId": "vmangos-unverified",
+    "status": "synthetic",
+    "evidenceId": "ev-syn-server-dialect"
+  },
+  "turtleAgent": {
+    "capabilityId": "turtle-agent-dungeon-v1",
+    "planVersion": 1,
+    "agentRevision": "b52ca58c297e00ecfc3ca741b9412360f5195e7d",
+    "loginBuild": 7272,
+    "worldBuild": 5875,
+    "transformId": "coord-01-candidate",
+    "status": "synthetic",
+    "evidenceId": "ev-syn-turtle-agent"
+  },
+  "limitations": [
+    "Synthetic profile only; grants no real client or server write authority.",
+    "Local client captures for stock 1.12.1.5875 and Turtle 1.18.1.7272 remain pending.",
+    "MCLQ liquid writing is blocked until WATER-01 fixtures and acceptance exist."
+  ]
+}

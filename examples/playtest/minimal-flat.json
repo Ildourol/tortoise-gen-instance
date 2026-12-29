@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "name": "minimal-flat",
+  "kind": "dungeon",
+  "status": "draft (synthetic fixture only)",
+  "map": 60001,
+  "entrance": {"x": 104, "y": -198, "z": 25},
+  "entrance_trigger": 65001,
+  "portal": {"map": 60002, "x": 500, "y": -700, "z": 12},
+  "level_band": [13, 18],
+  "hire_composition": ["warrior:tank", "priest:healer", "mage:dps"],
+  "avoid": [
+    {
+      "name": "Fixture hazard",
+      "min": {"x": 142, "y": -185, "z": 24},
+      "max": {"x": 146, "y": -181, "z": 26},
+      "why": "Synthetic floor hazard used to verify binding."
+    }
+  ],
+  "legs": [
+    {
+      "name": "vault-route",
+      "via": [{"x": 106, "y": -196, "z": 25}, {"x": 116, "y": -194, "z": 25}],
+      "to": {"x": 122, "y": -192, "z": 25},
+      "boss": {"entry": 61001, "position": {"x": 130, "y": -190, "z": 25}},
+      "after_boss": [
+        {
+          "loot_object": {
+            "entry": 62001,
+            "spawn": 72001,
+            "near": {"x": 136, "y": -187, "z": 25},
+            "stand": {"x": 134, "y": -187, "z": 25},
+            "expect_item": {"entry": 64001}
+          }
+        }
+      ]
+    }
+  ]
+}

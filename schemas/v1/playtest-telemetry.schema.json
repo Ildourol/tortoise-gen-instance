@@ -1,0 +1,332 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:project-headless-map-design:schema:v1:playtest-telemetry",
+  "title": "Playtest Telemetry Report (v1)",
+  "description": "Sanitized telemetry envelope capturing coverage metadata, typed events with closed tagged payloads, and PT-01 through PT-07 check statuses for an attached turtle-agent run.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "reportId",
+    "runId",
+    "subject",
+    "mode",
+    "evidenceMode",
+    "coverage",
+    "events",
+    "checks"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "reportId": {
+      "$ref": "#/$defs/idToken"
+    },
+    "runId": {
+      "$ref": "#/$defs/idToken"
+    },
+    "subject": {
+      "$ref": "#/$defs/subject"
+    },
+    "mode": {
+      "type": "string",
+      "enum": ["leader", "commander"]
+    },
+    "evidenceMode": {
+      "type": "string",
+      "enum": ["synthetic", "observed"]
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pollIntervalMs",
+        "firstSeq",
+        "lastSeq",
+        "sequenceGaps",
+        "resets",
+        "stalePartyView",
+        "droppedObservations",
+        "mapsCovered",
+        "floorsCovered",
+        "actorsCovered"
+      ],
+      "properties": {
+        "pollIntervalMs": { "type": "integer", "minimum": 0, "maximum": 60000 },
+        "firstSeq": { "type": "integer", "minimum": 0 },
+        "lastSeq": { "type": "integer", "minimum": 0 },
+        "sequenceGaps": { "type": "integer", "minimum": 0 },
+        "resets": { "type": "integer", "minimum": 0 },
+        "stalePartyView": { "type": "boolean" },
+        "droppedObservations": { "type": "boolean" },
+        "mapsCovered": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 1, "maximum": 4294967295 }
+        },
+        "floorsCovered": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/idToken" }
+        },
+        "actorsCovered": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/opaqueAlias" }
+        }
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/event" }
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["checkId", "status"],
+        "properties": {
+          "checkId": {
+            "type": "string",
+            "pattern": "^PT-(0[1-7]|REC-0[1-6])$"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["pending", "passed", "failed", "blocked", "skipped"]
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 400
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "idToken": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,62}$"
+    },
+    "opaqueAlias": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9._-]{0,79}$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "coord": {
+      "type": "number",
+      "minimum": -1000000,
+      "maximum": 1000000
+    },
+    "point": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y", "z"],
+      "properties": {
+        "x": { "$ref": "#/$defs/coord" },
+        "y": { "$ref": "#/$defs/coord" },
+        "z": { "$ref": "#/$defs/coord" }
+      }
+    },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bundleId",
+        "bundleManifestSha256",
+        "blueprintSha256",
+        "targetProfileId",
+        "targetProfileSha256",
+        "planPath",
+        "planName",
+        "planVersion",
+        "planSha256"
+      ],
+      "properties": {
+        "bundleId": { "$ref": "#/$defs/idToken" },
+        "bundleManifestSha256": { "$ref": "#/$defs/sha256" },
+        "blueprintSha256": { "$ref": "#/$defs/sha256" },
+        "targetProfileId": { "$ref": "#/$defs/idToken" },
+        "targetProfileSha256": { "$ref": "#/$defs/sha256" },
+        "planPath": {
+          "type": "string",
+          "pattern": "^playtest/dungeons/[a-z0-9_-]{1,40}\\.json$"
+        },
+        "planName": {
+          "type": "string",
+          "pattern": "^[a-z0-9_-]{1,40}$"
+        },
+        "planVersion": {
+          "type": "integer",
+          "const": 1
+        },
+        "planSha256": { "$ref": "#/$defs/sha256" }
+      }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["eventId", "elapsedMs", "kind", "source", "evidenceId", "payload"],
+      "properties": {
+        "eventId": { "$ref": "#/$defs/idToken" },
+        "seq": { "type": "integer", "minimum": 0 },
+        "elapsedMs": { "type": "integer", "minimum": 0 },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "position",
+            "navigation",
+            "hazard",
+            "combat",
+            "object",
+            "reward",
+            "portal",
+            "control"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "evidenceId": { "$ref": "#/$defs/opaqueAlias" },
+        "mapId": { "type": "integer", "minimum": 1, "maximum": 4294967295 },
+        "actorAlias": { "$ref": "#/$defs/opaqueAlias" },
+        "legIndex": { "type": "integer", "minimum": 0 },
+        "planPointer": { "type": "string", "pattern": "^(/.*)?$" },
+        "floorId": { "$ref": "#/$defs/idToken" },
+        "payload": { "type": "object" }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "kind": { "const": "position" },
+            "payload": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["point", "zKnown", "falling"],
+              "properties": {
+                "point": { "$ref": "#/$defs/point" },
+                "zKnown": { "type": "boolean" },
+                "falling": { "type": "boolean" }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "kind": { "const": "navigation" },
+            "payload": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["goal", "result", "remainingYards", "replans"],
+              "properties": {
+                "goal": { "$ref": "#/$defs/point" },
+                "result": { "type": "string", "enum": ["arrived", "partial", "no_path"] },
+                "remainingYards": { "type": "number", "minimum": 0, "maximum": 100000 },
+                "replans": { "type": "integer", "minimum": 0 }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "kind": { "const": "hazard" },
+            "payload": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["hazardBinding", "witnessedPosition", "durationMs"],
+              "properties": {
+                "hazardBinding": { "type": "string", "minLength": 1, "maxLength": 120 },
+                "witnessedPosition": { "$ref": "#/$defs/point" },
+                "durationMs": { "type": ["integer", "null"], "minimum": 0 }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "kind": { "const": "combat" },
+            "payload": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["spawnAlias", "templateEntry", "pulls", "kills", "deaths", "unexpected"],
+              "properties": {
+                "spawnAlias": { "$ref": "#/$defs/opaqueAlias" },
+                "templateEntry": { "type": "integer", "minimum": 1, "maximum": 4294967295 },
+                "pulls": { "type": "integer", "minimum": 0 },
+                "kills": { "type": "integer", "minimum": 0 },
+                "deaths": { "type": "integer", "minimum": 0 },
+                "unexpected": { "type": "boolean" }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "kind": { "const": "object" },
+            "payload": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["objectEntry", "spawnId", "state", "locked"],
+              "properties": {
+                "objectEntry": { "type": "integer", "minimum": 1, "maximum": 4294967295 },
+                "spawnId": { "type": "integer", "minimum": 1, "maximum": 4294967295 },
+                "state": { "type": "string", "enum": ["ready", "active", "active_alt", "unknown"] },
+                "locked": { "type": "boolean" }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "kind": { "const": "reward" },
+            "payload": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["itemEntry", "beforeCount", "afterCount"],
+              "properties": {
+                "itemEntry": { "type": "integer", "minimum": 1, "maximum": 4294967295 },
+                "beforeCount": { "type": "integer", "minimum": 0 },
+                "afterCount": { "type": "integer", "minimum": 0 }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "kind": { "const": "portal" },
+            "payload": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["fromMap", "fromPoint", "toMap", "toPoint", "transferObserved"],
+              "properties": {
+                "fromMap": { "type": "integer", "minimum": 1, "maximum": 4294967295 },
+                "fromPoint": { "$ref": "#/$defs/point" },
+                "toMap": { "type": "integer", "minimum": 1, "maximum": 4294967295 },
+                "toPoint": { "$ref": "#/$defs/point" },
+                "transferObserved": { "type": "boolean" }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "kind": { "const": "control" },
+            "payload": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["status", "reasonCode"],
+              "properties": {
+                "status": { "type": "string", "minLength": 1, "maxLength": 40 },
+                "reasonCode": { "type": "string", "pattern": "^[A-Z0-9_]{1,64}$" }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

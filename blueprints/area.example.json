@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "projectId": "fixture-field-area",
+  "targetProfileId": "fixture-turtle-7272",
+  "operation": "edit-area",
+  "base": {
+    "mapIdRef": "field-map",
+    "manifestSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "profileId": "fixture-turtle-7272"
+  },
+  "map": {
+    "id": "field-map",
+    "directory": "FixtureField",
+    "label": "Synthetic Fixture Field",
+    "kind": "world",
+    "mapIdRef": "field-map",
+    "anchor": {
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yawDeg": 0
+    }
+  },
+  "units": "yards",
+  "tiles": [
+    {
+      "tileX": 32,
+      "tileY": 31,
+      "terrain": {
+        "kind": "flat",
+        "heightYards": 5,
+        "textureAssetId": "ground-dirt"
+      }
+    }
+  ],
+  "areas": [
+    {
+      "id": "field-zone-region",
+      "areaIdRef": "field-zone",
+      "label": "Synthetic Fixture Field Zone",
+      "regions": [
+        {
+          "tileX": 32,
+          "tileY": 31,
+          "minChunkX": 2,
+          "minChunkY": 4,
+          "maxChunkX": 3,
+          "maxChunkY": 5
+        }
+      ]
+    }
+  ],
+  "placements": [],
+  "portals": [],
+  "encounters": [],
+  "chests": [],
+  "lootTables": [],
+  "validation": {
+    "supportToleranceYards": 0.125,
+    "minimumClearanceYards": 1.2,
+    "missingCollision": "report",
+    "overlapExemptions": []
+  },
+  "artifactRoles": [
+    "client-adt",
+    "client-dbc",
+    "client-mpq",
+    "preview-png",
+    "diagnostics",
+    "validation-report"
+  ]
+}

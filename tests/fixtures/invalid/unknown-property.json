@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "projectId": "fixture-vault",
+  "targetProfileId": "fixture-turtle-7272",
+  "operation": "create-map",
+  "map": {
+    "id": "vault-map",
+    "directory": "FixtureVault",
+    "label": "Synthetic Fixture Vault",
+    "kind": "instance",
+    "mapIdRef": "vault-map",
+    "anchor": {
+      "x": 100,
+      "y": -200,
+      "z": 20,
+      "yawDeg": 90
+    },
+    "unlisted": true
+  },
+  "units": "yards",
+  "tiles": [
+    {
+      "tileX": 32,
+      "tileY": 31,
+      "terrain": {
+        "kind": "flat",
+        "heightYards": 5,
+        "textureAssetId": "ground-dirt"
+      }
+    }
+  ],
+  "placements": [],
+  "portals": [],
+  "encounters": [],
+  "chests": [],
+  "lootTables": [],
+  "validation": {
+    "supportToleranceYards": 0.125,
+    "minimumClearanceYards": 1.2,
+    "missingCollision": "report",
+    "overlapExemptions": []
+  },
+  "artifactRoles": [
+    "client-adt",
+    "diagnostics",
+    "validation-report"
+  ]
+}

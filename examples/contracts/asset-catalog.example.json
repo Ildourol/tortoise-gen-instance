@@ -1,0 +1,189 @@
+{
+  "schemaVersion": 1,
+  "catalogId": "fixture-vault-catalog",
+  "profileId": "fixture-turtle-7272",
+  "evidenceMode": "synthetic",
+  "sources": [
+    {
+      "id": "syn-archive",
+      "kind": "synthetic",
+      "evidenceId": "ev-syn-src-archive"
+    },
+    {
+      "id": "syn-table",
+      "kind": "synthetic",
+      "evidenceId": "ev-syn-src-table"
+    }
+  ],
+  "entries": [
+    {
+      "id": "vault-hall-wmo",
+      "kind": "wmo",
+      "sourceAlias": "syn-archive",
+      "locator": {
+        "type": "archive-path",
+        "path": "World/wmo/Synthetic/FixtureVault/VaultHall.wmo"
+      },
+      "contentSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "provenance": {
+        "evidenceId": "ev-syn-wmo-01",
+        "method": "synthetic"
+      },
+      "geometryStatus": "bounds-only",
+      "resolutionStatus": "resolved",
+      "bounds": {
+        "frame": "wmo-local",
+        "units": "yards",
+        "min": {
+          "x": -10,
+          "y": -8,
+          "z": -1
+        },
+        "max": {
+          "x": 18,
+          "y": 12,
+          "z": 10
+        },
+        "evidenceId": "ev-syn-wmo-bounds"
+      },
+      "dependencies": [
+        {
+          "role": "group",
+          "required": true,
+          "locator": {
+            "type": "archive-path",
+            "path": "World/wmo/Synthetic/FixtureVault/VaultHall_000.wmo"
+          },
+          "sourceAlias": "syn-archive"
+        }
+      ],
+      "details": {
+        "groupStatus": "resolved",
+        "version": 17,
+        "groups": [
+          {
+            "index": 0,
+            "locator": {
+              "type": "archive-path",
+              "path": "World/wmo/Synthetic/FixtureVault/VaultHall_000.wmo"
+            },
+            "sourceAlias": "syn-archive",
+            "resolutionStatus": "resolved",
+            "contentSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          }
+        ]
+      }
+    },
+    {
+      "id": "vault-brazier-m2",
+      "kind": "m2",
+      "sourceAlias": "syn-archive",
+      "locator": {
+        "type": "archive-path",
+        "path": "World/Synthetic/Doodads/Brazier.m2"
+      },
+      "provenance": {
+        "evidenceId": "ev-syn-m2-01",
+        "method": "synthetic"
+      },
+      "geometryStatus": "unavailable",
+      "resolutionStatus": "unverified",
+      "details": {
+        "versionStatus": "unverified",
+        "viewStorage": "unverified"
+      }
+    },
+    {
+      "id": "ground-dirt",
+      "kind": "texture",
+      "sourceAlias": "syn-archive",
+      "locator": {
+        "type": "archive-path",
+        "path": "Tileset/Synthetic/FixtureDirt.blp"
+      },
+      "provenance": {
+        "evidenceId": "ev-syn-tex-01",
+        "method": "synthetic"
+      },
+      "geometryStatus": "not-applicable",
+      "resolutionStatus": "resolved",
+      "details": {
+        "imageStatus": "resolved",
+        "format": "BLP2",
+        "width": 256,
+        "height": 256,
+        "mipCount": 9,
+        "alphaMode": "none"
+      }
+    },
+    {
+      "id": "keeper-creature",
+      "kind": "creature",
+      "sourceAlias": "syn-table",
+      "locator": {
+        "type": "numeric-lookup",
+        "table": "CreatureDisplayInfo",
+        "id": 91001
+      },
+      "provenance": {
+        "evidenceId": "ev-syn-creature-01",
+        "method": "synthetic"
+      },
+      "geometryStatus": "not-applicable",
+      "resolutionStatus": "resolved",
+      "details": {
+        "modelDataId": 92001,
+        "serverTemplate": {
+          "dialectId": "vmangos-unverified",
+          "entry": 61001,
+          "evidenceId": "ev-syn-creature-tpl"
+        },
+        "bindingScopeNote": "Synthetic display ID distinct from server template entry 61001 and spawn 71001."
+      }
+    },
+    {
+      "id": "vault-chest-display",
+      "kind": "gameobject",
+      "sourceAlias": "syn-table",
+      "locator": {
+        "type": "numeric-lookup",
+        "table": "GameObjectDisplayInfo",
+        "id": 93001
+      },
+      "provenance": {
+        "evidenceId": "ev-syn-go-01",
+        "method": "synthetic"
+      },
+      "geometryStatus": "not-applicable",
+      "resolutionStatus": "unverified",
+      "details": {
+        "serverTemplate": {
+          "dialectId": "vmangos-unverified",
+          "entry": 62001,
+          "evidenceId": "ev-syn-go-tpl"
+        },
+        "bindingScopeNote": "Synthetic chest display reference distinct from template 62001 and spawn 72001."
+      }
+    },
+    {
+      "id": "keeper-bolt",
+      "kind": "spell",
+      "sourceAlias": "syn-table",
+      "locator": {
+        "type": "numeric-lookup",
+        "table": "Spell",
+        "id": 94001
+      },
+      "provenance": {
+        "evidenceId": "ev-syn-spell-01",
+        "method": "synthetic"
+      },
+      "geometryStatus": "not-applicable",
+      "resolutionStatus": "resolved",
+      "details": {
+        "school": "shadow",
+        "effectCount": 1
+      }
+    }
+  ]
+}

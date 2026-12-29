@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "configId": "fixture-runner-minimal-flat",
+  "evidenceMode": "synthetic",
+  "enabled": false,
+  "targetProfileId": "fixture-turtle-7272",
+  "serverAlias": "fixture-isolated-server",
+  "testEnvironment": "isolated-test",
+  "agentRevision": "b52ca58c297e00ecfc3ca741b9412360f5195e7d",
+  "binaryRef": "placeholder.turtle-agent.binary",
+  "slotRef": "placeholder.slot.01",
+  "rpc": {
+    "host": "127.0.0.1",
+    "port": 8765,
+    "auth": "required",
+    "transport": "upstream-slot-cli"
+  },
+  "planPath": "playtest/dungeons/minimal-flat.json",
+  "navigationRef": "placeholder.mmaps.map60001",
+  "settingsRef": "placeholder.private.settings",
+  "approvalRef": "placeholder.approval.g5.pending",
+  "secretRefs": [
+    {
+      "name": "test-account-credentials",
+      "providerAlias": "placeholder.secret.account-store"
+    },
+    {
+      "name": "rpc-bearer-token",
+      "providerAlias": "placeholder.secret.slot-token-file"
+    }
+  ],
+  "mode": "leader",
+  "budgets": {
+    "rpcTimeoutMs": 30000,
+    "navTimeoutMs": 120000,
+    "combatTimeoutMs": 180000,
+    "runTimeoutMs": 900000,
+    "maxEventPages": 200
+  }
+}

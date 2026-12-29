@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hmd:patches:1",
+  "title": "Proposed Patches v1",
+  "description": "Ordered RFC 6902 test-then-edit patch proposals bound to an immutable subject digest.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "subjectSha256", "patches"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "subjectSha256": { "$ref": "#/$defs/sha256" },
+    "patches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["patchId", "objectId", "evidenceIds", "recheckIds", "operations"],
+        "properties": {
+          "patchId": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,62}$" },
+          "feedbackId": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,62}$" },
+          "findingIndex": { "type": "integer", "minimum": 0 },
+          "objectId": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "evidenceIds": { "type": "array", "items": { "type": "string" } },
+          "recheckIds": { "type": "array", "items": { "type": "string" } },
+          "operations": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "$ref": "#/$defs/patchOp" }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "jsonPointer": { "type": "string", "pattern": "^(?:/(?:[^~/]|~[01])*)*$" },
+    "patchOp": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["op", "path", "value"],
+      "properties": {
+        "op": { "type": "string", "enum": ["test", "add", "replace"] },
+        "path": { "$ref": "#/$defs/jsonPointer" },
+        "value": {}
+      }
+    }
+  }
+}

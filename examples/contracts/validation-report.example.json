@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "reportId": "fixture-vault-validation",
+  "subject": {
+    "projectId": "fixture-vault",
+    "targetProfileId": "fixture-turtle-7272",
+    "subjectSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+    "bundleId": "fixture-vault-bundle"
+  },
+  "tier": "scaffold",
+  "evidenceMode": "synthetic",
+  "validator": {
+    "name": "scaffold-draft2020-check",
+    "version": "1.0.0-synthetic"
+  },
+  "diagnosticsReportId": "fixture-vault-diagnostics",
+  "checks": [
+    {
+      "checkId": "SC-01",
+      "status": "pass",
+      "expected": "Draft 2020-12 schemas parse and compile strictly.",
+      "observed": "Synthetic placeholder record matching schema shape."
+    },
+    {
+      "checkId": "POC-03",
+      "status": "blocked",
+      "expected": "Verified collision geometry and corridor clearance >= 1.2 yards.",
+      "observed": "Bounds-only metadata and synthetic width sample 1.19 yards.",
+      "reason": "Observed client collision geometry is unavailable in scaffold phase.",
+      "diagnosticCodes": [
+        "GEOMETRY_CLEARANCE",
+        "GEOMETRY_COLLISION_UNAVAILABLE"
+      ]
+    },
+    {
+      "checkId": "PT-02",
+      "status": "skipped",
+      "expected": "Isolated G5 test-server attachment.",
+      "observed": "Not executed during G0-G2 scaffold phase.",
+      "reason": "Requires separate G5 approval on an isolated test server."
+    }
+  ]
+}

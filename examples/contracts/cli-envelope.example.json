@@ -1,0 +1,112 @@
+{
+  "ok": true,
+  "provider": "hmd",
+  "command": "plan",
+  "kind": "build_plan",
+  "schema_version": "1",
+  "query": {
+    "blueprintAlias": "blueprints/world.example.json",
+    "targetProfileId": "fixture-turtle-7272",
+    "catalogAlias": "examples/contracts/asset-catalog.example.json",
+    "allocationAlias": "examples/contracts/id-allocation.example.json",
+    "profile": "agent"
+  },
+  "provenance": {
+    "evidenceMode": "synthetic",
+    "toolVersion": "0.0.0-design-only",
+    "subjectDigests": {
+      "blueprintSha256": "4444444444444444444444444444444444444444444444444444444444444444",
+      "targetProfileSha256": "3333333333333333333333333333333333333333333333333333333333333333",
+      "planSha256": "5555555555555555555555555555555555555555555555555555555555555555"
+    },
+    "fields_missing": [],
+    "compacted_paths": [],
+    "projected": false
+  },
+  "data": {
+    "ready": false,
+    "blockers": [
+      {
+        "code": "TARGET_PROFILE_UNVERIFIED",
+        "instancePath": "/targetProfileId",
+        "checkId": "POC-01"
+      }
+    ],
+    "plan": {
+      "schemaVersion": 1,
+      "planId": "fixture-field-plan",
+      "subject": {
+        "projectId": "fixture-field",
+        "blueprintSha256": "4444444444444444444444444444444444444444444444444444444444444444",
+        "targetProfileId": "fixture-turtle-7272",
+        "targetProfileSha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "build": 7272,
+        "locale": "enUS"
+      },
+      "inputs": [
+        {
+          "kind": "blueprint",
+          "id": "fixture-field",
+          "sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+          "sourceAlias": "blueprints/world.example.json"
+        },
+        {
+          "kind": "profile",
+          "id": "fixture-turtle-7272",
+          "sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+          "sourceAlias": "examples/contracts/target-profile.example.json"
+        }
+      ],
+      "operation": "create-map",
+      "requestedRoles": [
+        "client-adt",
+        "client-wdt",
+        "client-wdl",
+        "client-dbc",
+        "client-mpq",
+        "preview-png",
+        "diagnostics",
+        "validation-report"
+      ],
+      "steps": [
+        {
+          "id": "step-terrain",
+          "phase": "plan",
+          "dependsOn": [],
+          "roles": [
+            "client-adt",
+            "client-wdt",
+            "client-wdl"
+          ],
+          "checkIds": [
+            "POC-02"
+          ]
+        }
+      ],
+      "changes": [
+        {
+          "id": "chg-tile-32-31",
+          "stepId": "step-terrain",
+          "kind": "tile-chunk",
+          "ownerRef": "field-map",
+          "sourcePointer": "/tiles/0",
+          "action": "create",
+          "target": {
+            "kind": "tile-chunk",
+            "tileX": 32,
+            "tileY": 31
+          }
+        }
+      ],
+      "blockers": [
+        {
+          "code": "TARGET_PROFILE_UNVERIFIED",
+          "instancePath": "/targetProfileId",
+          "checkId": "POC-01"
+        }
+      ],
+      "ready": false
+    },
+    "planSha256": "5555555555555555555555555555555555555555555555555555555555555555"
+  }
+}

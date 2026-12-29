@@ -1,0 +1,236 @@
+{
+  "schemaVersion": 1,
+  "allocationId": "fixture-vault-allocation",
+  "profileId": "fixture-turtle-7272",
+  "dialectId": "vmangos-unverified",
+  "evidenceMode": "synthetic",
+  "entries": [
+    {
+      "namespace": "map",
+      "id": "vault-map",
+      "numericId": 60001,
+      "state": "synthetic",
+      "ownership": "fixture-only",
+      "scope": {
+        "targetTable": "instance_template",
+        "dbcTable": "Map",
+        "physicalDomain": "map-id"
+      },
+      "provenance": {
+        "evidenceId": "ev-syn-id-map-60001",
+        "method": "synthetic",
+        "collisionCheckStatus": "not-applicable"
+      }
+    },
+    {
+      "namespace": "map",
+      "id": "fixture-exterior",
+      "numericId": 60002,
+      "state": "synthetic",
+      "ownership": "existing-approved",
+      "scope": {
+        "dbcTable": "Map",
+        "physicalDomain": "map-id"
+      },
+      "provenance": {
+        "evidenceId": "ev-syn-id-map-60002",
+        "method": "synthetic",
+        "collisionCheckStatus": "not-applicable"
+      }
+    },
+    {
+      "namespace": "map",
+      "id": "field-map",
+      "numericId": 60003,
+      "state": "synthetic",
+      "ownership": "fixture-only",
+      "scope": {
+        "dbcTable": "Map",
+        "physicalDomain": "map-id"
+      },
+      "provenance": {
+        "evidenceId": "ev-syn-id-map-60003",
+        "method": "synthetic",
+        "collisionCheckStatus": "not-applicable"
+      }
+    },
+    {
+      "namespace": "area",
+      "id": "field-zone",
+      "numericId": 66001,
+      "state": "synthetic",
+      "ownership": "fixture-only",
+      "scope": {
+        "dbcTable": "AreaTable",
+        "physicalDomain": "area-id"
+      },
+      "linkedIds": [
+        {
+          "namespace": "map",
+          "id": "field-map",
+          "relation": "owned-by"
+        }
+      ],
+      "provenance": {
+        "evidenceId": "ev-syn-id-area-66001",
+        "method": "synthetic",
+        "collisionCheckStatus": "not-applicable"
+      }
+    },
+    {
+      "namespace": "trigger",
+      "id": "entry-trigger",
+      "numericId": 65001,
+      "state": "synthetic",
+      "ownership": "fixture-only",
+      "scope": {
+        "dbcTable": "AreaTrigger",
+        "physicalDomain": "trigger-id"
+      },
+      "linkedIds": [
+        {
+          "namespace": "map",
+          "id": "vault-map",
+          "relation": "references"
+        },
+        {
+          "namespace": "map",
+          "id": "fixture-exterior",
+          "relation": "references"
+        }
+      ],
+      "provenance": {
+        "evidenceId": "ev-syn-id-trigger-65001",
+        "method": "synthetic",
+        "collisionCheckStatus": "not-applicable"
+      }
+    },
+    {
+      "namespace": "creature-template",
+      "id": "keeper-template",
+      "numericId": 61001,
+      "state": "synthetic",
+      "ownership": "fixture-only",
+      "scope": {
+        "targetTable": "creature_template",
+        "physicalDomain": "creature-entry"
+      },
+      "provenance": {
+        "evidenceId": "ev-syn-id-ct-61001",
+        "method": "synthetic",
+        "collisionCheckStatus": "not-applicable"
+      }
+    },
+    {
+      "namespace": "creature-spawn",
+      "id": "keeper-spawn",
+      "numericId": 71001,
+      "state": "synthetic",
+      "ownership": "fixture-only",
+      "scope": {
+        "targetTable": "creature",
+        "physicalDomain": "creature-guid"
+      },
+      "linkedIds": [
+        {
+          "namespace": "creature-template",
+          "id": "keeper-template",
+          "relation": "references"
+        },
+        {
+          "namespace": "map",
+          "id": "vault-map",
+          "relation": "owned-by"
+        }
+      ],
+      "provenance": {
+        "evidenceId": "ev-syn-id-cs-71001",
+        "method": "synthetic",
+        "collisionCheckStatus": "not-applicable"
+      }
+    },
+    {
+      "namespace": "gameobject",
+      "id": "chest-template",
+      "numericId": 62001,
+      "state": "synthetic",
+      "ownership": "existing-approved",
+      "scope": {
+        "targetTable": "gameobject_template",
+        "physicalDomain": "gameobject-entry"
+      },
+      "provenance": {
+        "evidenceId": "ev-syn-id-got-62001",
+        "method": "synthetic",
+        "collisionCheckStatus": "not-applicable"
+      }
+    },
+    {
+      "namespace": "gameobject-spawn",
+      "id": "chest-spawn",
+      "numericId": 72001,
+      "state": "synthetic",
+      "ownership": "fixture-only",
+      "scope": {
+        "targetTable": "gameobject",
+        "physicalDomain": "gameobject-guid"
+      },
+      "linkedIds": [
+        {
+          "namespace": "gameobject",
+          "id": "chest-template",
+          "relation": "references"
+        },
+        {
+          "namespace": "map",
+          "id": "vault-map",
+          "relation": "owned-by"
+        }
+      ],
+      "provenance": {
+        "evidenceId": "ev-syn-id-gos-72001",
+        "method": "synthetic",
+        "collisionCheckStatus": "not-applicable"
+      }
+    },
+    {
+      "namespace": "loot",
+      "id": "vault-reward-loot",
+      "numericId": 63001,
+      "state": "synthetic",
+      "ownership": "fixture-only",
+      "scope": {
+        "targetTable": "gameobject_loot_template",
+        "physicalDomain": "loot-entry"
+      },
+      "linkedIds": [
+        {
+          "namespace": "gameobject",
+          "id": "chest-template",
+          "relation": "owned-by"
+        }
+      ],
+      "provenance": {
+        "evidenceId": "ev-syn-id-loot-63001",
+        "method": "synthetic",
+        "collisionCheckStatus": "not-applicable"
+      }
+    },
+    {
+      "namespace": "item",
+      "id": "vault-reward",
+      "numericId": 64001,
+      "state": "synthetic",
+      "ownership": "existing-approved",
+      "scope": {
+        "targetTable": "item_template",
+        "physicalDomain": "item-entry"
+      },
+      "provenance": {
+        "evidenceId": "ev-syn-id-item-64001",
+        "method": "synthetic",
+        "collisionCheckStatus": "not-applicable"
+      }
+    }
+  ]
+}

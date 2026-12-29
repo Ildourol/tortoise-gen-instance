@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hmd:server:1",
+  "title": "Server Descriptor v1",
+  "description": "Frozen offline server descriptor binding dialect, schema/fingerprint digests, range grants, baselines, tool slots, and ownership scope.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "serverId",
+    "profileId",
+    "dialectTag",
+    "dialectId",
+    "evidenceMode",
+    "serverSchemaSha256",
+    "serverFingerprintSha256",
+    "registryRevision",
+    "guardPolicyId",
+    "grants",
+    "toolSlots",
+    "baselines"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "serverId": { "$ref": "#/$defs/idToken" },
+    "profileId": { "$ref": "#/$defs/idToken" },
+    "dialectTag": { "type": "string", "enum": ["vmangos-1.12.1", "turtle-1.18.1", "vmangos-unverified"] },
+    "dialectId": { "$ref": "#/$defs/idToken" },
+    "evidenceMode": { "type": "string", "enum": ["synthetic", "observed"] },
+    "serverSchemaSha256": { "$ref": "#/$defs/sha256" },
+    "serverFingerprintSha256": { "$ref": "#/$defs/sha256" },
+    "registryRevision": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "guardPolicyId": { "$ref": "#/$defs/idToken" },
+    "grants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["grantId", "physicalDomain", "minId", "maxId", "owner"],
+        "properties": {
+          "grantId": { "$ref": "#/$defs/idToken" },
+          "physicalDomain": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "minId": { "type": "integer", "minimum": 1, "maximum": 4294967295 },
+          "maxId": { "type": "integer", "minimum": 1, "maximum": 4294967295 },
+          "owner": { "type": "string", "minLength": 1, "maxLength": 64 }
+        }
+      }
+    },
+    "toolSlots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["slot", "descriptorRevision", "executableSha256", "status"],
+        "properties": {
+          "slot": { "type": "string", "enum": ["ad", "vmap_extractor", "vmap_assembler", "mmap_generator"] },
+          "descriptorRevision": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "executableSha256": { "$ref": "#/$defs/sha256" },
+          "status": { "type": "string", "enum": ["synthetic", "verified", "unverified", "blocked"] }
+        }
+      }
+    },
+    "baselines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["table", "captureSha256", "rowCount"],
+        "properties": {
+          "table": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "captureSha256": { "$ref": "#/$defs/sha256" },
+          "rowCount": { "type": "integer", "minimum": 0 }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "idToken": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,62}$" },
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  }
+}

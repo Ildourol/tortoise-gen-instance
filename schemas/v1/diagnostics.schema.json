@@ -1,0 +1,373 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://headless-map-design.local/schemas/v1/diagnostics.schema.json",
+  "title": "Diagnostics Report v1",
+  "description": "Structured pipeline findings with RFC 6901 pointers, coordinate frame locations, typed measurements, and inert remediation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "reportId",
+    "subject",
+    "evidenceMode",
+    "phase",
+    "findings"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "reportId": {
+      "$ref": "#/$defs/idToken"
+    },
+    "subject": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/inputSubject"
+        },
+        {
+          "$ref": "#/$defs/normalizedSubject"
+        }
+      ]
+    },
+    "evidenceMode": {
+      "type": "string",
+      "enum": [
+        "synthetic",
+        "observed"
+      ]
+    },
+    "phase": {
+      "$ref": "#/$defs/phase"
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "error",
+        "warning",
+        "info"
+      ],
+      "properties": {
+        "error": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "warning": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "info": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/finding"
+      }
+    }
+  },
+  "$defs": {
+    "idToken": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,62}$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "jsonPointer": {
+      "type": "string",
+      "pattern": "^(?:/(?:[^~/]|~[01])*)*$"
+    },
+    "phase": {
+      "type": "string",
+      "enum": [
+        "input",
+        "structure",
+        "normalize",
+        "profile",
+        "assets",
+        "geometry",
+        "plan",
+        "emit",
+        "verify",
+        "publish"
+      ]
+    },
+    "inputSubject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "rawSha256"
+      ],
+      "properties": {
+        "kind": {
+          "const": "input"
+        },
+        "rawSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "projectId": {
+          "$ref": "#/$defs/idToken"
+        },
+        "targetProfileId": {
+          "$ref": "#/$defs/idToken"
+        },
+        "bundleId": {
+          "$ref": "#/$defs/idToken"
+        }
+      }
+    },
+    "normalizedSubject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "canonicalSha256",
+        "projectId",
+        "targetProfileId"
+      ],
+      "properties": {
+        "kind": {
+          "const": "normalized"
+        },
+        "canonicalSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "projectId": {
+          "$ref": "#/$defs/idToken"
+        },
+        "targetProfileId": {
+          "$ref": "#/$defs/idToken"
+        },
+        "bundleId": {
+          "$ref": "#/$defs/idToken"
+        }
+      }
+    },
+    "tileRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tileX",
+        "tileY"
+      ],
+      "properties": {
+        "tileX": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 63
+        },
+        "tileY": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 63
+        }
+      }
+    },
+    "chunkRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chunkX",
+        "chunkY"
+      ],
+      "properties": {
+        "chunkX": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 15
+        },
+        "chunkY": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 15
+        }
+      }
+    },
+    "location": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "frame",
+        "x",
+        "y",
+        "z"
+      ],
+      "properties": {
+        "frame": {
+          "type": "string",
+          "enum": [
+            "blueprint-local",
+            "wow-world",
+            "map-canonical",
+            "wmo-local",
+            "m2-local"
+          ]
+        },
+        "x": {
+          "type": "number",
+          "minimum": -1000000,
+          "maximum": 1000000
+        },
+        "y": {
+          "type": "number",
+          "minimum": -1000000,
+          "maximum": 1000000
+        },
+        "z": {
+          "type": "number",
+          "minimum": -1000000,
+          "maximum": 1000000
+        },
+        "contextRef": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      }
+    },
+    "measurement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "metric",
+        "unit",
+        "actual"
+      ],
+      "properties": {
+        "metric": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "actual": {
+          "type": "number"
+        },
+        "threshold": {
+          "type": "number"
+        },
+        "comparison": {
+          "type": "string",
+          "enum": [
+            "lt",
+            "lte",
+            "gt",
+            "gte",
+            "eq"
+          ]
+        }
+      }
+    },
+    "remediation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "suggestion"
+      ],
+      "properties": {
+        "suggestion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "targetPointer": {
+          "$ref": "#/$defs/jsonPointer"
+        },
+        "actionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "recheckId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "severity",
+        "phase",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]{0,63}$"
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "phase": {
+          "$ref": "#/$defs/phase"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "instancePath": {
+          "$ref": "#/$defs/jsonPointer"
+        },
+        "objectId": {
+          "$ref": "#/$defs/idToken"
+        },
+        "relatedObjectIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/idToken"
+          }
+        },
+        "tile": {
+          "$ref": "#/$defs/tileRef"
+        },
+        "chunk": {
+          "$ref": "#/$defs/chunkRef"
+        },
+        "location": {
+          "$ref": "#/$defs/location"
+        },
+        "evidenceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "checkId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "measurements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/measurement"
+          }
+        },
+        "remediation": {
+          "$ref": "#/$defs/remediation"
+        }
+      }
+    }
+  }
+}

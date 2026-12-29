@@ -1,0 +1,199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://headless-map-design.local/schemas/v1/id-allocation.schema.json",
+  "title": "ID Allocation v1",
+  "description": "Scoped synthetic, proposed, reserved, committed, or existing-approved ID allocation ledger.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "allocationId",
+    "profileId",
+    "dialectId",
+    "evidenceMode",
+    "entries"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "allocationId": {
+      "$ref": "#/$defs/idToken"
+    },
+    "profileId": {
+      "$ref": "#/$defs/idToken"
+    },
+    "dialectId": {
+      "$ref": "#/$defs/idToken"
+    },
+    "evidenceMode": {
+      "type": "string",
+      "enum": [
+        "synthetic",
+        "observed"
+      ]
+    },
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/allocationEntry"
+      }
+    }
+  },
+  "$defs": {
+    "idToken": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,62}$"
+    },
+    "namespace": {
+      "type": "string",
+      "enum": [
+        "map",
+        "area",
+        "trigger",
+        "creature-template",
+        "creature-spawn",
+        "gameobject",
+        "gameobject-spawn",
+        "loot",
+        "item",
+        "quest"
+      ]
+    },
+    "allocationState": {
+      "type": "string",
+      "enum": [
+        "synthetic",
+        "proposed",
+        "reserved",
+        "committed",
+        "rolled-back",
+        "retired",
+        "existing-approved"
+      ]
+    },
+    "allocationEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "namespace",
+        "id",
+        "numericId",
+        "state",
+        "ownership",
+        "provenance"
+      ],
+      "properties": {
+        "namespace": {
+          "$ref": "#/$defs/namespace"
+        },
+        "id": {
+          "$ref": "#/$defs/idToken"
+        },
+        "numericId": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "state": {
+          "$ref": "#/$defs/allocationState"
+        },
+        "ownership": {
+          "type": "string",
+          "enum": [
+            "bundle-owned",
+            "existing-approved",
+            "fixture-only"
+          ]
+        },
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "targetTable": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "dbcTable": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "physicalDomain": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          }
+        },
+        "reservationRef": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "linkedIds": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "namespace",
+              "id",
+              "relation"
+            ],
+            "properties": {
+              "namespace": {
+                "$ref": "#/$defs/namespace"
+              },
+              "id": {
+                "$ref": "#/$defs/idToken"
+              },
+              "relation": {
+                "type": "string",
+                "enum": [
+                  "equal",
+                  "references",
+                  "owned-by"
+                ]
+              }
+            }
+          }
+        },
+        "provenance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "evidenceId",
+            "method"
+          ],
+          "properties": {
+            "evidenceId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "method": {
+              "type": "string",
+              "enum": [
+                "synthetic",
+                "source-inspected",
+                "local-capture"
+              ]
+            },
+            "collisionCheckStatus": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "clear",
+                "conflict",
+                "not-applicable"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hmd:wire:agent:1",
+  "title": "Agent CLI Wire Envelope v1",
+  "description": "Closed eight-field envelope for the default agent CLI wire dialect (urn:hmd:wire:agent:1).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["provider", "schema_version", "ok", "command", "data", "error", "warnings", "meta"],
+  "properties": {
+    "provider": { "const": "hmd" },
+    "schema_version": { "const": "1" },
+    "ok": { "type": "boolean" },
+    "command": { "type": "string", "maxLength": 128 },
+    "data": { "type": "object" },
+    "error": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["code", "message"],
+          "properties": {
+            "code": { "type": "string", "minLength": 1, "maxLength": 64 },
+            "message": { "type": "string", "minLength": 1, "maxLength": 1024 },
+            "details": { "type": "object" }
+          }
+        }
+      ]
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code", "message"],
+        "properties": {
+          "code": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "message": { "type": "string", "minLength": 1, "maxLength": 512 },
+          "instancePath": { "type": "string", "pattern": "^(?:/(?:[^~/]|~[01])*)*$" }
+        }
+      }
+    },
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dialect", "kind", "query", "provenance", "dryRun"],
+      "properties": {
+        "dialect": { "const": "agent" },
+        "kind": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "query": {
+          "oneOf": [
+            { "type": "null" },
+            { "type": "object" }
+          ]
+        },
+        "provenance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["fields_missing", "compacted_paths", "projected"],
+          "properties": {
+            "fields_missing": { "type": "array", "items": { "type": "string" } },
+            "compacted_paths": { "type": "array", "items": { "type": "string" } },
+            "projected": { "type": "boolean" },
+            "toolVersion": { "type": "string", "minLength": 1, "maxLength": 64 },
+            "subjectSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+            "evidenceMode": { "type": "string", "enum": ["synthetic", "observed"] }
+          }
+        },
+        "dryRun": { "type": "boolean" }
+      }
+    }
+  }
+}

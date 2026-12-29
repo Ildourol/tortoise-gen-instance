@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "cases": [
+    {
+      "id": "GEN-POS-WORLD",
+      "tier": "structural",
+      "subjectPath": "blueprints/world.example.json",
+      "setup": "create-map with kind=world, mapIdRef=field-map (60003), two adjoining tiles (32,31) and (33,31) at equal local height 5, empty optional content arrays.",
+      "expected": "Creates tiles (32,31) and (33,31) with 8 requested roles (no boss, chest, module, or playtest plan required). Plan remains ready=false with TARGET_PROFILE_UNVERIFIED blocker.",
+      "owner": "blueprint-schema-architect",
+      "checkId": "SC-02"
+    },
+    {
+      "id": "GEN-POS-AREA",
+      "tier": "structural",
+      "subjectPath": "blueprints/area.example.json",
+      "setup": "edit-area on field-map (60003) baseline manifest with area field-zone (66001) covering tile (32,31) inclusive chunk bounds x=2..3, y=4..5.",
+      "expected": "Owns exactly row-major chunk indices 66, 67, 82, 83 on tile (32,31); all other chunks preserve baseline bytes. Plan remains ready=false until baseline and profile are verified.",
+      "owner": "blueprint-schema-architect",
+      "checkId": "SC-02"
+    },
+    {
+      "id": "GEN-POS-INSTANCE",
+      "tier": "structural",
+      "subjectPath": "blueprints/instance.example.json",
+      "setup": "create-map with kind=instance, mapIdRef=vault-map (60001), identical data to examples/blueprints/minimal-flat.json requesting all 12 artifact roles including turtle-agent-plan.",
+      "expected": "Binds tile (32,31), exterior portal vault-entry (65001), WMO vault-hall, boss vault-keeper (61001/71001), chest vault-chest (62001/72001), loot 63001/64001, and playtest route vault-route.",
+      "owner": "blueprint-schema-architect",
+      "checkId": "SC-02"
+    },
+    {
+      "id": "GEN-NEG-STALE-BASELINE",
+      "tier": "future-runtime",
+      "subjectPath": "blueprints/area.example.json",
+      "setup": "Description-only: edit-area base.manifestSha256 differs from the recorded baseline manifest digest.",
+      "expected": "Refuses plan/compile with fingerprint_mismatch (exit 6) and no writes.",
+      "owner": "blueprint-schema-architect",
+      "checkId": "POC-01"
+    },
+    {
+      "id": "GEN-NEG-AREA-OVERLAP",
+      "tier": "semantic",
+      "subjectPath": "blueprints/area.example.json",
+      "setup": "Description-only: two areas[] entries claim overlapping chunk (32,31) x=3, y=4 (index 67).",
+      "expected": "Refuses with ownership error; each chunk has at most one explicit area owner.",
+      "owner": "blueprint-schema-architect",
+      "checkId": "POC-02"
+    },
+    {
+      "id": "GEN-NEG-AREA-PARENT-CYCLE",
+      "tier": "semantic",
+      "subjectPath": "blueprints/area.example.json",
+      "setup": "Description-only: area A sets parentAreaIdRef=B and area B sets parentAreaIdRef=A.",
+      "expected": "Refuses with semantic cycle error before planning.",
+      "owner": "blueprint-schema-architect",
+      "checkId": "POC-02"
+    },
+    {
+      "id": "GEN-NEG-SWAPPED-AXES",
+      "tier": "future-runtime",
+      "subjectPath": "blueprints/world.example.json",
+      "setup": "Description-only: off-diagonal tile (1,0) mapped to WDT/WDL linear index 64 instead of 1.",
+      "expected": "Fails COORD-02 asymmetric axis witness and blocks emission.",
+      "owner": "format-client-specialist",
+      "checkId": "POC-02"
+    },
+    {
+      "id": "GEN-NEG-MISSING-GROUP",
+      "tier": "semantic",
+      "subjectPath": "examples/contracts/asset-catalog.example.json",
+      "setup": "Description-only: WMO entry vault-hall-wmo omits a required group file dependency.",
+      "expected": "Blocks geometry/plan with missing required WMO group dependency.",
+      "owner": "format-client-specialist",
+      "checkId": "POC-03"
+    },
+    {
+      "id": "GEN-NEG-UNOWNED-SEAM",
+      "tier": "semantic",
+      "subjectPath": "blueprints/area.example.json",
+      "setup": "Description-only: chunk edit touches a seam vertex whose neighboring tile is outside the owned edit footprint.",
+      "expected": "Refuses edit with unowned seam change diagnostic and zero writes.",
+      "owner": "blueprint-schema-architect",
+      "checkId": "POC-02"
+    },
+    {
+      "id": "GEN-NEG-ABSENT-PORTAL-BINDING",
+      "tier": "semantic",
+      "subjectPath": "blueprints/instance.example.json",
+      "setup": "Description-only: playtest.entrance.portalId references an absent or non-inbound portal.",
+      "expected": "Refuses plan with missing portal binding error.",
+      "owner": "playtest-runner",
+      "checkId": "PT-01"
+    },
+    {
+      "id": "GEN-NEG-CHANGED-PLAN-DIGEST",
+      "tier": "future-runtime",
+      "subjectPath": "examples/contracts/build-plan.example.json",
+      "setup": "Description-only: compile --plan-sha256 supplies a digest that differs from the recomputed canonical plan bytes.",
+      "expected": "Refuses compile with fingerprint_mismatch (exit 6) before staging.",
+      "owner": "build-steward",
+      "checkId": "POC-05"
+    }
+  ]
+}

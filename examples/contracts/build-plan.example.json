@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "planId": "fixture-field-plan",
+  "subject": {
+    "projectId": "fixture-field",
+    "blueprintSha256": "4444444444444444444444444444444444444444444444444444444444444444",
+    "targetProfileId": "fixture-turtle-7272",
+    "targetProfileSha256": "3333333333333333333333333333333333333333333333333333333333333333",
+    "build": 7272,
+    "locale": "enUS"
+  },
+  "inputs": [
+    {
+      "kind": "blueprint",
+      "id": "fixture-field",
+      "sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+      "sourceAlias": "blueprints/world.example.json"
+    },
+    {
+      "kind": "profile",
+      "id": "fixture-turtle-7272",
+      "sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+      "sourceAlias": "examples/contracts/target-profile.example.json"
+    }
+  ],
+  "operation": "create-map",
+  "requestedRoles": [
+    "client-adt",
+    "client-wdt",
+    "client-wdl",
+    "client-dbc",
+    "client-mpq",
+    "preview-png",
+    "diagnostics",
+    "validation-report"
+  ],
+  "steps": [
+    {
+      "id": "step-terrain",
+      "phase": "plan",
+      "dependsOn": [],
+      "roles": [
+        "client-adt",
+        "client-wdt",
+        "client-wdl"
+      ],
+      "checkIds": [
+        "POC-02"
+      ]
+    },
+    {
+      "id": "step-package",
+      "phase": "emit",
+      "dependsOn": [
+        "step-terrain"
+      ],
+      "roles": [
+        "client-dbc",
+        "client-mpq",
+        "preview-png",
+        "diagnostics",
+        "validation-report"
+      ],
+      "checkIds": [
+        "POC-04",
+        "POC-05"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "id": "chg-tile-32-31",
+      "stepId": "step-terrain",
+      "kind": "tile-chunk",
+      "ownerRef": "field-map",
+      "sourcePointer": "/tiles/0",
+      "action": "create",
+      "target": {
+        "kind": "tile-chunk",
+        "tileX": 32,
+        "tileY": 31
+      }
+    },
+    {
+      "id": "chg-tile-33-31",
+      "stepId": "step-terrain",
+      "kind": "tile-chunk",
+      "ownerRef": "field-map",
+      "sourcePointer": "/tiles/1",
+      "action": "create",
+      "target": {
+        "kind": "tile-chunk",
+        "tileX": 33,
+        "tileY": 31
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "code": "TARGET_PROFILE_UNVERIFIED",
+      "instancePath": "/targetProfileId",
+      "checkId": "POC-01"
+    }
+  ],
+  "ready": false
+}

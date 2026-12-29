@@ -1,0 +1,235 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hmd:bundle-manifest:2",
+  "title": "Bundle Manifest v2",
+  "description": "Immutable bundle manifest v2 supporting full Pass 3 roles, CMakeLists.txt case exception, ownershipPath, serverFingerprintSha256, and archiveMember byteCount.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "bundleId",
+    "subject",
+    "generator",
+    "status",
+    "evidenceMode",
+    "requestedRoles",
+    "inputs",
+    "artifacts",
+    "rollbackPairs",
+    "reports"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 2 },
+    "bundleId": { "$ref": "#/$defs/idToken" },
+    "subject": { "$ref": "#/$defs/subject" },
+    "generator": { "$ref": "#/$defs/generator" },
+    "status": { "type": "string", "enum": ["complete", "incomplete", "failed"] },
+    "evidenceMode": { "type": "string", "enum": ["synthetic", "observed"] },
+    "requestedRoles": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/artifactRole" }
+    },
+    "inputs": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/inputRef" } },
+    "artifacts": { "type": "array", "items": { "$ref": "#/$defs/artifact" } },
+    "rollbackPairs": { "type": "array", "items": { "$ref": "#/$defs/rollbackPair" } },
+    "playtest": { "$ref": "#/$defs/playtestSection" },
+    "reports": { "$ref": "#/$defs/reports" }
+  },
+  "$defs": {
+    "idToken": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,62}$" },
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "jsonPointer": { "type": "string", "pattern": "^(?:/(?:[^~/]|~[01])*)*$" },
+    "bundlePath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240,
+      "pattern": "^(?:server/module/CMakeLists\\.txt|[a-z0-9][a-z0-9._-]*(?:/[a-z0-9][a-z0-9._-]*)*)$"
+    },
+    "archivePath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240,
+      "pattern": "^(?!.*//)(?!.*\\\\)(?!.*[\\x00-\\x1f\\x7f:*?\"<>|])[^/]+(?:/[^/]+)*$"
+    },
+    "artifactRole": {
+      "type": "string",
+      "enum": [
+        "client-adt",
+        "client-wdt",
+        "client-wdl",
+        "client-dbc",
+        "client-blp",
+        "client-minimap-index",
+        "client-archive-index",
+        "client-mpq",
+        "client-install-notes",
+        "preview-png",
+        "id-allocation",
+        "server-ownership",
+        "server-forward-sql",
+        "server-rollback-sql",
+        "server-instance-module",
+        "server-extractor-script",
+        "server-extractor-checklist",
+        "diagnostics",
+        "validation-report",
+        "turtle-agent-plan"
+      ]
+    },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["projectId", "blueprintSha256", "targetProfileId", "targetProfileSha256", "build", "locale"],
+      "properties": {
+        "projectId": { "$ref": "#/$defs/idToken" },
+        "blueprintSha256": { "$ref": "#/$defs/sha256" },
+        "targetProfileId": { "$ref": "#/$defs/idToken" },
+        "targetProfileSha256": { "$ref": "#/$defs/sha256" },
+        "build": { "type": "integer", "minimum": 1 },
+        "locale": { "type": "string", "minLength": 2, "maxLength": 16 }
+      }
+    },
+    "generator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "version": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "sourceRevision": { "type": "string", "minLength": 1, "maxLength": 64 }
+      }
+    },
+    "inputRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "id", "sha256", "sourceAlias"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["blueprint", "profile", "catalog", "allocation", "archive", "definition", "toolchain", "playtest-capability", "server", "ownership", "pack"]
+        },
+        "id": { "$ref": "#/$defs/idToken" },
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "sourceAlias": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "evidenceId": { "type": "string", "minLength": 1, "maxLength": 64 }
+      }
+    },
+    "archiveMember": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["logicalPath", "loosePath", "sha256", "byteCount"],
+      "properties": {
+        "logicalPath": { "$ref": "#/$defs/archivePath" },
+        "loosePath": { "$ref": "#/$defs/bundlePath" },
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "byteCount": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "previewLayer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "status"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "enum": ["heightmap", "water-mask", "wmo-footprints", "m2-markers", "portal-chest-markers", "spawns-patrols", "corridor-diagnostics", "legend"]
+        },
+        "status": { "type": "string", "enum": ["rendered", "empty", "blocked", "not-requested"] }
+      }
+    },
+    "previewSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["widthPx", "heightPx", "contentRect", "originE", "originN", "yardsPerPixel", "frameId", "paletteVersion", "layers"],
+      "properties": {
+        "widthPx": { "type": "integer", "minimum": 1, "maximum": 16384 },
+        "heightPx": { "type": "integer", "minimum": 1, "maximum": 16384 },
+        "contentRect": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["x", "y", "width", "height"],
+          "properties": {
+            "x": { "type": "integer", "minimum": 0 },
+            "y": { "type": "integer", "minimum": 0 },
+            "width": { "type": "integer", "minimum": 1 },
+            "height": { "type": "integer", "minimum": 1 }
+          }
+        },
+        "originE": { "type": "number" },
+        "originN": { "type": "number" },
+        "yardsPerPixel": { "type": "number", "exclusiveMinimum": 0 },
+        "elevationMinYards": { "type": "number" },
+        "elevationMaxYards": { "type": "number" },
+        "frameId": { "$ref": "#/$defs/idToken" },
+        "paletteVersion": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "layers": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/previewLayer" } }
+      }
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "role", "byteCount", "sha256"],
+      "properties": {
+        "path": { "$ref": "#/$defs/bundlePath" },
+        "role": { "$ref": "#/$defs/artifactRole" },
+        "byteCount": { "type": "integer", "minimum": 0 },
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "placeholder": { "type": "boolean" },
+        "pairId": { "$ref": "#/$defs/idToken" },
+        "archiveMembers": { "type": "array", "items": { "$ref": "#/$defs/archiveMember" } },
+        "preview": { "$ref": "#/$defs/previewSummary" }
+      }
+    },
+    "rollbackPair": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "forwardPath", "rollbackPath", "dialectId", "serverSchemaSha256", "serverFingerprintSha256", "ownershipRef", "ownershipPath"],
+      "properties": {
+        "id": { "$ref": "#/$defs/idToken" },
+        "forwardPath": { "$ref": "#/$defs/bundlePath" },
+        "rollbackPath": { "$ref": "#/$defs/bundlePath" },
+        "dialectId": { "$ref": "#/$defs/idToken" },
+        "serverSchemaSha256": { "$ref": "#/$defs/sha256" },
+        "serverFingerprintSha256": { "$ref": "#/$defs/sha256" },
+        "ownershipRef": { "$ref": "#/$defs/idToken" },
+        "ownershipPath": { "$ref": "#/$defs/bundlePath" }
+      }
+    },
+    "playtestBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["planPointer", "blueprintPointer", "objectId"],
+      "properties": {
+        "planPointer": { "$ref": "#/$defs/jsonPointer" },
+        "blueprintPointer": { "$ref": "#/$defs/jsonPointer" },
+        "objectId": { "$ref": "#/$defs/idToken" },
+        "relatedObjectIds": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/idToken" } }
+      }
+    },
+    "playtestSection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["planPath", "planName", "planVersion", "mapId", "agentRevision", "profileCapabilityId", "transformId", "bindings"],
+      "properties": {
+        "planPath": { "$ref": "#/$defs/bundlePath" },
+        "planName": { "type": "string", "pattern": "^[a-z0-9_-]{1,40}$" },
+        "planVersion": { "const": 1 },
+        "mapId": { "type": "integer", "minimum": 1, "maximum": 4294967295 },
+        "agentRevision": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "profileCapabilityId": { "$ref": "#/$defs/idToken" },
+        "transformId": { "$ref": "#/$defs/idToken" },
+        "bindings": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/playtestBinding" } }
+      }
+    },
+    "reports": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "diagnosticsPath": { "$ref": "#/$defs/bundlePath" },
+        "validationReportPath": { "$ref": "#/$defs/bundlePath" }
+      }
+    }
+  }
+}

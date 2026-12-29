@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hmd:pack:1",
+  "title": "Pack Descriptor v1",
+  "description": "Closed pack manifest (hmd.json) binding project identity, target profile, seed, template revision, limits, and digest-pinned inputs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "projectId",
+    "targetProfileId",
+    "seed",
+    "templateRevision",
+    "limits",
+    "inputs"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "projectId": { "$ref": "#/$defs/idToken" },
+    "targetProfileId": { "$ref": "#/$defs/idToken" },
+    "seed": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+    "templateRevision": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "limits": { "$ref": "#/$defs/limits" },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/packInput" }
+    }
+  },
+  "$defs": {
+    "idToken": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,62}$" },
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "relPath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240,
+      "pattern": "^[a-z0-9][a-z0-9._-]*(?:/[a-z0-9][a-z0-9._-]*)*$"
+    },
+    "packInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256", "schemaId"],
+      "properties": {
+        "path": { "$ref": "#/$defs/relPath" },
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "schemaId": { "type": "string", "minLength": 1, "maxLength": 160 }
+      }
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "jsonBytes",
+        "depth",
+        "tiles",
+        "entities",
+        "visits",
+        "states",
+        "files",
+        "memberBytes",
+        "expandedBytes",
+        "pixels",
+        "envelopeBytes",
+        "workers",
+        "cacheBytes"
+      ],
+      "properties": {
+        "jsonBytes": { "type": "integer", "minimum": 1 },
+        "depth": { "type": "integer", "minimum": 1, "maximum": 1024 },
+        "tiles": { "type": "integer", "minimum": 1, "maximum": 4096 },
+        "entities": { "type": "integer", "minimum": 1 },
+        "visits": { "type": "integer", "minimum": 1 },
+        "states": { "type": "integer", "minimum": 1 },
+        "files": { "type": "integer", "minimum": 1 },
+        "memberBytes": { "type": "integer", "minimum": 1 },
+        "expandedBytes": { "type": "integer", "minimum": 1 },
+        "pixels": { "type": "integer", "minimum": 1 },
+        "envelopeBytes": { "type": "integer", "minimum": 1 },
+        "workers": { "type": "integer", "minimum": 1, "maximum": 64 },
+        "cacheBytes": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}

@@ -1,0 +1,27 @@
+# Normalize owned text files to LF in UTF-8
+* text=auto eol=lf
+
+*.md text eol=lf
+*.json text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.editorconfig text eol=lf
+*.gitattributes text eol=lf
+*.gitignore text eol=lf
+
+# Future binary asset and archive formats (none committed in Phase 1 scaffold)
+*.adt binary
+*.wdt binary
+*.wdl binary
+*.dbc binary
+*.mpq binary
+*.wmo binary
+*.m2 binary
+*.blp binary
+*.png binary
+*.mmap binary
+*.mmtile binary
+*.vmap binary
+*.vmtree binary
+*.vmtile binary
+*.map binary

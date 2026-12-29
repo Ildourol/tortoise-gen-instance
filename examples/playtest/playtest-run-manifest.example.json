@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "runId": "fixture-run-minimal-flat",
+  "evidenceMode": "synthetic",
+  "subject": {
+    "bundleId": "fixture-vault-bundle",
+    "bundleManifestSha256": "0000000000000000000000000000000000000000000000000000000000000001",
+    "blueprintSha256": "0000000000000000000000000000000000000000000000000000000000000002",
+    "targetProfileId": "fixture-turtle-7272",
+    "targetProfileSha256": "0000000000000000000000000000000000000000000000000000000000000003",
+    "planPath": "playtest/dungeons/minimal-flat.json",
+    "planName": "minimal-flat",
+    "planVersion": 1,
+    "planSha256": "636d33878bf2cdedc59151b3276b9c97691cfdf13ddcb18631f80b0d01108394"
+  },
+  "runner": {
+    "agentRevision": "b52ca58c297e00ecfc3ca741b9412360f5195e7d",
+    "binarySha256": "0000000000000000000000000000000000000000000000000000000000000004",
+    "loginBuild": 7272,
+    "worldBuild": 5875,
+    "slotAlias": "placeholder.slot.01",
+    "leaseAlias": "placeholder.lease.pending",
+    "processRef": "placeholder.process.none",
+    "mode": "leader",
+    "cgoNavmesh": false,
+    "features": ["synthetic-placeholder", "no-live-execution"]
+  },
+  "target": {
+    "serverAlias": "fixture-isolated-server",
+    "coreRevisionSha256": "0000000000000000000000000000000000000000000000000000000000000005",
+    "serverSchemaSha256": "0000000000000000000000000000000000000000000000000000000000000006",
+    "mapId": 60001,
+    "navigationSha256": "0000000000000000000000000000000000000000000000000000000000000007",
+    "instanceAlias": "placeholder.instance.map60001"
+  },
+  "approval": {
+    "approvalId": "approval-g5-pending",
+    "scopeRef": "placeholder.scope.isolated-test-only",
+    "status": "pending",
+    "expiresAt": null
+  },
+  "budgets": {
+    "rpcTimeoutMs": 30000,
+    "navTimeoutMs": 120000,
+    "combatTimeoutMs": 180000,
+    "runTimeoutMs": 900000,
+    "maxEventPages": 200
+  },
+  "checkpoints": {
+    "offlineCheck": {
+      "status": "pending",
+      "timestamp": null,
+      "note": "PT-01 structural contract only in G2; upstream plan-check requires G4."
+    },
+    "staged": {
+      "status": "pending",
+      "timestamp": null,
+      "note": "No slot staging performed in scaffold phase."
+    },
+    "attached": {
+      "status": "pending",
+      "timestamp": null,
+      "note": "Requires G5 isolated test server approval."
+    },
+    "ready": {
+      "status": "pending",
+      "timestamp": null,
+      "note": "Requires live status readiness."
+    },
+    "mapped": {
+      "status": "pending",
+      "timestamp": null,
+      "note": "Requires live route walk on matching mmaps."
+    },
+    "combat": {
+      "status": "pending",
+      "timestamp": null,
+      "note": "Requires live encounter and chest reward witness."
+    },
+    "terminal": {
+      "status": "pending",
+      "timestamp": null,
+      "note": "Requires terminal dungeon_status result."
+    },
+    "cleanup": {
+      "status": "pending",
+      "timestamp": null,
+      "note": "Requires verified turtle-agent teardown."
+    }
+  },
+  "outcome": "pending",
+  "cleanup": "pending",
+  "reports": {
+    "telemetryPath": "examples/playtest/playtest-telemetry.example.json",
+    "telemetrySha256": "a6bc0007ba7f3fab1798d13e028bf56cb4c8d9d7809a522472a0b14655fa2717",
+    "feedbackPath": "examples/playtest/playtest-feedback.example.json",
+    "feedbackSha256": "36b93fec6794cc231ed548e84eadeef4b1ab2ec47729191b411473da76483c71",
+    "blockedReason": "Synthetic scaffold example; live execution deferred to G5."
+  }
+}

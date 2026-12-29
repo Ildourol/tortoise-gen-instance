@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "status": "design-only",
+  "toolchain": null,
+  "note": "Inert workspace placeholder listing planned component README paths only. No executable commands, packages, build targets, or lockfiles.",
+  "components": [
+    {
+      "id": "cli",
+      "readmePath": "src/cli/README.md",
+      "entryGate": "G4",
+      "adrRef": "docs/adr/0002-toolchain-and-adapters.md"
+    },
+    {
+      "id": "compiler",
+      "readmePath": "src/compiler/README.md",
+      "entryGate": "G4",
+      "adrRef": "docs/adr/0004-blueprint-and-coordinate-contract.md"
+    },
+    {
+      "id": "assets",
+      "readmePath": "src/assets/README.md",
+      "entryGate": "G4",
+      "adrRef": "docs/adr/0005-asset-provenance-and-patch-policy.md"
+    },
+    {
+      "id": "formats",
+      "readmePath": "src/formats/README.md",
+      "entryGate": "G4",
+      "adrRef": "docs/adr/0003-client-profiles-and-formats.md"
+    },
+    {
+      "id": "formats-adt",
+      "readmePath": "src/formats/adt/README.md",
+      "entryGate": "G4",
+      "adrRef": "docs/adr/0003-client-profiles-and-formats.md"
+    },
+    {
+      "id": "formats-wdt",
+      "readmePath": "src/formats/wdt/README.md",
+      "entryGate": "G4",
+      "adrRef": "docs/adr/0003-client-profiles-and-formats.md"
+    },
+    {
+      "id": "formats-wdl",
+      "readmePath": "src/formats/wdl/README.md",
+      "entryGate": "G4",
+      "adrRef": "docs/adr/0003-client-profiles-and-formats.md"
+    },
+    {
+      "id": "formats-dbc",
+      "readmePath": "src/formats/dbc/README.md",
+      "entryGate": "G4",
+      "adrRef": "docs/adr/0003-client-profiles-and-formats.md"
+    },
+    {
+      "id": "formats-mpq",
+      "readmePath": "src/formats/mpq/README.md",
+      "entryGate": "G4",
+      "adrRef": "docs/adr/0005-asset-provenance-and-patch-policy.md"
+    },
+    {
+      "id": "formats-wmo",
+      "readmePath": "src/formats/wmo/README.md",
+      "entryGate": "G4",
+      "adrRef": "docs/adr/0003-client-profiles-and-formats.md"
+    },
+    {
+      "id": "formats-m2",
+      "readmePath": "src/formats/m2/README.md",
+      "entryGate": "G4",
+      "adrRef": "docs/adr/0003-client-profiles-and-formats.md"
+    },
+    {
+      "id": "geometry",
+      "readmePath": "src/geometry/README.md",
+      "entryGate": "G4",
+      "adrRef": "docs/adr/0004-blueprint-and-coordinate-contract.md"
+    },
+    {
+      "id": "preview",
+      "readmePath": "src/preview/README.md",
+      "entryGate": "G4",
+      "adrRef": "docs/adr/0007-deterministic-bundles-and-validation.md"
+    },
+    {
+      "id": "server-export",
+      "readmePath": "src/server-export/README.md",
+      "entryGate": "G4",
+      "adrRef": "docs/adr/0006-server-dialects-and-rollback.md"
+    },
+    {
+      "id": "packaging",
+      "readmePath": "src/packaging/README.md",
+      "entryGate": "G4",
+      "adrRef": "docs/adr/0007-deterministic-bundles-and-validation.md"
+    },
+    {
+      "id": "playtest",
+      "readmePath": "src/playtest/README.md",
+      "entryGate": "G4",
+      "adrRef": "docs/adr/0008-external-turtle-agent-playtest.md"
+    }
+  ]
+}

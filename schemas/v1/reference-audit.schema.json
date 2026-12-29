@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://headless-map-design.local/schemas/v1/reference-audit.schema.json",
+  "title": "Reference Audit v1",
+  "description": "Pinned read-only reference repository provenance, component license dispositions, claims, and unresolved items.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "repoKey",
+    "sourceUrl",
+    "expectedPrefix",
+    "observedCommit",
+    "licenseComponents",
+    "claims",
+    "unresolvedItems"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "repoKey": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "sourceUrl": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "expectedPrefix": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{7,40}$"
+    },
+    "observedCommit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "licenseComponents": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/licenseComponent"
+      }
+    },
+    "claims": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/claim"
+      }
+    },
+    "unresolvedItems": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512
+      }
+    }
+  },
+  "$defs": {
+    "licenseComponent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "component",
+        "path",
+        "spdx",
+        "disposition",
+        "integrationMode",
+        "evidenceLocator"
+      ],
+      "properties": {
+        "component": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "spdx": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "disposition": {
+          "type": "string",
+          "enum": [
+            "reference-only",
+            "permission-required",
+            "copyleft-review",
+            "candidate-review",
+            "data-provenance-review",
+            "approved"
+          ]
+        },
+        "integrationMode": {
+          "type": "string",
+          "enum": [
+            "reference",
+            "package",
+            "subprocess",
+            "link",
+            "copy",
+            "generated-derivative",
+            "distribution"
+          ]
+        },
+        "evidenceLocator": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        }
+      }
+    },
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "profile",
+        "operation",
+        "pathOrSymbol",
+        "evidenceLevel",
+        "summary",
+        "reuseStatus"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "profile": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "operation": {
+          "type": "string",
+          "enum": [
+            "read",
+            "new",
+            "edit",
+            "round-trip-exact",
+            "round-trip-semantic",
+            "pass-through",
+            "cli-contract",
+            "dependency-trace"
+          ]
+        },
+        "pathOrSymbol": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "evidenceLevel": {
+          "type": "string",
+          "enum": [
+            "documented",
+            "source-inspected",
+            "fixture-verified",
+            "unknown"
+          ]
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "reuseStatus": {
+          "type": "string",
+          "enum": [
+            "reference-only",
+            "permission-required",
+            "copyleft-review",
+            "candidate-review",
+            "data-provenance-review",
+            "approved"
+          ]
+        }
+      }
+    }
+  }
+}

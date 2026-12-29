@@ -1,0 +1,61 @@
+# Inactive workflow template: Draft 2020-12 schema and fixture routing.
+# Mirrors the contracts-and-fixtures job in .github/workflows/scaffold-validation.yml.
+# NOT active (located outside .github/workflows/). Do not add application builds,
+# runtime tests, extractors, DB/game network calls, or secrets.
+
+name: template-scaffold-contracts
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  contracts-and-fixtures:
+    name: SC-01/SC-02/SC-03/SC-04 · Draft 2020-12 schemas and fixtures (TEMPLATE)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository (read-only)
+        # Replace with verified full commit SHA before activating.
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 22.16.0
+        # Replace with verified full commit SHA before activating.
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.16.0"
+
+      - name: Compile Draft 2020-12 schemas strictly (ajv-cli@5.0.0 / ajv@8.17.1)
+        shell: bash
+        run: |
+          set -euo pipefail
+          for s in schemas/v1/*.schema.json; do
+            REFS=()
+            for r in schemas/v1/*.schema.json; do
+              [ "$r" = "$s" ] && continue
+              REFS+=(-r "$r")
+            done
+            ajv compile --spec=draft2020 --strict=true -s "$s" "${REFS[@]}"
+          done
+
+      - name: Validate positive blueprint parity (SC-02)
+        shell: bash
+        run: |
+          set -euo pipefail
+          yq eval -o=json '.' examples/blueprints/minimal-flat.yaml \
+            | jq -e -s 'length == 2 and .[0] == .[1]' examples/blueprints/minimal-flat.json - >/dev/null
+          jq -e -s 'length == 2 and .[0] == .[1]' examples/blueprints/minimal-flat.json blueprints/instance.example.json >/dev/null
+          ajv validate --spec=draft2020 --strict=true --all-errors --errors=json \
+            -s schemas/v1/blueprint.schema.json -d examples/blueprints/minimal-flat.json
+
+      - name: Validate negative and semantic fixture routing notice (SC-03/SC-04)
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Route each entry in tests/fixtures/cases.json to its declared -s schema and -r refs."
+          echo "Structural negatives MUST exit nonzero with the expected keyword and instancePath."
+          echo "Semantic fixtures MUST exit zero structurally."

@@ -1,0 +1,24 @@
+{
+  "ok": false,
+  "provider": "hmd",
+  "command": "plan",
+  "kind": "error",
+  "schema_version": "1",
+  "query": null,
+  "provenance": {
+    "evidenceMode": "synthetic",
+    "toolVersion": "0.0.0-design-only",
+    "fields_missing": [],
+    "compacted_paths": [],
+    "projected": false
+  },
+  "data": {},
+  "error": {
+    "code": "invalid_argument",
+    "message": "Global flag --pretty must appear before the subcommand.",
+    "details": {
+      "globalFlag": "--pretty",
+      "retryable": false
+    }
+  }
+}

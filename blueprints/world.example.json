@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "projectId": "fixture-field",
+  "targetProfileId": "fixture-turtle-7272",
+  "operation": "create-map",
+  "map": {
+    "id": "field-map",
+    "directory": "FixtureField",
+    "label": "Synthetic Fixture Field",
+    "kind": "world",
+    "mapIdRef": "field-map",
+    "anchor": {
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yawDeg": 0
+    }
+  },
+  "units": "yards",
+  "tiles": [
+    {
+      "tileX": 32,
+      "tileY": 31,
+      "terrain": {
+        "kind": "flat",
+        "heightYards": 5,
+        "textureAssetId": "ground-dirt"
+      }
+    },
+    {
+      "tileX": 33,
+      "tileY": 31,
+      "terrain": {
+        "kind": "flat",
+        "heightYards": 5,
+        "textureAssetId": "ground-dirt"
+      }
+    }
+  ],
+  "placements": [],
+  "portals": [],
+  "encounters": [],
+  "chests": [],
+  "lootTables": [],
+  "validation": {
+    "supportToleranceYards": 0.125,
+    "minimumClearanceYards": 1.2,
+    "missingCollision": "report",
+    "overlapExemptions": []
+  },
+  "artifactRoles": [
+    "client-adt",
+    "client-wdt",
+    "client-wdl",
+    "client-dbc",
+    "client-mpq",
+    "preview-png",
+    "diagnostics",
+    "validation-report"
+  ]
+}

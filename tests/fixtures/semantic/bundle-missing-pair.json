@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "bundleId": "fixture-vault-bundle",
+  "subject": {
+    "projectId": "fixture-vault",
+    "blueprintSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+    "targetProfileId": "fixture-turtle-7272",
+    "targetProfileSha256": "3333333333333333333333333333333333333333333333333333333333333333",
+    "build": 7272,
+    "locale": "enUS"
+  },
+  "generator": {
+    "name": "hmd-scaffold-placeholder",
+    "version": "0.0.0-design-only"
+  },
+  "status": "incomplete",
+  "evidenceMode": "synthetic",
+  "requestedRoles": [
+    "server-forward-sql",
+    "server-rollback-sql",
+    "diagnostics",
+    "validation-report"
+  ],
+  "inputs": [
+    {
+      "kind": "blueprint",
+      "id": "fixture-vault",
+      "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+      "sourceAlias": "examples/blueprints/minimal-flat.json"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "server/sql/fixture-vault-forward.sql",
+      "role": "server-forward-sql",
+      "byteCount": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "placeholder": true,
+      "pairId": "fixture-vault-sql-pair"
+    },
+    {
+      "path": "server/sql/fixture-vault-rollback.sql",
+      "role": "server-rollback-sql",
+      "byteCount": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "placeholder": true,
+      "pairId": "fixture-vault-sql-pair"
+    }
+  ],
+  "rollbackPairs": [],
+  "reports": {}
+}

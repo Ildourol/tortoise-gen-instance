@@ -1,0 +1,333 @@
+{
+  "schemaVersion": 1,
+  "cases": [
+    {
+      "id": "POS-BP-MINIMAL-JSON",
+      "subjectPath": "examples/blueprints/minimal-flat.json",
+      "schemaId": "https://headless-map-design.local/schemas/v1/blueprint.schema.json",
+      "tier": "structural",
+      "expectedOutcome": "valid",
+      "severity": "info",
+      "evidence": "SC-02"
+    },
+    {
+      "id": "POS-BP-MINIMAL-YAML",
+      "subjectPath": "examples/blueprints/minimal-flat.yaml",
+      "schemaId": "https://headless-map-design.local/schemas/v1/blueprint.schema.json",
+      "tier": "structural",
+      "expectedOutcome": "valid",
+      "severity": "info",
+      "evidence": "SC-02"
+    },
+    {
+      "id": "POS-BP-WORLD",
+      "subjectPath": "blueprints/world.example.json",
+      "schemaId": "https://headless-map-design.local/schemas/v1/blueprint.schema.json",
+      "tier": "structural",
+      "expectedOutcome": "valid",
+      "severity": "info",
+      "evidence": "SC-02"
+    },
+    {
+      "id": "POS-BP-AREA",
+      "subjectPath": "blueprints/area.example.json",
+      "schemaId": "https://headless-map-design.local/schemas/v1/blueprint.schema.json",
+      "tier": "structural",
+      "expectedOutcome": "valid",
+      "severity": "info",
+      "evidence": "SC-02"
+    },
+    {
+      "id": "POS-BP-INSTANCE",
+      "subjectPath": "blueprints/instance.example.json",
+      "schemaId": "https://headless-map-design.local/schemas/v1/blueprint.schema.json",
+      "tier": "structural",
+      "expectedOutcome": "valid",
+      "severity": "info",
+      "evidence": "SC-02"
+    },
+    {
+      "id": "POS-CLI-ENVELOPE",
+      "subjectPath": "examples/contracts/cli-envelope.example.json",
+      "schemaId": "https://headless-map-design.local/schemas/v1/cli-envelope.schema.json",
+      "tier": "structural",
+      "expectedOutcome": "valid",
+      "severity": "info",
+      "evidence": "SC-02"
+    },
+    {
+      "id": "POS-CLI-PROJECTION",
+      "subjectPath": "fixtures/cli-projection.example.json",
+      "schemaId": "https://headless-map-design.local/schemas/v1/cli-envelope.schema.json",
+      "tier": "structural",
+      "expectedOutcome": "valid",
+      "severity": "info",
+      "evidence": "SC-02"
+    },
+    {
+      "id": "POS-CLI-FAILURE",
+      "subjectPath": "fixtures/cli-failure.example.json",
+      "schemaId": "https://headless-map-design.local/schemas/v1/cli-envelope.schema.json",
+      "tier": "structural",
+      "expectedOutcome": "valid",
+      "severity": "info",
+      "evidence": "SC-02"
+    },
+    {
+      "id": "POS-BUILD-PLAN",
+      "subjectPath": "examples/contracts/build-plan.example.json",
+      "schemaId": "https://headless-map-design.local/schemas/v1/build-plan.schema.json",
+      "tier": "structural",
+      "expectedOutcome": "valid",
+      "severity": "info",
+      "evidence": "SC-02"
+    },
+    {
+      "id": "POS-TARGET-PROFILE",
+      "subjectPath": "examples/contracts/target-profile.example.json",
+      "schemaId": "https://headless-map-design.local/schemas/v1/target-profile.schema.json",
+      "tier": "structural",
+      "expectedOutcome": "valid",
+      "severity": "info",
+      "evidence": "SC-02"
+    },
+    {
+      "id": "POS-ASSET-CATALOG",
+      "subjectPath": "examples/contracts/asset-catalog.example.json",
+      "schemaId": "https://headless-map-design.local/schemas/v1/asset-catalog.schema.json",
+      "tier": "structural",
+      "expectedOutcome": "valid",
+      "severity": "info",
+      "evidence": "SC-02"
+    },
+    {
+      "id": "POS-ID-ALLOCATION",
+      "subjectPath": "examples/contracts/id-allocation.example.json",
+      "schemaId": "https://headless-map-design.local/schemas/v1/id-allocation.schema.json",
+      "tier": "structural",
+      "expectedOutcome": "valid",
+      "severity": "info",
+      "evidence": "SC-02"
+    },
+    {
+      "id": "POS-DIAGNOSTICS",
+      "subjectPath": "examples/contracts/diagnostics.example.json",
+      "schemaId": "https://headless-map-design.local/schemas/v1/diagnostics.schema.json",
+      "tier": "structural",
+      "expectedOutcome": "valid",
+      "severity": "info",
+      "evidence": "SC-02"
+    },
+    {
+      "id": "POS-BUNDLE-MANIFEST",
+      "subjectPath": "examples/contracts/bundle-manifest.example.json",
+      "schemaId": "https://headless-map-design.local/schemas/v1/bundle-manifest.schema.json",
+      "tier": "structural",
+      "expectedOutcome": "valid",
+      "severity": "info",
+      "evidence": "SC-02"
+    },
+    {
+      "id": "POS-VALIDATION-REPORT",
+      "subjectPath": "examples/contracts/validation-report.example.json",
+      "schemaId": "https://headless-map-design.local/schemas/v1/validation-report.schema.json",
+      "tier": "structural",
+      "expectedOutcome": "valid",
+      "severity": "info",
+      "evidence": "SC-02"
+    },
+    {
+      "id": "POS-REFERENCE-AUDIT",
+      "subjectPath": "examples/contracts/reference-audit.example.json",
+      "schemaId": "https://headless-map-design.local/schemas/v1/reference-audit.schema.json",
+      "tier": "structural",
+      "expectedOutcome": "valid",
+      "severity": "info",
+      "evidence": "SC-02"
+    },
+    {
+      "id": "NEG-MISSING-TARGET",
+      "subjectPath": "tests/fixtures/invalid/missing-target.json",
+      "schemaId": "https://headless-map-design.local/schemas/v1/blueprint.schema.json",
+      "basePath": "examples/blueprints/minimal-flat.json",
+      "mutation": "Omit targetProfileId at root.",
+      "tier": "structural",
+      "expectedOutcome": "invalid",
+      "expectedKeyword": "required",
+      "expectedPointer": "",
+      "expectedDiagnosticCode": "BLUEPRINT_TARGET_REQUIRED",
+      "severity": "error",
+      "evidence": "SC-03"
+    },
+    {
+      "id": "NEG-INVALID-TILE",
+      "subjectPath": "tests/fixtures/invalid/invalid-tile.json",
+      "schemaId": "https://headless-map-design.local/schemas/v1/blueprint.schema.json",
+      "basePath": "examples/blueprints/minimal-flat.json",
+      "mutation": "Set /tiles/0/tileX to 64.",
+      "tier": "structural",
+      "expectedOutcome": "invalid",
+      "expectedKeyword": "maximum",
+      "expectedPointer": "/tiles/0/tileX",
+      "expectedDiagnosticCode": "BLUEPRINT_TILE_RANGE",
+      "severity": "error",
+      "evidence": "SC-03"
+    },
+    {
+      "id": "NEG-UNKNOWN-PROPERTY",
+      "subjectPath": "tests/fixtures/invalid/unknown-property.json",
+      "schemaId": "https://headless-map-design.local/schemas/v1/blueprint.schema.json",
+      "basePath": "examples/blueprints/minimal-flat.json",
+      "mutation": "Add /map/unlisted.",
+      "tier": "structural",
+      "expectedOutcome": "invalid",
+      "expectedKeyword": "additionalProperties",
+      "expectedPointer": "/map",
+      "expectedDiagnosticCode": "BLUEPRINT_UNKNOWN_PROPERTY",
+      "severity": "error",
+      "evidence": "SC-03"
+    },
+    {
+      "id": "NEG-UNSAFE-ARCHIVE-PATH",
+      "subjectPath": "tests/fixtures/invalid/unsafe-archive-path.json",
+      "schemaId": "https://headless-map-design.local/schemas/v1/asset-catalog.schema.json",
+      "basePath": "examples/contracts/asset-catalog.example.json",
+      "mutation": "Set /entries/0/locator/path to ../escape/VaultHall.wmo.",
+      "tier": "structural",
+      "expectedOutcome": "invalid",
+      "expectedKeyword": "pattern",
+      "expectedPointer": "/entries/0/locator/path",
+      "expectedDiagnosticCode": "ASSET_ARCHIVE_PATH_UNSAFE",
+      "severity": "error",
+      "evidence": "SC-03"
+    },
+    {
+      "id": "NEG-UNSAFE-BUNDLE-PATH",
+      "subjectPath": "tests/fixtures/invalid/unsafe-bundle-path.json",
+      "schemaId": "https://headless-map-design.local/schemas/v1/bundle-manifest.schema.json",
+      "basePath": "examples/contracts/bundle-manifest.example.json",
+      "mutation": "Set /artifacts/0/path to ../escape/map.dbc.",
+      "tier": "structural",
+      "expectedOutcome": "invalid",
+      "expectedKeyword": "pattern",
+      "expectedPointer": "/artifacts/0/path",
+      "expectedDiagnosticCode": "BUNDLE_ARTIFACT_PATH_UNSAFE",
+      "severity": "error",
+      "evidence": "SC-03"
+    },
+    {
+      "id": "NEG-PLAYTEST-PLAN-VERSION",
+      "subjectPath": "tests/fixtures/invalid/playtest-plan-version.json",
+      "schemaId": "urn:project-headless-map-design:schema:v1:turtle-agent-plan",
+      "basePath": "examples/playtest/minimal-flat.json",
+      "mutation": "Set /version to 2 (WP8 incoming schema).",
+      "tier": "structural",
+      "expectedOutcome": "invalid",
+      "expectedKeyword": "const",
+      "expectedPointer": "/version",
+      "expectedDiagnosticCode": "PLAYTEST_PLAN_VERSION_UNSUPPORTED",
+      "severity": "error",
+      "evidence": "SC-03"
+    },
+    {
+      "id": "NEG-PLAYTEST-NONLOOPBACK",
+      "subjectPath": "tests/fixtures/invalid/playtest-nonloopback.json",
+      "schemaId": "urn:project-headless-map-design:schema:v1:attached-runner-config",
+      "basePath": "examples/playtest/attached-runner-config.example.json",
+      "mutation": "Set /rpc/host to 192.0.2.1 (WP8 incoming schema).",
+      "tier": "structural",
+      "expectedOutcome": "invalid",
+      "expectedKeyword": "const",
+      "expectedPointer": "/rpc/host",
+      "expectedDiagnosticCode": "PLAYTEST_RPC_SCOPE_REFUSED",
+      "severity": "error",
+      "evidence": "SC-03"
+    },
+    {
+      "id": "NEG-PLAYTEST-CREDENTIAL-FIELD",
+      "subjectPath": "tests/fixtures/invalid/playtest-credential-field.json",
+      "schemaId": "urn:project-headless-map-design:schema:v1:attached-runner-config",
+      "basePath": "examples/playtest/attached-runner-config.example.json",
+      "mutation": "Add root password property with literal redacted-fixture-only (WP8 incoming schema).",
+      "tier": "structural",
+      "expectedOutcome": "invalid",
+      "expectedKeyword": "additionalProperties",
+      "expectedPointer": "",
+      "expectedDiagnosticCode": "PLAYTEST_SECRET_FIELD_FORBIDDEN",
+      "severity": "error",
+      "evidence": "SC-03"
+    },
+    {
+      "id": "SEM-DUPLICATE-ID",
+      "subjectPath": "tests/fixtures/semantic/duplicate-id.json",
+      "schemaId": "https://headless-map-design.local/schemas/v1/blueprint.schema.json",
+      "basePath": "examples/blueprints/minimal-flat.json",
+      "mutation": "Two structurally distinct placements share id=vault-hall.",
+      "tier": "semantic",
+      "expectedOutcome": "schema-valid-semantic-fail",
+      "expectedPointer": "/placements/1/id",
+      "expectedDiagnosticCode": "BLUEPRINT_DUPLICATE_ID",
+      "severity": "error",
+      "evidence": "SC-04"
+    },
+    {
+      "id": "SEM-DANGLING-REF",
+      "subjectPath": "tests/fixtures/semantic/dangling-ref.json",
+      "schemaId": "https://headless-map-design.local/schemas/v1/blueprint.schema.json",
+      "basePath": "examples/blueprints/minimal-flat.json",
+      "companionPaths": [
+        "examples/contracts/asset-catalog.example.json"
+      ],
+      "mutation": "Reference unresolved assetId=missing-wmo-asset.",
+      "tier": "semantic",
+      "expectedOutcome": "schema-valid-semantic-fail",
+      "expectedPointer": "/placements/0/assetId",
+      "expectedDiagnosticCode": "BLUEPRINT_REFERENCE_MISSING",
+      "severity": "error",
+      "evidence": "SC-04"
+    },
+    {
+      "id": "SEM-PROFILE-MISMATCH",
+      "subjectPath": "tests/fixtures/semantic/profile-mismatch.json",
+      "schemaId": "https://headless-map-design.local/schemas/v1/blueprint.schema.json",
+      "basePath": "examples/blueprints/minimal-flat.json",
+      "companionPaths": [
+        "examples/contracts/target-profile.example.json",
+        "examples/contracts/asset-catalog.example.json"
+      ],
+      "mutation": "Set targetProfileId=mismatched-profile-9999 against fixture-turtle-7272 companions.",
+      "tier": "semantic",
+      "expectedOutcome": "schema-valid-semantic-fail",
+      "expectedPointer": "/targetProfileId",
+      "expectedDiagnosticCode": "TARGET_PROFILE_MISMATCH",
+      "severity": "error",
+      "evidence": "SC-04"
+    },
+    {
+      "id": "SEM-CASE-COLLISION",
+      "subjectPath": "tests/fixtures/semantic/case-collision.json",
+      "schemaId": "https://headless-map-design.local/schemas/v1/asset-catalog.schema.json",
+      "basePath": "examples/contracts/asset-catalog.example.json",
+      "mutation": "Two distinct asset IDs share the same sourceAlias and ASCII-lowercased logical path.",
+      "tier": "semantic",
+      "expectedOutcome": "schema-valid-semantic-fail",
+      "expectedPointer": "/entries/1/locator/path",
+      "expectedDiagnosticCode": "ASSET_PATH_COLLISION",
+      "severity": "error",
+      "evidence": "SC-04"
+    },
+    {
+      "id": "SEM-BUNDLE-MISSING-PAIR",
+      "subjectPath": "tests/fixtures/semantic/bundle-missing-pair.json",
+      "schemaId": "https://headless-map-design.local/schemas/v1/bundle-manifest.schema.json",
+      "basePath": "examples/contracts/bundle-manifest.example.json",
+      "mutation": "Retain both SQL artifacts with shared pairId and remove rollbackPairs entry.",
+      "tier": "semantic",
+      "expectedOutcome": "schema-valid-semantic-fail",
+      "expectedPointer": "/rollbackPairs",
+      "expectedDiagnosticCode": "BUNDLE_ROLLBACK_PAIR_MISSING",
+      "severity": "error",
+      "evidence": "SC-04"
+    }
+  ]
+}

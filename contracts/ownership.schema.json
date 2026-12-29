@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hmd:ownership:1",
+  "title": "Server Ownership Document v1",
+  "description": "Canonical ownership preimage for server SQL rollback pairs (Pass 3). Excludes derived ownershipRef/pairId.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "scope",
+    "registryRevision",
+    "allocationSha256",
+    "baselineEvidenceId",
+    "recoveryOwner",
+    "actions",
+    "references",
+    "inboundChecks"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "scope": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "registryRevision": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "allocationSha256": { "$ref": "#/$defs/sha256" },
+    "baselineEvidenceId": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "recoveryOwner": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ordinal", "table", "symbol", "ownershipClass", "key", "before", "after", "dependencies", "originPointer"],
+        "properties": {
+          "ordinal": { "type": "integer", "minimum": 0 },
+          "table": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "symbol": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "ownershipClass": { "type": "string", "enum": ["bundle-owned-new", "owned-update"] },
+          "key": { "type": "object" },
+          "before": { "type": ["object", "null"] },
+          "after": { "type": "object" },
+          "dependencies": { "type": "array", "items": { "type": "string" } },
+          "originPointer": { "type": "string", "pattern": "^(?:/(?:[^~/]|~[01])*)*$" }
+        }
+      }
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["table", "symbol", "key", "expected"],
+        "properties": {
+          "table": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "symbol": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "key": { "type": "object" },
+          "expected": { "type": "object" }
+        }
+      }
+    },
+    "inboundChecks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["table", "column", "expectedCount"],
+        "properties": {
+          "table": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "column": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "expectedCount": { "type": "integer", "minimum": 0 }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  }
+}

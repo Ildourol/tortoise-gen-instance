@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "catalogId": "fixture-case-collision-catalog",
+  "profileId": "fixture-turtle-7272",
+  "evidenceMode": "synthetic",
+  "sources": [
+    {
+      "id": "syn-archive",
+      "kind": "synthetic",
+      "evidenceId": "ev-syn-src-archive"
+    }
+  ],
+  "entries": [
+    {
+      "id": "vault-hall-wmo",
+      "kind": "wmo",
+      "sourceAlias": "syn-archive",
+      "locator": {
+        "type": "archive-path",
+        "path": "World/wmo/Synthetic/FixtureVault/VaultHall.wmo"
+      },
+      "provenance": {
+        "evidenceId": "ev-syn-wmo-01",
+        "method": "synthetic"
+      },
+      "geometryStatus": "unavailable",
+      "resolutionStatus": "unverified",
+      "details": {
+        "groupStatus": "unverified",
+        "groups": []
+      }
+    },
+    {
+      "id": "vault-hall-wmo-dup",
+      "kind": "wmo",
+      "sourceAlias": "syn-archive",
+      "locator": {
+        "type": "archive-path",
+        "path": "world/wmo/synthetic/fixturevault/vaulthall.wmo"
+      },
+      "provenance": {
+        "evidenceId": "ev-syn-wmo-02",
+        "method": "synthetic"
+      },
+      "geometryStatus": "unavailable",
+      "resolutionStatus": "unverified",
+      "details": {
+        "groupStatus": "unverified",
+        "groups": []
+      }
+    }
+  ]
+}

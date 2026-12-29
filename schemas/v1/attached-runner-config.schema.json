@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:project-headless-map-design:schema:v1:attached-runner-config",
+  "title": "Attached Playtest Runner Configuration (v1)",
+  "description": "Redacted project declaration for a future separately installed turtle-agent subprocess. Enforces literal loopback RPC, required auth, isolated-test scope, disabled synthetic mode, and opaque secret references only.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "configId",
+    "evidenceMode",
+    "enabled",
+    "targetProfileId",
+    "serverAlias",
+    "testEnvironment",
+    "agentRevision",
+    "binaryRef",
+    "slotRef",
+    "rpc",
+    "planPath",
+    "navigationRef",
+    "settingsRef",
+    "approvalRef",
+    "secretRefs",
+    "mode",
+    "budgets"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "configId": {
+      "$ref": "#/$defs/idToken"
+    },
+    "evidenceMode": {
+      "type": "string",
+      "enum": ["synthetic", "observed"]
+    },
+    "enabled": {
+      "type": "boolean",
+      "description": "Must be false when evidenceMode is synthetic."
+    },
+    "targetProfileId": {
+      "$ref": "#/$defs/idToken"
+    },
+    "serverAlias": {
+      "$ref": "#/$defs/idToken"
+    },
+    "testEnvironment": {
+      "type": "string",
+      "const": "isolated-test",
+      "description": "Only isolated operator-owned or explicitly approved test servers are permitted."
+    },
+    "agentRevision": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$",
+      "description": "Full 40-hex commit hash of the pinned external turtle-agent checkout."
+    },
+    "binaryRef": {
+      "$ref": "#/$defs/opaqueAlias"
+    },
+    "slotRef": {
+      "$ref": "#/$defs/opaqueAlias"
+    },
+    "rpc": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["host", "port", "auth", "transport"],
+      "properties": {
+        "host": {
+          "type": "string",
+          "const": "127.0.0.1",
+          "description": "Literal IPv4 loopback only. Hostnames and non-loopback addresses are rejected."
+        },
+        "port": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 65535
+        },
+        "auth": {
+          "type": "string",
+          "const": "required"
+        },
+        "transport": {
+          "type": "string",
+          "const": "upstream-slot-cli"
+        }
+      }
+    },
+    "planPath": {
+      "type": "string",
+      "pattern": "^playtest/dungeons/[a-z0-9_-]{1,40}\\.json$",
+      "description": "Portable relative path to the immutable plan inside the published bundle."
+    },
+    "navigationRef": {
+      "$ref": "#/$defs/opaqueAlias"
+    },
+    "settingsRef": {
+      "$ref": "#/$defs/opaqueAlias"
+    },
+    "approvalRef": {
+      "$ref": "#/$defs/opaqueAlias"
+    },
+    "secretRefs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "providerAlias"],
+        "properties": {
+          "name": { "$ref": "#/$defs/idToken" },
+          "providerAlias": { "$ref": "#/$defs/opaqueAlias" }
+        }
+      },
+      "description": "Named opaque references to external operator-managed secret providers. Never contains secret values."
+    },
+    "mode": {
+      "type": "string",
+      "enum": ["leader", "commander"]
+    },
+    "budgets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rpcTimeoutMs",
+        "navTimeoutMs",
+        "combatTimeoutMs",
+        "runTimeoutMs",
+        "maxEventPages"
+      ],
+      "properties": {
+        "rpcTimeoutMs": { "type": "integer", "minimum": 1000, "maximum": 120000 },
+        "navTimeoutMs": { "type": "integer", "minimum": 5000, "maximum": 600000 },
+        "combatTimeoutMs": { "type": "integer", "minimum": 10000, "maximum": 1200000 },
+        "runTimeoutMs": { "type": "integer", "minimum": 30000, "maximum": 3600000 },
+        "maxEventPages": { "type": "integer", "minimum": 1, "maximum": 10000 }
+      }
+    }
+  },
+  "if": {
+    "properties": {
+      "evidenceMode": { "const": "synthetic" }
+    }
+  },
+  "then": {
+    "properties": {
+      "enabled": { "const": false }
+    }
+  },
+  "$defs": {
+    "idToken": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,62}$"
+    },
+    "opaqueAlias": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9._-]{0,79}$"
+    }
+  }
+}

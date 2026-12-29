@@ -1,0 +1,1175 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://headless-map-design.local/schemas/v1/blueprint.schema.json",
+  "title": "Blueprint v1",
+  "description": "Declarative blueprint for creating a world/instance map or editing a bounded area.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "projectId",
+    "targetProfileId",
+    "map",
+    "units",
+    "tiles",
+    "placements",
+    "portals",
+    "encounters",
+    "chests",
+    "lootTables",
+    "validation",
+    "artifactRoles"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "projectId": {
+      "$ref": "#/$defs/idToken"
+    },
+    "targetProfileId": {
+      "$ref": "#/$defs/idToken"
+    },
+    "operation": {
+      "type": "string",
+      "enum": [
+        "create-map",
+        "edit-area"
+      ],
+      "default": "create-map"
+    },
+    "base": {
+      "$ref": "#/$defs/editBase"
+    },
+    "map": {
+      "$ref": "#/$defs/mapMetadata"
+    },
+    "units": {
+      "const": "yards"
+    },
+    "tiles": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/tile"
+      }
+    },
+    "areas": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/area"
+      }
+    },
+    "placements": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/placement"
+      }
+    },
+    "portals": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/portal"
+      }
+    },
+    "encounters": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/encounter"
+      }
+    },
+    "chests": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/chest"
+      }
+    },
+    "lootTables": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/lootTable"
+      }
+    },
+    "validation": {
+      "$ref": "#/$defs/validationPolicy"
+    },
+    "playtest": {
+      "$ref": "#/$defs/playtest"
+    },
+    "artifactRoles": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/artifactRole"
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "operation"
+        ],
+        "properties": {
+          "operation": {
+            "const": "edit-area"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "base"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "artifactRoles": {
+            "contains": {
+              "const": "turtle-agent-plan"
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "playtest"
+        ]
+      }
+    }
+  ],
+  "$defs": {
+    "idToken": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,62}$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "coord": {
+      "type": "number",
+      "minimum": -1000000,
+      "maximum": 1000000
+    },
+    "yawDeg": {
+      "type": "number",
+      "minimum": 0,
+      "exclusiveMaximum": 360
+    },
+    "tileIndex": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 63
+    },
+    "chunkIndex": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 15
+    },
+    "vec3": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "x",
+        "y",
+        "z"
+      ],
+      "properties": {
+        "x": {
+          "$ref": "#/$defs/coord"
+        },
+        "y": {
+          "$ref": "#/$defs/coord"
+        },
+        "z": {
+          "$ref": "#/$defs/coord"
+        }
+      }
+    },
+    "anchor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "x",
+        "y",
+        "z",
+        "yawDeg"
+      ],
+      "properties": {
+        "x": {
+          "$ref": "#/$defs/coord"
+        },
+        "y": {
+          "$ref": "#/$defs/coord"
+        },
+        "z": {
+          "$ref": "#/$defs/coord"
+        },
+        "yawDeg": {
+          "$ref": "#/$defs/yawDeg"
+        }
+      }
+    },
+    "tileRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tileX",
+        "tileY"
+      ],
+      "properties": {
+        "tileX": {
+          "$ref": "#/$defs/tileIndex"
+        },
+        "tileY": {
+          "$ref": "#/$defs/tileIndex"
+        }
+      }
+    },
+    "editBase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mapIdRef",
+        "manifestSha256",
+        "profileId"
+      ],
+      "properties": {
+        "mapIdRef": {
+          "$ref": "#/$defs/idToken"
+        },
+        "manifestSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "profileId": {
+          "$ref": "#/$defs/idToken"
+        }
+      }
+    },
+    "mapMetadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "directory",
+        "label",
+        "kind",
+        "mapIdRef",
+        "anchor"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/idToken"
+        },
+        "directory": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "world",
+            "instance"
+          ]
+        },
+        "mapIdRef": {
+          "$ref": "#/$defs/idToken"
+        },
+        "anchor": {
+          "$ref": "#/$defs/anchor"
+        }
+      }
+    },
+    "terrain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "heightYards",
+        "textureAssetId"
+      ],
+      "properties": {
+        "kind": {
+          "const": "flat"
+        },
+        "heightYards": {
+          "$ref": "#/$defs/coord"
+        },
+        "textureAssetId": {
+          "$ref": "#/$defs/idToken"
+        }
+      }
+    },
+    "water": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "levelYards"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "water",
+            "ocean",
+            "magma",
+            "slime"
+          ]
+        },
+        "levelYards": {
+          "$ref": "#/$defs/coord"
+        }
+      }
+    },
+    "tile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tileX",
+        "tileY",
+        "terrain"
+      ],
+      "properties": {
+        "tileX": {
+          "$ref": "#/$defs/tileIndex"
+        },
+        "tileY": {
+          "$ref": "#/$defs/tileIndex"
+        },
+        "terrain": {
+          "$ref": "#/$defs/terrain"
+        },
+        "areaIdRef": {
+          "$ref": "#/$defs/idToken"
+        },
+        "water": {
+          "$ref": "#/$defs/water"
+        }
+      }
+    },
+    "areaRegion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tileX",
+        "tileY",
+        "minChunkX",
+        "minChunkY",
+        "maxChunkX",
+        "maxChunkY"
+      ],
+      "properties": {
+        "tileX": {
+          "$ref": "#/$defs/tileIndex"
+        },
+        "tileY": {
+          "$ref": "#/$defs/tileIndex"
+        },
+        "minChunkX": {
+          "$ref": "#/$defs/chunkIndex"
+        },
+        "minChunkY": {
+          "$ref": "#/$defs/chunkIndex"
+        },
+        "maxChunkX": {
+          "$ref": "#/$defs/chunkIndex"
+        },
+        "maxChunkY": {
+          "$ref": "#/$defs/chunkIndex"
+        }
+      }
+    },
+    "area": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "areaIdRef",
+        "label",
+        "regions"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/idToken"
+        },
+        "areaIdRef": {
+          "$ref": "#/$defs/idToken"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "parentAreaIdRef": {
+          "$ref": "#/$defs/idToken"
+        },
+        "regions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/areaRegion"
+          }
+        }
+      }
+    },
+    "wmoPlacement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "assetId",
+        "tile",
+        "position",
+        "yawDeg"
+      ],
+      "properties": {
+        "kind": {
+          "const": "wmo"
+        },
+        "id": {
+          "$ref": "#/$defs/idToken"
+        },
+        "assetId": {
+          "$ref": "#/$defs/idToken"
+        },
+        "tile": {
+          "$ref": "#/$defs/tileRef"
+        },
+        "position": {
+          "$ref": "#/$defs/vec3"
+        },
+        "yawDeg": {
+          "$ref": "#/$defs/yawDeg"
+        }
+      }
+    },
+    "m2Placement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "assetId",
+        "tile",
+        "position",
+        "yawDeg"
+      ],
+      "properties": {
+        "kind": {
+          "const": "m2"
+        },
+        "id": {
+          "$ref": "#/$defs/idToken"
+        },
+        "assetId": {
+          "$ref": "#/$defs/idToken"
+        },
+        "tile": {
+          "$ref": "#/$defs/tileRef"
+        },
+        "position": {
+          "$ref": "#/$defs/vec3"
+        },
+        "yawDeg": {
+          "$ref": "#/$defs/yawDeg"
+        },
+        "scale": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 16
+        }
+      }
+    },
+    "placement": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/wmoPlacement"
+        },
+        {
+          "$ref": "#/$defs/m2Placement"
+        }
+      ]
+    },
+    "sameMapDestination": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "position",
+        "yawDeg"
+      ],
+      "properties": {
+        "kind": {
+          "const": "same-map"
+        },
+        "position": {
+          "$ref": "#/$defs/vec3"
+        },
+        "yawDeg": {
+          "$ref": "#/$defs/yawDeg"
+        }
+      }
+    },
+    "approvedMapDestination": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "mapIdRef",
+        "position",
+        "yawDeg"
+      ],
+      "properties": {
+        "kind": {
+          "const": "approved-map"
+        },
+        "mapIdRef": {
+          "$ref": "#/$defs/idToken"
+        },
+        "position": {
+          "$ref": "#/$defs/vec3"
+        },
+        "yawDeg": {
+          "$ref": "#/$defs/yawDeg"
+        }
+      }
+    },
+    "compiledInstanceDestination": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "position",
+        "yawDeg"
+      ],
+      "properties": {
+        "kind": {
+          "const": "compiled-instance"
+        },
+        "position": {
+          "$ref": "#/$defs/vec3"
+        },
+        "yawDeg": {
+          "$ref": "#/$defs/yawDeg"
+        }
+      }
+    },
+    "exteriorSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "mapIdRef",
+        "frameId"
+      ],
+      "properties": {
+        "kind": {
+          "const": "approved-exterior"
+        },
+        "mapIdRef": {
+          "$ref": "#/$defs/idToken"
+        },
+        "frameId": {
+          "$ref": "#/$defs/idToken"
+        }
+      }
+    },
+    "compiledMapPortal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "tile",
+        "position",
+        "radiusYards",
+        "triggerIdRef",
+        "destination"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/idToken"
+        },
+        "tile": {
+          "$ref": "#/$defs/tileRef"
+        },
+        "position": {
+          "$ref": "#/$defs/vec3"
+        },
+        "radiusYards": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 128
+        },
+        "triggerIdRef": {
+          "$ref": "#/$defs/idToken"
+        },
+        "destination": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/sameMapDestination"
+            },
+            {
+              "$ref": "#/$defs/approvedMapDestination"
+            }
+          ]
+        }
+      }
+    },
+    "exteriorInboundPortal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "tile",
+        "position",
+        "radiusYards",
+        "triggerIdRef",
+        "source",
+        "destination"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/idToken"
+        },
+        "tile": {
+          "$ref": "#/$defs/tileRef"
+        },
+        "position": {
+          "$ref": "#/$defs/vec3"
+        },
+        "radiusYards": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 128
+        },
+        "triggerIdRef": {
+          "$ref": "#/$defs/idToken"
+        },
+        "source": {
+          "$ref": "#/$defs/exteriorSource"
+        },
+        "destination": {
+          "$ref": "#/$defs/compiledInstanceDestination"
+        }
+      }
+    },
+    "portal": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/compiledMapPortal"
+        },
+        {
+          "$ref": "#/$defs/exteriorInboundPortal"
+        }
+      ]
+    },
+    "boss": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "creatureAssetId",
+        "spawnIdRef",
+        "tile",
+        "position",
+        "yawDeg"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/idToken"
+        },
+        "creatureAssetId": {
+          "$ref": "#/$defs/idToken"
+        },
+        "spawnIdRef": {
+          "$ref": "#/$defs/idToken"
+        },
+        "tile": {
+          "$ref": "#/$defs/tileRef"
+        },
+        "position": {
+          "$ref": "#/$defs/vec3"
+        },
+        "yawDeg": {
+          "$ref": "#/$defs/yawDeg"
+        },
+        "spellAssetIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/idToken"
+          }
+        }
+      }
+    },
+    "encounter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "boss"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/idToken"
+        },
+        "boss": {
+          "$ref": "#/$defs/boss"
+        }
+      }
+    },
+    "chest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "objectIdRef",
+        "spawnIdRef",
+        "tile",
+        "position",
+        "yawDeg",
+        "lootTableId"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/idToken"
+        },
+        "objectIdRef": {
+          "$ref": "#/$defs/idToken"
+        },
+        "spawnIdRef": {
+          "$ref": "#/$defs/idToken"
+        },
+        "tile": {
+          "$ref": "#/$defs/tileRef"
+        },
+        "position": {
+          "$ref": "#/$defs/vec3"
+        },
+        "yawDeg": {
+          "$ref": "#/$defs/yawDeg"
+        },
+        "lootTableId": {
+          "$ref": "#/$defs/idToken"
+        },
+        "unlockEncounterId": {
+          "$ref": "#/$defs/idToken"
+        }
+      }
+    },
+    "lootEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "itemIdRef",
+        "minCount",
+        "maxCount",
+        "chanceBps"
+      ],
+      "properties": {
+        "itemIdRef": {
+          "$ref": "#/$defs/idToken"
+        },
+        "minCount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "maxCount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "chanceBps": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        }
+      }
+    },
+    "lootTable": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "lootIdRef",
+        "entries"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/idToken"
+        },
+        "lootIdRef": {
+          "$ref": "#/$defs/idToken"
+        },
+        "entries": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/lootEntry"
+          }
+        }
+      }
+    },
+    "overlapExemption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "objectIds",
+        "reason",
+        "evidenceId"
+      ],
+      "properties": {
+        "objectIds": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/idToken"
+          }
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "evidenceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      }
+    },
+    "validationPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "supportToleranceYards",
+        "minimumClearanceYards",
+        "missingCollision",
+        "overlapExemptions"
+      ],
+      "properties": {
+        "supportToleranceYards": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 128
+        },
+        "minimumClearanceYards": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 128
+        },
+        "missingCollision": {
+          "type": "string",
+          "enum": [
+            "error",
+            "report"
+          ]
+        },
+        "overlapExemptions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/overlapExemption"
+          }
+        }
+      }
+    },
+    "playtestPortalEntrance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "portalId"
+      ],
+      "properties": {
+        "portalId": {
+          "$ref": "#/$defs/idToken"
+        }
+      }
+    },
+    "playtestInInstanceEntrance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "point",
+        "roomId"
+      ],
+      "properties": {
+        "mode": {
+          "const": "in-instance"
+        },
+        "point": {
+          "$ref": "#/$defs/vec3"
+        },
+        "roomId": {
+          "$ref": "#/$defs/idToken"
+        }
+      }
+    },
+    "playtestRoom": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "tile",
+        "floorId",
+        "min",
+        "max"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/idToken"
+        },
+        "tile": {
+          "$ref": "#/$defs/tileRef"
+        },
+        "floorId": {
+          "$ref": "#/$defs/idToken"
+        },
+        "min": {
+          "$ref": "#/$defs/vec3"
+        },
+        "max": {
+          "$ref": "#/$defs/vec3"
+        }
+      }
+    },
+    "playtestHazard": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "roomId",
+        "label",
+        "min",
+        "max",
+        "reason"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/idToken"
+        },
+        "roomId": {
+          "$ref": "#/$defs/idToken"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "min": {
+          "$ref": "#/$defs/vec3"
+        },
+        "max": {
+          "$ref": "#/$defs/vec3"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      }
+    },
+    "playtestPackMember": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "spawnIdRef",
+        "creatureAssetId",
+        "position"
+      ],
+      "properties": {
+        "spawnIdRef": {
+          "$ref": "#/$defs/idToken"
+        },
+        "creatureAssetId": {
+          "$ref": "#/$defs/idToken"
+        },
+        "position": {
+          "$ref": "#/$defs/vec3"
+        }
+      }
+    },
+    "playtestPack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "roomId",
+        "radiusYards",
+        "members"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/idToken"
+        },
+        "roomId": {
+          "$ref": "#/$defs/idToken"
+        },
+        "radiusYards": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 60
+        },
+        "members": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/playtestPackMember"
+          }
+        }
+      }
+    },
+    "playtestRouteLeg": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "roomId",
+        "to"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/idToken"
+        },
+        "roomId": {
+          "$ref": "#/$defs/idToken"
+        },
+        "to": {
+          "$ref": "#/$defs/vec3"
+        },
+        "via": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/vec3"
+          }
+        },
+        "packIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/idToken"
+          }
+        },
+        "encounterId": {
+          "$ref": "#/$defs/idToken"
+        },
+        "afterBossChestId": {
+          "$ref": "#/$defs/idToken"
+        },
+        "chestStand": {
+          "$ref": "#/$defs/vec3"
+        }
+      }
+    },
+    "playtest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "planName",
+        "entrance",
+        "levelBand",
+        "rooms",
+        "route"
+      ],
+      "properties": {
+        "planName": {
+          "type": "string",
+          "pattern": "^[a-z0-9_-]{1,40}$"
+        },
+        "entrance": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/playtestPortalEntrance"
+            },
+            {
+              "$ref": "#/$defs/playtestInInstanceEntrance"
+            }
+          ]
+        },
+        "levelBand": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 60
+            },
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 60
+            }
+          ],
+          "items": false
+        },
+        "hireComposition": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 5,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z]+(?::[a-z]+)?$"
+          }
+        },
+        "rooms": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/playtestRoom"
+          }
+        },
+        "hazards": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/playtestHazard"
+          }
+        },
+        "packs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/playtestPack"
+          }
+        },
+        "route": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/playtestRouteLeg"
+          }
+        }
+      }
+    },
+    "artifactRole": {
+      "type": "string",
+      "enum": [
+        "client-adt",
+        "client-wdt",
+        "client-wdl",
+        "client-dbc",
+        "client-mpq",
+        "preview-png",
+        "server-forward-sql",
+        "server-rollback-sql",
+        "server-instance-module",
+        "diagnostics",
+        "validation-report",
+        "turtle-agent-plan"
+      ]
+    }
+  }
+}

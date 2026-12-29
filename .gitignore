@@ -1,0 +1,50 @@
+# Read-only reference checkouts (managed outside this root repo)
+references/
+
+# Local-only user-supplied game inputs (preserve README)
+local-data/*
+!local-data/README.md
+
+# Generated compiler/preview/bundle outputs (preserve README)
+artifacts/*
+!artifacts/README.md
+
+# Private playtest runtime storage, slots, traces, and real upstream settings
+playtest/slots/
+playtest/traces/
+playtest/state/
+playtest/dungeons/
+settings.json
+**/settings.json
+!examples/**/*.json
+!tests/fixtures/**/*.json
+
+# Secrets, tokens, credentials, and private keys
+.env
+.env.*
+*.key
+*.pem
+*.pfx
+*.token
+*.secret
+**/secrets/
+
+# Build caches, dependencies, and temporary scratch outputs
+node_modules/
+bin/
+obj/
+target/
+dist/
+build/
+out/
+tmp/
+*.tmp
+*.log
+
+# IDE / OS metadata
+.vs/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
