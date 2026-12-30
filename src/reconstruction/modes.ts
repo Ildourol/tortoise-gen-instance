@@ -10,6 +10,7 @@ export const RECONSTRUCTION_MODES = [
   "similar",
   "hybrid",
   "enhanced",
+  "creative",
   "description-driven",
   "image-driven",
   "video-driven",
@@ -172,6 +173,15 @@ const MODE_WEIGHT_TEMPLATES: Readonly<Record<ReconstructionMode, DimensionWeight
     encounters: 0.85,
     patrols: 0.85,
     pacing: 0.9,
+  },
+  creative: {
+    topology: 0.5,
+    scale: 0.55,
+    visuals: 0.95,
+    atmosphere: 1.0,
+    encounters: 0.85,
+    patrols: 0.8,
+    pacing: 0.95,
   },
   "description-driven": {
     topology: 0.65,

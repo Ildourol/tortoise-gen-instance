@@ -245,8 +245,8 @@ describe("spatial-graph", () => {
 });
 
 describe("modes", () => {
-  it("supports all 9 reconstruction modes without silent substitution", () => {
-    assert.equal(RECONSTRUCTION_MODES.length, 9);
+  it("supports all 10 reconstruction modes without silent substitution", () => {
+    assert.equal(RECONSTRUCTION_MODES.length, 10);
     for (const mode of RECONSTRUCTION_MODES) {
       const plan = buildReconstructionPlan({
         projectId: "proj-test",

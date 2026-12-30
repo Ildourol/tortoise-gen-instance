@@ -54,6 +54,7 @@ import { COMMAND_NAMES, EXIT_CODES, GLOBAL_FLAGS } from "../registry.ts";
 import {
   handleBlueprintCompare,
   handleBlueprintPropose,
+  handleCreativeEnhance,
   handleEncounterInfer,
   handlePatrolInfer,
   handlePlaytestBuild,
@@ -69,6 +70,7 @@ import {
   handleReferenceAnalyze,
   handleReferenceCoverage,
   handleReferenceIngest,
+  handleWorkflowPlan,
 } from "./v42.ts";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -1159,6 +1161,10 @@ export async function dispatch(q: Request, signal: AbortSignal): Promise<Reply> 
       return handleEncounterInfer(q);
     case "patrol infer":
       return handlePatrolInfer(q);
+    case "creative enhance":
+      return handleCreativeEnhance(q);
+    case "workflow plan":
+      return handleWorkflowPlan(q);
     case "preview html":
       return handlePreviewHtml(q, signal);
     case "playtest doctor":

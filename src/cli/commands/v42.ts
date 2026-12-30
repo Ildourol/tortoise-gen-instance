@@ -41,14 +41,18 @@ import {
 import { renderInspectionHtml, type HtmlPreviewInput } from "../../preview/html.ts";
 import {
   buildReconstructionPlan,
+  CREATIVITY_LEVELS,
   diffSpatialGraphs,
+  enhanceDungeonCreatively,
   generateCreatureMovementSqlPair,
   generateGraphDungeon,
   generateVmangosBossAiCpp,
   inferEncounterFsm,
   inferPatrolGraph,
+  THEME_IDS,
   validatePatrolGraph,
   validateSpatialGraph,
+  type CreativityLevel,
   type EncounterObservation,
   type InferEncounterOptions,
   type InferPatrolOptions,
@@ -58,7 +62,13 @@ import {
   type SourceEvidenceRecord,
   type SpatialGraph,
   type SpellCatalogEntry,
+  type ThemeId,
 } from "../../reconstruction/index.ts";
+import {
+  planMultiAgentDungeonWorkflow,
+  type MultiAgentSource,
+  type MultiAgentWorkflowInput,
+} from "../../v42/multi-agent.ts";
 import { DEFAULT_LIMITS, fileExists, readFileBytes, resolveDirRoot } from "../context.ts";
 import { validateV42, type V42SchemaKey } from "../../v42/registry.ts";
 
@@ -1181,6 +1191,300 @@ export async function handlePlaytestCompare(q: Request): Promise<Reply> {
     data: {
       comparison: comparison as unknown as J,
     },
+    warnings: [],
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Creative enhancement & multi-agent workflow commands
+// ---------------------------------------------------------------------------
+
+function readOptionalStringArray(
+  obj: Record<string, unknown>,
+  key: string,
+  stage: string,
+  code: string,
+): string[] | undefined {
+  const val = obj[key];
+  if (val === undefined) return undefined;
+  if (!Array.isArray(val) || !val.every((item): item is string => typeof item === "string")) {
+    failV42(2, code, stage, `Field '${key}' must be an array of strings when provided.`, key);
+  }
+  return val;
+}
+
+const VALID_WORKFLOW_SOURCE_KINDS = new Set<MultiAgentSource["kind"]>([
+  "video",
+  "image",
+  "description",
+  "transcript",
+  "existing-map",
+]);
+
+export async function handleCreativeEnhance(q: Request): Promise<Reply> {
+  const inputPath = requireArg(q, 0, "input.json");
+  const raw = await readJsonFile(inputPath, "creative enhance");
+  if (!isRecord(raw)) {
+    failV42(2, "INVALID_CREATIVE_INPUT", "creative enhance", "Input JSON must be an object.");
+  }
+
+  const baseGraph = raw["baseGraph"];
+  if (!isSpatialGraph(baseGraph)) {
+    failV42(
+      2,
+      "INVALID_CREATIVE_INPUT",
+      "creative enhance",
+      "Input JSON must include a valid 'baseGraph' SpatialGraph object.",
+    );
+  }
+
+  const themeFlag = getFlag(q, "theme");
+  const themeRaw = themeFlag !== undefined ? themeFlag : raw["themeId"];
+  if (typeof themeRaw !== "string" || !THEME_IDS.includes(themeRaw as ThemeId)) {
+    failV42(
+      2,
+      "INVALID_THEME_ID",
+      "creative enhance",
+      `Invalid themeId "${String(themeRaw)}". Expected one of: ${THEME_IDS.join(", ")}.`,
+      typeof themeRaw === "string" ? themeRaw : null,
+    );
+  }
+  const themeId = themeRaw as ThemeId;
+
+  const seedFlag = getFlag(q, "seed");
+  let seed: number;
+  if (seedFlag !== undefined) {
+    if (!/^-?[0-9]+$/.test(seedFlag)) {
+      failV42(
+        2,
+        "INVALID_SEED",
+        "creative enhance",
+        `Flag --seed must be an integer (got "${seedFlag}").`,
+        seedFlag,
+      );
+    }
+    const parsed = Number(seedFlag);
+    if (!Number.isSafeInteger(parsed)) {
+      failV42(
+        2,
+        "INVALID_SEED",
+        "creative enhance",
+        `Flag --seed is out of safe integer range (got "${seedFlag}").`,
+        seedFlag,
+      );
+    }
+    seed = parsed;
+  } else {
+    const rawSeed = raw["seed"];
+    if (typeof rawSeed !== "number" || !Number.isFinite(rawSeed)) {
+      failV42(
+        2,
+        "INVALID_SEED",
+        "creative enhance",
+        "Field 'seed' must be a finite number.",
+        typeof rawSeed === "number" ? String(rawSeed) : null,
+      );
+    }
+    seed = rawSeed;
+  }
+
+  const levelFlag = getFlag(q, "level");
+  const levelRaw =
+    levelFlag !== undefined
+      ? levelFlag
+      : raw["creativityLevel"] !== undefined
+        ? raw["creativityLevel"]
+        : "balanced";
+  if (
+    typeof levelRaw !== "string" ||
+    !CREATIVITY_LEVELS.includes(levelRaw as CreativityLevel)
+  ) {
+    failV42(
+      2,
+      "INVALID_CREATIVITY_LEVEL",
+      "creative enhance",
+      `Invalid creativityLevel "${String(levelRaw)}". Expected one of: ${CREATIVITY_LEVELS.join(", ")}.`,
+      typeof levelRaw === "string" ? levelRaw : null,
+    );
+  }
+  const creativityLevel = levelRaw as CreativityLevel;
+
+  const lockedRoomIds = readOptionalStringArray(
+    raw,
+    "lockedRoomIds",
+    "creative enhance",
+    "INVALID_CREATIVE_INPUT",
+  );
+  const enabledPasses = readOptionalStringArray(
+    raw,
+    "enabledPasses",
+    "creative enhance",
+    "INVALID_CREATIVE_INPUT",
+  );
+  const disabledPasses = readOptionalStringArray(
+    raw,
+    "disabledPasses",
+    "creative enhance",
+    "INVALID_CREATIVE_INPUT",
+  );
+
+  let report;
+  try {
+    report = enhanceDungeonCreatively({
+      baseGraph,
+      themeId,
+      seed,
+      creativityLevel,
+      ...(lockedRoomIds !== undefined ? { lockedRoomIds } : {}),
+      ...(enabledPasses !== undefined ? { enabledPasses } : {}),
+      ...(disabledPasses !== undefined ? { disabledPasses } : {}),
+    });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    failV42(2, "CREATIVE_ENHANCE_FAILED", "creative enhance", msg);
+  }
+
+  return {
+    kind: "creative_enhance",
+    data: report as unknown as Readonly<Record<string, J>>,
+    warnings: report.warnings.map((message) => ({ code: "CREATIVE_PASS_WARNING", message })),
+  };
+}
+
+export async function handleWorkflowPlan(q: Request): Promise<Reply> {
+  const inputPath = requireArg(q, 0, "input.json");
+  const raw = await readJsonFile(inputPath, "workflow plan");
+  if (!isRecord(raw)) {
+    failV42(2, "INVALID_WORKFLOW_INPUT", "workflow plan", "Input JSON must be an object.");
+  }
+
+  const projectId = raw["projectId"];
+  const title = raw["title"];
+  const themeId = raw["themeId"];
+  const mode = raw["mode"];
+  if (
+    typeof projectId !== "string" ||
+    typeof title !== "string" ||
+    typeof themeId !== "string" ||
+    typeof mode !== "string"
+  ) {
+    failV42(
+      2,
+      "INVALID_WORKFLOW_INPUT",
+      "workflow plan",
+      "Input JSON must include string fields: projectId, title, themeId, mode.",
+    );
+  }
+
+  const rawSources = raw["sources"];
+  if (!Array.isArray(rawSources)) {
+    failV42(
+      2,
+      "INVALID_WORKFLOW_INPUT",
+      "workflow plan",
+      "Input JSON must include a 'sources' array.",
+    );
+  }
+  const sources: MultiAgentSource[] = [];
+  for (let i = 0; i < rawSources.length; i++) {
+    const item = rawSources[i];
+    if (
+      !isRecord(item) ||
+      typeof item["id"] !== "string" ||
+      typeof item["kind"] !== "string" ||
+      !VALID_WORKFLOW_SOURCE_KINDS.has(item["kind"] as MultiAgentSource["kind"]) ||
+      typeof item["ref"] !== "string"
+    ) {
+      failV42(
+        2,
+        "INVALID_WORKFLOW_INPUT",
+        "workflow plan",
+        `Invalid source entry at sources[${i}]. Expected { id, kind, ref } with valid kind.`,
+        i,
+      );
+    }
+    sources.push({
+      id: item["id"],
+      kind: item["kind"] as MultiAgentSource["kind"],
+      ref: item["ref"],
+    });
+  }
+
+  const rawLevel = raw["creativityLevel"];
+  if (
+    rawLevel !== undefined &&
+    (typeof rawLevel !== "string" || !CREATIVITY_LEVELS.includes(rawLevel as CreativityLevel))
+  ) {
+    failV42(
+      2,
+      "INVALID_CREATIVITY_LEVEL",
+      "workflow plan",
+      `Invalid creativityLevel "${String(rawLevel)}". Expected one of: ${CREATIVITY_LEVELS.join(", ")}.`,
+      typeof rawLevel === "string" ? rawLevel : null,
+    );
+  }
+
+  const includePlaytest = raw["includePlaytest"];
+  if (includePlaytest !== undefined && typeof includePlaytest !== "boolean") {
+    failV42(
+      2,
+      "INVALID_WORKFLOW_INPUT",
+      "workflow plan",
+      "Field 'includePlaytest' must be a boolean when provided.",
+    );
+  }
+
+  const liveRealmApproved = raw["liveRealmApproved"];
+  if (liveRealmApproved !== undefined && typeof liveRealmApproved !== "boolean") {
+    failV42(
+      2,
+      "INVALID_WORKFLOW_INPUT",
+      "workflow plan",
+      "Field 'liveRealmApproved' must be a boolean when provided.",
+    );
+  }
+
+  const preferredProviders = readOptionalStringArray(
+    raw,
+    "preferredProviders",
+    "workflow plan",
+    "INVALID_WORKFLOW_INPUT",
+  );
+
+  const outDir = raw["outDir"];
+  if (outDir !== undefined && typeof outDir !== "string") {
+    failV42(
+      2,
+      "INVALID_WORKFLOW_INPUT",
+      "workflow plan",
+      "Field 'outDir' must be a string when provided.",
+    );
+  }
+
+  const input: MultiAgentWorkflowInput = {
+    projectId,
+    title,
+    themeId,
+    mode,
+    sources,
+    ...(rawLevel !== undefined ? { creativityLevel: rawLevel as CreativityLevel } : {}),
+    ...(includePlaytest !== undefined ? { includePlaytest } : {}),
+    ...(liveRealmApproved !== undefined ? { liveRealmApproved } : {}),
+    ...(preferredProviders !== undefined ? { preferredProviders } : {}),
+    ...(outDir !== undefined ? { outDir } : {}),
+  };
+
+  let plan;
+  try {
+    plan = planMultiAgentDungeonWorkflow(input);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    failV42(2, "INVALID_WORKFLOW_INPUT", "workflow plan", msg);
+  }
+
+  return {
+    kind: "workflow_plan",
+    data: plan as unknown as Readonly<Record<string, J>>,
     warnings: [],
   };
 }

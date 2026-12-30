@@ -37,6 +37,8 @@ const VALUE_FLAGS = new Set([
   "fault",
   "baseline",
   "candidate",
+  "level",
+  "theme",
 ]);
 
 const SINGLE_VERBS = new Set([
@@ -62,6 +64,8 @@ const MULTI_VERBS: Readonly<Record<string, ReadonlySet<string>>> = {
   blueprint: new Set(["propose", "compare"]),
   encounter: new Set(["infer"]),
   patrol: new Set(["infer"]),
+  creative: new Set(["enhance"]),
+  workflow: new Set(["plan"]),
   playtest: new Set([
     "plan",
     "validate",
