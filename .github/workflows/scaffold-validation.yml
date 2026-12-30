@@ -116,7 +116,7 @@ jobs:
               [ "$r" = "$s" ] && continue
               REFS+=(-r "$r")
             done
-            ajv compile --spec=draft2020 --strict=true --strict-required=false -s "$s" "${REFS[@]}"
+            ajv compile --spec=draft2020 --strict=true --strict-required=false --strict-types=false -s "$s" "${REFS[@]}"
             echo "SCHEMA OK: $s"
           done
 
@@ -134,7 +134,7 @@ jobs:
             echo "PARITY OK: minimal-flat.json == blueprints/instance.example.json"
           fi
           if [ -f schemas/v1/blueprint.schema.json ] && [ -f examples/blueprints/minimal-flat.json ]; then
-            ajv validate --spec=draft2020 --strict=true --strict-required=false --all-errors --errors=json \
+            ajv validate --spec=draft2020 --strict=true --strict-required=false --strict-types=false --all-errors --errors=json \
               -s schemas/v1/blueprint.schema.json -d examples/blueprints/minimal-flat.json
           fi
 

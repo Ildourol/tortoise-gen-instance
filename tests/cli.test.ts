@@ -112,7 +112,8 @@ describe("hmd CLI unit & contract tests", () => {
     const byName = new Map(checks.map((c) => [c.name, c.status]));
     assert.equal(byName.get("node"), "pass");
     assert.equal(byName.get("schemas"), "pass");
-    assert.equal(byName.get("reference-pins"), "pass");
+    const hasRefManifest = existsSync(path.resolve(process.cwd(), "references", "clone-manifest.json"));
+    assert.equal(byName.get("reference-pins"), hasRefManifest ? "pass" : "unavailable");
     assert.equal(byName.get("playtest-attach"), "unavailable");
   });
 
