@@ -1236,3 +1236,5 @@ export function review(s: Scene): Review {
 
   return { report, check, witnesses };
 }
+
+export * from "./heightfield.ts";

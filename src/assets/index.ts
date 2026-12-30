@@ -612,3 +612,5 @@ export function makeStubModel(
 ): Model {
   return makePlaceholderModel(family, version, tag, fields);
 }
+
+export * from "./verify-mpq.ts";
