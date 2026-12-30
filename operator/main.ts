@@ -55,7 +55,10 @@ stderr.write(
     ok: false,
     code: "ATTACH_G5_NOT_AUTHORIZED",
     message:
-      "Refused: G5 isolated test server attachment is disabled in this scaffold/offline build. No socket or subprocess was started.",
+      "Refused: G5 isolated test server attachment is disabled in this scaffold/offline build. No socket or subprocess was started. See operator/slot.ts and docs/project/v42-authorization-register.md (AUTH-05).",
+    operatorModule: "operator/slot.ts",
+    authorizationRef: "AUTH-05",
+    registerPath: "docs/project/v42-authorization-register.md",
   }) + "\n",
 );
 exit(6);

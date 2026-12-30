@@ -29,6 +29,10 @@ settings.json
 *.secret
 **/secrets/
 
+# Project-local downloaded toolchains, working clones, and built external binaries
+tools/local/
+tools/external/
+
 # Build caches, dependencies, and temporary scratch outputs
 node_modules/
 bin/

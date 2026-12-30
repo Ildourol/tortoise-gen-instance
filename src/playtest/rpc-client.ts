@@ -11,10 +11,29 @@ export const RPC_ALLOWLIST: ReadonlySet<string> = new Set([
   "plan_check",
   "path_to",
   "walk_path",
+  "walk_to",
   "dungeon_run",
   "dungeon_status",
+  "dungeon_pause",
+  "dungeon_resume",
+  "dungeon_skip",
   "dungeon_stop",
   "events",
+  "logout",
+  "teardown",
+  "party",
+  "units",
+  "gameobjects",
+  "open_object",
+  "loot",
+  "inventory",
+  "death_status",
+  "commander",
+  "bot_view",
+  "target",
+  "attack",
+  "cast",
+  "map_snapshot",
 ]);
 
 const DEFAULT_RPC_RESPONSE_LIMITS: Limits = {
@@ -235,67 +254,7 @@ export function frameRequest(id: number | string, method: string, params: J): By
   return bytes;
 }
 
-export function parseResponse(raw: Bytes, expectedId: number | string): J {
-  if (raw.byteLength > MAX_RPC_RESPONSE_BYTES) {
-    throw new HmdError({
-      exit: 6,
-      code: "RPC_FRAME_LIMIT",
-      stage: "rpc",
-      message: `RPC response exceeds maximum frame size of ${MAX_RPC_RESPONSE_BYTES} UTF-8 bytes (${raw.byteLength}).`,
-      path: null,
-      span: null,
-      profile: null,
-      expected: `<= ${MAX_RPC_RESPONSE_BYTES}`,
-      observed: raw.byteLength,
-      retryable: false,
-    });
-  }
-  let parsed: J;
-  try {
-    parsed = parse(raw, DEFAULT_RPC_RESPONSE_LIMITS).value;
-  } catch {
-    throw new HmdError({
-      exit: 5,
-      code: "RPC_MALFORMED_JSON",
-      stage: "rpc",
-      message: "RPC response is not valid strict JSON.",
-      path: null,
-      span: null,
-      profile: null,
-      expected: "single JSON-RPC 2.0 response object",
-      observed: "malformed JSON",
-      retryable: false,
-    });
-  }
-  if (Array.isArray(parsed)) {
-    throw new HmdError({
-      exit: 5,
-      code: "RPC_BATCH_REJECTED",
-      stage: "rpc",
-      message: "JSON-RPC batch responses are not permitted.",
-      path: null,
-      span: null,
-      profile: null,
-      expected: "single JSON-RPC 2.0 object",
-      observed: "array",
-      retryable: false,
-    });
-  }
-  if (parsed === null || typeof parsed !== "object") {
-    throw new HmdError({
-      exit: 5,
-      code: "RPC_MALFORMED_ENVELOPE",
-      stage: "rpc",
-      message: "RPC response must be a JSON object.",
-      path: null,
-      span: null,
-      profile: null,
-      expected: "JSON-RPC 2.0 object",
-      observed: typeof parsed,
-      retryable: false,
-    });
-  }
-  const obj = parsed as Readonly<Record<string, J>>;
+function validateEnvelope(obj: Readonly<Record<string, J>>, expectedId: number | string): J {
   if (obj["jsonrpc"] !== "2.0") {
     throw new HmdError({
       exit: 5,
@@ -364,6 +323,141 @@ export function parseResponse(raw: Bytes, expectedId: number | string): J {
     });
   }
   return obj["result"]!;
+}
+
+export function parseResponse(raw: Bytes, expectedId: number | string): J {
+  if (raw.byteLength > MAX_RPC_RESPONSE_BYTES) {
+    throw new HmdError({
+      exit: 6,
+      code: "RPC_FRAME_LIMIT",
+      stage: "rpc",
+      message: `RPC response exceeds maximum frame size of ${MAX_RPC_RESPONSE_BYTES} UTF-8 bytes (${raw.byteLength}).`,
+      path: null,
+      span: null,
+      profile: null,
+      expected: `<= ${MAX_RPC_RESPONSE_BYTES}`,
+      observed: raw.byteLength,
+      retryable: false,
+    });
+  }
+  let parsed: J;
+  try {
+    parsed = parse(raw, DEFAULT_RPC_RESPONSE_LIMITS).value;
+  } catch {
+    throw new HmdError({
+      exit: 5,
+      code: "RPC_MALFORMED_JSON",
+      stage: "rpc",
+      message: "RPC response is not valid strict JSON.",
+      path: null,
+      span: null,
+      profile: null,
+      expected: "single JSON-RPC 2.0 response object",
+      observed: "malformed JSON",
+      retryable: false,
+    });
+  }
+  if (Array.isArray(parsed)) {
+    throw new HmdError({
+      exit: 5,
+      code: "RPC_BATCH_REJECTED",
+      stage: "rpc",
+      message: "JSON-RPC batch responses are not permitted.",
+      path: null,
+      span: null,
+      profile: null,
+      expected: "single JSON-RPC 2.0 object",
+      observed: "array",
+      retryable: false,
+    });
+  }
+  if (parsed === null || typeof parsed !== "object") {
+    throw new HmdError({
+      exit: 5,
+      code: "RPC_MALFORMED_ENVELOPE",
+      stage: "rpc",
+      message: "RPC response must be a JSON object.",
+      path: null,
+      span: null,
+      profile: null,
+      expected: "JSON-RPC 2.0 object",
+      observed: typeof parsed,
+      retryable: false,
+    });
+  }
+  return validateEnvelope(parsed as Readonly<Record<string, J>>, expectedId);
+}
+
+/**
+ * Parses either a full JSON-RPC 2.0 `{ jsonrpc, id, result | error }` envelope
+ * OR an unwrapped JSON result object printed by `turtle-agent rpc`.
+ * Enforces the same 1 MiB response bound, strict JSON parsing, and batch rejection.
+ */
+export function parseResultOrEnvelope(raw: Bytes, expectedId: number | string): J {
+  if (raw.byteLength > MAX_RPC_RESPONSE_BYTES) {
+    throw new HmdError({
+      exit: 6,
+      code: "RPC_FRAME_LIMIT",
+      stage: "rpc",
+      message: `RPC response exceeds maximum frame size of ${MAX_RPC_RESPONSE_BYTES} UTF-8 bytes (${raw.byteLength}).`,
+      path: null,
+      span: null,
+      profile: null,
+      expected: `<= ${MAX_RPC_RESPONSE_BYTES}`,
+      observed: raw.byteLength,
+      retryable: false,
+    });
+  }
+  let parsed: J;
+  try {
+    parsed = parse(raw, DEFAULT_RPC_RESPONSE_LIMITS).value;
+  } catch {
+    throw new HmdError({
+      exit: 5,
+      code: "RPC_MALFORMED_JSON",
+      stage: "rpc",
+      message: "RPC response is not valid strict JSON.",
+      path: null,
+      span: null,
+      profile: null,
+      expected: "JSON-RPC 2.0 envelope or unwrapped result object",
+      observed: "malformed JSON",
+      retryable: false,
+    });
+  }
+  if (Array.isArray(parsed)) {
+    throw new HmdError({
+      exit: 5,
+      code: "RPC_BATCH_REJECTED",
+      stage: "rpc",
+      message: "JSON-RPC batch responses are not permitted.",
+      path: null,
+      span: null,
+      profile: null,
+      expected: "single JSON object",
+      observed: "array",
+      retryable: false,
+    });
+  }
+  if (parsed === null || typeof parsed !== "object") {
+    throw new HmdError({
+      exit: 5,
+      code: "RPC_MALFORMED_ENVELOPE",
+      stage: "rpc",
+      message: "RPC response must be a JSON object.",
+      path: null,
+      span: null,
+      profile: null,
+      expected: "JSON-RPC 2.0 envelope or unwrapped result object",
+      observed: typeof parsed,
+      retryable: false,
+    });
+  }
+  const obj = parsed as Readonly<Record<string, J>>;
+  if (Object.prototype.hasOwnProperty.call(obj, "jsonrpc")) {
+    return validateEnvelope(obj, expectedId);
+  }
+  return obj;
 }
 
 export async function call(

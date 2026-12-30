@@ -860,14 +860,24 @@ describe("IMPL-13 playtest", () => {
     );
   });
 
-  it("operator/slot.ts refuses non-Linux platform and non-absolute binary path", async () => {
+  it("operator/slot.ts refuses unsupported platforms and non-absolute binary paths (allowing win32 and linux)", async () => {
     const scene = makeSyntheticScene();
     const verifiedObs = makeVerifiedFromScene(scene, "observed");
     const cfg = makeRunnerConfig({ evidenceMode: "observed", enabled: true });
 
     await assert.rejects(
-      () => attach(verifiedObs, cfg, "approval-g5-0", scene.input.ctx, { platform: "win32" }),
+      () => attach(verifiedObs, cfg, "approval-g5-0", scene.input.ctx, { platform: "darwin" }),
       (err: unknown) => err instanceof HmdError && err.problem.code === "ATTACH_UNSUPPORTED_PLATFORM",
+    );
+
+    await assert.rejects(
+      () =>
+        attach(verifiedObs, cfg, "approval-g5-0", scene.input.ctx, {
+          platform: "win32",
+          binaryPath: "turtle-agent.exe",
+          slotDir: "C:\\tmp\\slot-0",
+        }),
+      (err: unknown) => err instanceof HmdError && err.problem.code === "AGENT_BINARY_NOT_ABSOLUTE",
     );
 
     await assert.rejects(

@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "encounterId": "enc-warden-01",
+  "name": "Warden of the Basin",
+  "targetProfileId": "fixture-turtle-7272",
+  "bossTemplateRef": "synth-creature-warden",
+  "kind": "multi-phase",
+  "initialState": "phase-1",
+  "states": [
+    {
+      "stateId": "phase-1",
+      "label": "Opening Hold",
+      "transitions": [
+        {
+          "to": "phase-2",
+          "trigger": "hp-threshold",
+          "thresholdHpPct": 50
+        }
+      ],
+      "actions": [
+        {
+          "actionId": "act-cleave",
+          "kind": "cast",
+          "spellId": 1001,
+          "spellStatus": "verified",
+          "targetSelector": "current-tank",
+          "intervalRangeMs": { "minMs": 8000, "maxMs": 12000 },
+          "note": "Synthetic frontal cleave placeholder."
+        }
+      ]
+    },
+    {
+      "stateId": "phase-2",
+      "label": "Tidal Surge",
+      "transitions": [],
+      "actions": [
+        {
+          "actionId": "act-summon-adds",
+          "kind": "summon",
+          "spellStatus": "custom-approval-required",
+          "count": 2,
+          "intervalRangeMs": { "minMs": 20000, "maxMs": 25000 }
+        },
+        {
+          "actionId": "act-enrage",
+          "kind": "enrage",
+          "spellStatus": "equivalent",
+          "targetSelector": "self"
+        }
+      ]
+    }
+  ],
+  "resetRules": ["Despawn adds on evade.", "Restore boss to spawn point."],
+  "persistenceRules": ["Mark boss defeated per instance lock ID."],
+  "wipeRecovery": ["Open sanctum entrance door after reset."],
+  "provenance": {
+    "origin": "inferred",
+    "sampleCount": 1,
+    "uncertainty": 0.45,
+    "sourceIds": ["src-desc-01"],
+    "timestampsMs": []
+  },
+  "dependencies": ["r-sanctum"]
+}

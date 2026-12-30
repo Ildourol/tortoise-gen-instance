@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "sourceId": "src-vid-01",
+  "sourceSha256": "3333333333333333333333333333333333333333333333333333333333333333",
+  "pipelineVersion": "v42-synth-0.1.0",
+  "modelVersion": "synthetic-frame-reader-1",
+  "durationMs": 120000,
+  "status": "partial",
+  "analyzedIntervals": [
+    {
+      "startMs": 0,
+      "endMs": 60000,
+      "samplingFps": 0.5,
+      "method": "uniform-keyframes",
+      "frameCount": 30
+    },
+    {
+      "startMs": 75000,
+      "endMs": 120000,
+      "samplingFps": 0.5,
+      "method": "uniform-keyframes",
+      "frameCount": 23
+    }
+  ],
+  "missingIntervals": [
+    {
+      "startMs": 60000,
+      "endMs": 75000,
+      "reason": "synthetic-loading-screen-gap"
+    }
+  ],
+  "sceneChangesMs": [0, 28500, 75000, 102000],
+  "chunks": [
+    { "chunkId": "c0", "startMs": 0, "endMs": 60000, "overlapMs": 0, "status": "analyzed" },
+    { "chunkId": "c1", "startMs": 55000, "endMs": 120000, "overlapMs": 5000, "status": "partial" }
+  ],
+  "coverageRatio": 0.875,
+  "limitations": ["No audio transcript in synthetic example.", "15s loading-screen gap skipped."]
+}

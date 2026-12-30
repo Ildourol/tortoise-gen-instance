@@ -1,10 +1,19 @@
-# Third-Party Notices (Inspection-Only Provenance)
+# Third-Party Notices (Provenance & Runtime Dependencies)
 
-> **Important:** This file indexes **inspection-only read-only reference repositories** held under `references/` during Phase 1 (`G0–G2`). **No upstream code, definitions, fixtures, binaries, artwork, or game data are vendored, linked, copied, or redistributed in this workspace.**
+> **Important:** This file indexes (1) the **16 inspection-only read-only reference repositories** held under `references/`, (2) the **project-local external working clone** under `tools/external/turtle-agent`, and (3) the **workspace runtime/toolchain packages** used by `hmd` v0.1.0. **No copyleft upstream code, game definitions, binaries, artwork, or game data are vendored, linked, copied, or redistributed into `hmd` core.**
 >
-> **No project license is assigned in Phase 1.** Any future license text, attribution bundle, or component adoption requires an explicit decision and review per [docs/references/licensing-and-reuse.md](docs/references/licensing-and-reuse.md).
+> **No project license is assigned yet (`AUTH-07`, `PENDING`).** Any future license text, attribution bundle, or component adoption requires an explicit decision and review per [docs/references/licensing-and-reuse.md](docs/references/licensing-and-reuse.md).
 
-## Manifest Baseline
+## Workspace Toolchain & Runtime Dependencies (`hmd` v0.1.0)
+
+| Package / Runtime | Version | Role | License | Notes |
+|---|---|---|---|---|
+| Node.js | `26.14.0` | Runtime | `MIT` (Node.js license terms) | Installed on host; executes `hmd` and verification suite |
+| npm | `11.21.3` | Package manager | `Artistic-2.0` | Installed on host |
+| TypeScript | `5.9.3` | Compiler / dev toolchain | `Apache-2.0` | Compiles `hmd` under `src/` |
+| `ajv` | `8.17.1` | Runtime JSON Schema validator | `MIT` | Validates Draft 2020-12 schemas and contracts |
+
+## Manifest Baseline (`references/`)
 
 - **Manifest:** `references/clone-manifest.json` (read-only)
 - **Verified SHA-256:** `490c8d7d5f821f14f436f82f7c623551ec77c4ee731d8e6b2388ce34f602dc02`
@@ -25,7 +34,7 @@
 | `DBCD` | `discovered` | `https://github.com/wowdev/DBCD.git` | `7230c497c697f2e27832613e266a4bb2d6797941` | `LICENSE` is `MIT`. Review `DBDefsLib`, loaded definitions, table bytes, and provider behavior separately. | `candidate-review` (code candidate after dependency/data review) | [DBCD.md](docs/references/audits/DBCD.md) |
 | `WoWDBDefs` | `discovered` | `https://github.com/wowdev/WoWDBDefs.git` | `f7071517cd5f0d04e0abe90cdd377ad08e9cf2e3` | `LICENSE.md` splits **code** (`BSD-3-Clause`) and **data** (`CC-BY-SA-4.0`). Definitions and derived datasets require separate provenance review. | `candidate-review` (code) / `data-provenance-review` (definitions & data) | [WoWDBDefs.md](docs/references/audits/WoWDBDefs.md) |
 | `wow_dbc` | `discovered` | `https://github.com/gtker/wow_dbc.git` | `cb5279bb6277d892dd64d66bdb81304a9f6abbb1` | Root and crate `LICENSE-MIT`, `LICENSE-APACHE`, README, and `Cargo.toml` identify `MIT OR Apache-2.0`. Separate handwritten code from generated rows and `rxml/xml/` (Ember permission + WoWDBDefs derivation noted). | `candidate-review` (code) / `data-provenance-review` (generated rows & XML) | [wow_dbc.md](docs/references/audits/wow_dbc.md) |
-| `turtle-agent` | `user-shared` | `https://gitlab.com/tortoisebots/turtle-agent.git` | `b52ca58c297e00ecfc3ca741b9412360f5195e7d` | `README.md`, `LICENSE`, and `NOTICE` identify **`AGPL-3.0-or-later`** for this revision. Review `agent-wow` (MIT portions), Detour (zlib portions), addon-related material, and data sources separately. | **`reference-only` (G0–G2)** / `copyleft-review` — proposed **external subprocess only** (plan file + authenticated `127.0.0.1` JSON-RPC; no linking, import, copied code, copied plans, or binary redistribution) | [turtle-agent.md](docs/references/audits/turtle-agent.md) |
+| `turtle-agent` | `user-shared` | `https://gitlab.com/tortoisebots/turtle-agent.git` | `b52ca58c297e00ecfc3ca741b9412360f5195e7d` | `README.md`, `LICENSE`, and `NOTICE` identify **`AGPL-3.0-or-later`** for this revision. Review `agent-wow` (MIT portions), Detour (zlib portions), addon-related material, and data sources separately. | **`reference-only` in `references/`** / separate external clone at `tools/external/turtle-agent` — **external subprocess only** (plan file + authenticated `127.0.0.1` JSON-RPC; no linking, import, copied code, copied plans, or binary redistribution) | [turtle-agent.md](docs/references/audits/turtle-agent.md) |
 | `OathForge` | `user-shared` | `https://github.com/ImJustABoredDad/OathForge.git` | `435dd8942ed856c0bbea674b44bf5d78f81db719` | Root `LICENSE` is **`MIT`** (copyright 2026 Oath Forge). Eligible for later copying/adaptation of covered material with copyright and permission notice retained. Private npm metadata is a separate fact. | `candidate-review` (per-file lineage, `package-lock`, third-party data, assets, and notices reviewed before any adoption) | [OathForge.md](docs/references/audits/OathForge.md) |
 | `warcraft_cli` | `discovered` | `https://github.com/aurokin/warcraft_cli.git` | `376f5aec0aad29b4cf4e290b2879ec3e91870fde` | No tracked license/copying file or grant found in reviewed README and TOML metadata (`NOASSERTION`). | `reference-only` / `permission-required` (independently describe interface behavior only) | [warcraft_cli.md](docs/references/audits/warcraft_cli.md) |
 | `wow-alchemy` | `discovered` | `https://github.com/davidrios/wow-alchemy.git` | `cb470e9dcbefc9184ffcd70be7fd69e40140b1ee` | `Apache-2.0` in `LICENSE` and workspace `Cargo.toml`; README links a differently named file and contains ambiguous dual-license contribution wording. Inherited `warcraft-rs` files require component audit. | `candidate-review` (audit inherited files, notices, and contributions before adoption) | [wow-alchemy.md](docs/references/audits/wow-alchemy.md) |
@@ -34,15 +43,16 @@
 ## Special Isolation Notes
 
 ### `turtle-agent` (`AGPL-3.0-or-later`) External Subprocess Boundary
-- In Phase 1 (`G0–G2`), `turtle-agent` is strictly `reference-only`.
-- Any future integration is proposed **exclusively as an external subprocess** communicating via a versioned JSON dungeon plan (`turtle-agent-plan`, `version: 1`) and authenticated literal loopback (`127.0.0.1`) JSON-RPC invoked through the upstream slot CLI.
-- No linking, library import, package adoption, copied source code, copied plans, or binary redistribution is authorized in this scaffold.
-- A process boundary is an engineering separation; it does not by itself settle licensing, reuse, or distribution obligations. Formal review lives in [docs/references/licensing-and-reuse.md](docs/references/licensing-and-reuse.md) and ADR 0008.
+- `references/turtle-agent` remains strictly read-only and untouched at `b52ca58c297e00ecfc3ca741b9412360f5195e7d`.
+- A separate **project-local external working clone** exists at `tools/external/turtle-agent` (detached HEAD `b52ca58c297e00ecfc3ca741b9412360f5195e7d`, origin `https://gitlab.com/tortoisebots/turtle-agent.git`) for future authorized build/isolation evaluation only.
+- Any integration with `hmd` is **exclusively as an external subprocess** communicating via a versioned JSON dungeon plan (`turtle-agent-plan`, `version: 1`) and authenticated literal loopback (`127.0.0.1`) JSON-RPC invoked through the upstream slot CLI.
+- No linking, library import, package adoption, copied source code, copied plans, or binary redistribution into `hmd` core is authorized.
+- A process boundary is an engineering separation; it does not by itself settle licensing, reuse, or distribution obligations. Formal review lives in [docs/references/licensing-and-reuse.md](docs/references/licensing-and-reuse.md), ADR 0008, and ADR 0010.
 
 ### `OathForge` (`MIT`) Candidate Review Boundary
 - Root `LICENSE` grants MIT terms (copyright 2026 Oath Forge).
-- No OathForge code or scripts are copied into Phase 1. Per-file transfer dispositions (`D`, `P`, `X`) live under [ports/oathforge-1.12/README.md](ports/oathforge-1.12/README.md) and [ports/oathforge-1.12/module-matrix.md](ports/oathforge-1.12/module-matrix.md).
-- Any future copy or adaptation of covered MIT material must retain the original copyright and permission notice and verify third-party dependencies, assets, and data lineage separately.
+- Per-file transfer dispositions (`D`, `P`, `X`) live under [ports/oathforge-1.12/README.md](ports/oathforge-1.12/README.md) and [ports/oathforge-1.12/module-matrix.md](ports/oathforge-1.12/module-matrix.md).
+- Any copy or adaptation of covered MIT material must retain the original copyright and permission notice and verify third-party dependencies, assets, and data lineage separately.
 
 ## Related Documentation
 
@@ -50,6 +60,7 @@
 - Reference index and capability synthesis: [docs/references/README.md](docs/references/README.md), [docs/references/capability-matrix.md](docs/references/capability-matrix.md), [docs/references/headless-writers.md](docs/references/headless-writers.md)
 - Asset provenance & patch policy ADR: [docs/adr/0005-asset-provenance-and-patch-policy.md](docs/adr/0005-asset-provenance-and-patch-policy.md)
 - External playtest ADR: [docs/adr/0008-external-turtle-agent-playtest.md](docs/adr/0008-external-turtle-agent-playtest.md)
+- V4.2 multimodal & managed backends ADR: [docs/adr/0010-v42-multimodal-and-managed-backends.md](docs/adr/0010-v42-multimodal-and-managed-backends.md)
 
 ## Game Data Notice
 

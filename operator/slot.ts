@@ -6,11 +6,12 @@ import { HmdError } from "../src/core/errors.ts";
 import { sha256 } from "../src/core/hash.ts";
 import { parse } from "../src/core/json.ts";
 import { validate } from "../src/core/registry.ts";
-import { parseResponse } from "../src/playtest/rpc-client.ts";
+import { parseResultOrEnvelope } from "../src/playtest/rpc-client.ts";
 import type { Ctx, Doc, J, Run, Verified } from "../src/core/types.ts";
 
 export type AttachOptions = {
   readonly binaryPath?: string;
+  readonly expectedBinarySha256?: string;
   readonly slotDir?: string;
   readonly platform?: NodeJS.Platform;
   readonly coreRevisionSha256?: string;
@@ -190,18 +191,18 @@ export async function attach(
     });
   }
 
-  // Refuse clearly on non-Linux platforms (matching upstream turtle-agent slot_other.go)
+  // Allow Linux and native Windows 11 (turtle-agent.exe with stdlib Windows slot-lease shims)
   const platform = options?.platform ?? process.platform;
-  if (platform !== "linux") {
+  if (platform !== "linux" && platform !== "win32") {
     throw new HmdError({
       exit: 6,
       code: "ATTACH_UNSUPPORTED_PLATFORM",
       stage: "operator",
-      message: `Attached slot playtest requires Linux (/proc and flock); refused on platform "${platform}".`,
+      message: `Attached slot playtest requires Linux or Windows 11 (native slot leases); refused on platform "${platform}".`,
       path: null,
       span: null,
       profile: null,
-      expected: "linux",
+      expected: "linux | win32",
       observed: platform,
       retryable: false,
     });
@@ -243,6 +244,40 @@ export async function attach(
       profile: null,
       expected: "directory containing slot.json",
       observed: slotDir || null,
+      retryable: false,
+    });
+  }
+
+  // Verify binary exists as a regular file and check optional expected digest BEFORE exec
+  if (!existsSync(binaryPath) || !statSync(binaryPath).isFile()) {
+    throw new HmdError({
+      exit: 6,
+      code: "AGENT_UNAVAILABLE",
+      stage: "operator",
+      message: `External turtle-agent helper binary not found or not a regular file at "${binaryPath}".`,
+      path: null,
+      span: null,
+      profile: null,
+      expected: "regular file at installed turtle-agent binary path",
+      observed: binaryPath,
+      retryable: false,
+    });
+  }
+  const binarySha256 = sha256(readFileSync(binaryPath));
+  if (
+    options?.expectedBinarySha256 !== undefined &&
+    binarySha256 !== options.expectedBinarySha256
+  ) {
+    throw new HmdError({
+      exit: 3,
+      code: "AGENT_BINARY_DIGEST_MISMATCH",
+      stage: "operator",
+      message: `External turtle-agent binary SHA-256 mismatch: expected "${options.expectedBinarySha256}", observed "${binarySha256}".`,
+      path: "/binaryRef",
+      span: null,
+      profile: null,
+      expected: options.expectedBinarySha256,
+      observed: binarySha256,
       retryable: false,
     });
   }
@@ -317,13 +352,14 @@ export async function attach(
   const stdoutBytes = new TextEncoder().encode(trimmedStdout);
   let statusObj: Readonly<Record<string, J>> | null = null;
   try {
+    // Upstream `turtle-agent rpc` emits either a JSON-RPC 2.0 envelope or an unwrapped result object.
     const rawVal = parse(stdoutBytes, c.limits).value;
     const rawRec = asRec(rawVal);
-    if (rawRec && rawRec["jsonrpc"] === "2.0") {
-      statusObj = asRec(parseResponse(stdoutBytes, rawRec["id"] as number | string));
-    } else {
-      statusObj = rawRec;
-    }
+    const expectedId =
+      rawRec && (typeof rawRec["id"] === "number" || typeof rawRec["id"] === "string")
+        ? rawRec["id"]
+        : 1;
+    statusObj = asRec(parseResultOrEnvelope(stdoutBytes, expectedId));
   } catch (err) {
     if (err instanceof HmdError) throw err;
     throw new HmdError({
@@ -374,7 +410,6 @@ export async function attach(
   // Compute real SHA-256 digests; never fabricate zeroed digests
   const isSha64 = (s: string | null | undefined): s is string =>
     typeof s === "string" && /^[0-9a-f]{64}$/.test(s) && s !== "0".repeat(64);
-  const binarySha256 = sha256(readFileSync(binaryPath));
   const coreRevisionSha256 = options?.coreRevisionSha256 ?? asStr(statusObj["coreRevisionSha256"]);
   const serverSchemaSha256 = options?.serverSchemaSha256 ?? asStr(statusObj["serverSchemaSha256"]);
   const navigationSha256 = options?.navigationSha256 ?? asStr(statusObj["navigationSha256"]);
@@ -389,7 +424,7 @@ export async function attach(
       code: "ATTACH_MISSING_DIGEST",
       stage: "operator",
       message:
-        "Refused: coreRevisionSha256, serverSchemaSha256, and navigationSha256 must be real 64-hex SHA-256 digests (zeroed placeholder digests are forbidden).",
+        "Refused: coreRevisionSha256, serverSchemaSha256, and navigationSha256 must be real 64-hex SHA-256 digests (zeroed placeholder digests are forbidden). Note: upstream turtle-agent session.StatusInfo does NOT emit these three fields, so callers must supply real 64-hex digests via options.",
       path: "/target",
       span: null,
       profile: null,

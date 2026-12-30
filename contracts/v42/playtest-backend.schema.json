@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hmd:v42:playtest-backend:1",
+  "title": "V4.2 Playtest Backend Registry",
+  "description": "Capability, availability, transport, loopback isolation, and licensing registry for playtest backends.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "registryId", "backends"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "registryId": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "backends": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "backendId",
+          "available",
+          "version",
+          "platform",
+          "capabilities",
+          "transport",
+          "loopbackOnly",
+          "license",
+          "status",
+          "blockers"
+        ],
+        "properties": {
+          "backendId": {
+            "type": "string",
+            "enum": ["offline-mock", "turtle-agent", "tortoisebots", "combined"]
+          },
+          "available": { "type": "boolean" },
+          "version": { "type": "string", "minLength": 1 },
+          "revision": { "type": "string", "minLength": 1 },
+          "binarySha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "platform": { "type": "string", "minLength": 1 },
+          "capabilities": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "transport": { "type": "string", "minLength": 1 },
+          "loopbackOnly": { "type": "boolean" },
+          "license": { "type": "string", "minLength": 1 },
+          "status": {
+            "type": "string",
+            "enum": ["ready", "blocked", "unavailable", "unconfigured"]
+          },
+          "blockers": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "notes": { "type": "string" }
+        }
+      }
+    }
+  }
+}

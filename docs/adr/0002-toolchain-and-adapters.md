@@ -1,6 +1,6 @@
 # ADR 0002: Runtime Toolchain and Headless Writer Adapters
 
-- **Status:** `proposed`
+- **Status:** `proposed` (partially superseded for `hmd` core runtime by V4.2 implementation note below; native binary format adapters remain deferred to G4)
 - **Owner:** Architect / Build Steward
 - **Required Gate:** G1 (design & provenance), G4 (future build authorization)
 - **Supersedes:** None
@@ -44,3 +44,11 @@ Keep the compiler core decoupled behind explicit format/adapter boundaries until
 ## Reopening Trigger
 
 New local `5875`/`7272` capture gaps, upstream commit changes, license grant updates, or missing WDL/MCLQ write fidelity in the preferred candidate.
+
+## V4.2 Implementation Note
+
+The original ADR text above is preserved verbatim. As of V4.2 Wave 1:
+
+- **Implemented core runtime:** `hmd` v0.1.0 is implemented in `src/` and `tests/` using **Node.js `26.14.0`**, **npm `11.21.3`**, **TypeScript `5.9.3`**, and **`ajv` `8.17.1` (`MIT`)**, with baseline `npm run verify` passing **206/206 tests across 42 suites**.
+- **Native / external toolchains not installed on this Windows host:** `go`, `cargo`, `rustc`, `dotnet`, `ffmpeg`, `ffprobe`, `cl`, `gcc`, and `WSL2` are absent on the host. Consequently, Option A (Rust) and Option B (.NET) native compilation and external `turtle-agent` Go builds remain unavailable until authorized installation (`AUTH-04` `PENDING`).
+- **Adapter separation maintained:** Any future native format writers or independent differential readers stay decoupled behind explicit subprocess/adapter interfaces without copyleft contamination of `hmd` core.

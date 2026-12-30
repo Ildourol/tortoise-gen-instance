@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "schemas": {
+    "reference-manifest": {
+      "id": "urn:hmd:v42:reference-manifest:1",
+      "path": "contracts/v42/reference-manifest.schema.json",
+      "sha256": "3e8180166406df0e030c9211e928506989d0cc64b58babb30d0f41776e1f587f",
+      "byteCount": 3584
+    },
+    "observations": {
+      "id": "urn:hmd:v42:observations:1",
+      "path": "contracts/v42/observations.schema.json",
+      "sha256": "9b7b97a69c6ddbd79ff9e511f472cf632c3169054e7d1d0070cd51d9e0edb2b8",
+      "byteCount": 2796
+    },
+    "video-coverage": {
+      "id": "urn:hmd:v42:video-coverage:1",
+      "path": "contracts/v42/video-coverage.schema.json",
+      "sha256": "e3a5a6978d6822df6af302dc9d473c1586317e93c5e4bf2b8a6709e491ddf4d0",
+      "byteCount": 2902
+    },
+    "spatial-graph": {
+      "id": "urn:hmd:v42:spatial-graph:1",
+      "path": "contracts/v42/spatial-graph.schema.json",
+      "sha256": "561c0274d3ff135d3cff4b1dd377105dc99245bfd22de05916a6784f49b15de4",
+      "byteCount": 5004
+    },
+    "reconstruction-spec": {
+      "id": "urn:hmd:v42:reconstruction-spec:1",
+      "path": "contracts/v42/reconstruction-spec.schema.json",
+      "sha256": "402b718172360222460d8991ee2fc5246ca021fc595c5788d0358d6bf6c0c1f4",
+      "byteCount": 2615
+    },
+    "encounter-fsm": {
+      "id": "urn:hmd:v42:encounter-fsm:1",
+      "path": "contracts/v42/encounter-fsm.schema.json",
+      "sha256": "6ed891bc0108c311677f46a26275a6bdd649fc2a966c4963651e8eefb2f094dc",
+      "byteCount": 4613
+    },
+    "patrol-graph": {
+      "id": "urn:hmd:v42:patrol-graph:1",
+      "path": "contracts/v42/patrol-graph.schema.json",
+      "sha256": "6242ed3e8913a16634726398248b62b0bd53fe9c83fab5576f314a68b280f583",
+      "byteCount": 3317
+    },
+    "fidelity-report": {
+      "id": "urn:hmd:v42:fidelity-report:1",
+      "path": "contracts/v42/fidelity-report.schema.json",
+      "sha256": "ae3ac6a09242f2f98b0e0b299161f14bbc3238444994478d588935940ebe9264",
+      "byteCount": 3884
+    },
+    "playtest-backend": {
+      "id": "urn:hmd:v42:playtest-backend:1",
+      "path": "contracts/v42/playtest-backend.schema.json",
+      "sha256": "02c472b34cf437bf89e747d9ac2ccb464a031728917948a6de28c0b405043ffc",
+      "byteCount": 2000
+    },
+    "authorization-register": {
+      "id": "urn:hmd:v42:authorization-register:1",
+      "path": "contracts/v42/authorization-register.schema.json",
+      "sha256": "489a63cb1b76cfbb3e7b92cd3b1646e3fdaedbb05a108487f145dcb5cb534cb8",
+      "byteCount": 2677
+    }
+  }
+}

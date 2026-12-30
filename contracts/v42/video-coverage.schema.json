@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hmd:v42:video-coverage:1",
+  "title": "V4.2 Video Coverage",
+  "description": "Interval, chunk, and scene-change coverage ledger for video reference analysis.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "sourceId",
+    "sourceSha256",
+    "pipelineVersion",
+    "modelVersion",
+    "durationMs",
+    "status",
+    "analyzedIntervals",
+    "missingIntervals",
+    "sceneChangesMs",
+    "chunks",
+    "coverageRatio",
+    "limitations"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "sourceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "sourceSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "pipelineVersion": { "type": "string", "minLength": 1 },
+    "modelVersion": { "type": "string", "minLength": 1 },
+    "durationMs": { "type": "integer", "minimum": 0 },
+    "status": {
+      "type": "string",
+      "enum": ["full", "partial", "blocked"]
+    },
+    "analyzedIntervals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["startMs", "endMs", "samplingFps", "method", "frameCount"],
+        "properties": {
+          "startMs": { "type": "integer", "minimum": 0 },
+          "endMs": { "type": "integer", "minimum": 0 },
+          "samplingFps": { "type": "number", "exclusiveMinimum": 0 },
+          "method": { "type": "string", "minLength": 1 },
+          "frameCount": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "missingIntervals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["startMs", "endMs", "reason"],
+        "properties": {
+          "startMs": { "type": "integer", "minimum": 0 },
+          "endMs": { "type": "integer", "minimum": 0 },
+          "reason": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "sceneChangesMs": {
+      "type": "array",
+      "items": { "type": "integer", "minimum": 0 }
+    },
+    "chunks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["chunkId", "startMs", "endMs", "overlapMs", "status"],
+        "properties": {
+          "chunkId": { "type": "string", "minLength": 1 },
+          "startMs": { "type": "integer", "minimum": 0 },
+          "endMs": { "type": "integer", "minimum": 0 },
+          "overlapMs": { "type": "integer", "minimum": 0 },
+          "status": {
+            "type": "string",
+            "enum": ["analyzed", "partial", "missing", "blocked", "failed"]
+          }
+        }
+      }
+    },
+    "coverageRatio": { "type": "number", "minimum": 0, "maximum": 1 },
+    "limitations": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    }
+  }
+}

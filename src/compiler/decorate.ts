@@ -27,7 +27,7 @@ export const EMBER_DWARVEN_PROPS = {
   skull: "World\\Azeroth\\Elwynn\\PassiveDoodads\\BattleGladeSkullHuman1\\BattleGladeSkullHuman1.m2",
 } as const;
 
-type PropSpec = {
+export type PropSpec = {
   readonly suffix: string;
   readonly modelPath: string;
   readonly offsetX: number; // along room X (East-West or room length)
@@ -37,6 +37,99 @@ type PropSpec = {
   readonly height: number;
   readonly scale?: number;
 };
+
+/**
+ * Shared deterministic room-prop specification table used by both
+ * `decorateRooms()` and `decorateWarnings()` so yaw tables cannot drift.
+ */
+export function buildRoomPropSpecs(
+  roomId: string,
+  roomIndex: number,
+  roomCount: number,
+  length: number,
+  width: number,
+): readonly PropSpec[] {
+  const halfE = length * 0.5 - 3.0;
+  const halfN = width * 0.5 - 3.0;
+  const isEntry = /entry|hall|start/i.test(roomId) || roomIndex === 0;
+  const isBoss = /boss|sanctum|vault/i.test(roomId) || roomIndex === roomCount - 1;
+
+  if (isEntry && !isBoss) {
+    // Entry Hall: supply crates & barrels in corners, warm doorway braziers, banners
+    return [
+      { suffix: "brazier-nw", modelPath: EMBER_DWARVEN_PROPS.brazierA, offsetX: -halfE * 0.45, offsetY: -halfN * 0.85, yawDeg: 0, radius: 1.0, height: 2.2 },
+      { suffix: "brazier-ne", modelPath: EMBER_DWARVEN_PROPS.brazierA, offsetX: halfE * 0.45, offsetY: -halfN * 0.85, yawDeg: 180, radius: 1.0, height: 2.2 },
+      { suffix: "crate-stack-1", modelPath: EMBER_DWARVEN_PROPS.crateA, offsetX: -halfE * 0.88, offsetY: -halfN * 0.45, yawDeg: 15, radius: 1.1, height: 1.5 },
+      { suffix: "crate-stack-2", modelPath: EMBER_DWARVEN_PROPS.crateB, offsetX: -halfE * 0.72, offsetY: -halfN * 0.62, yawDeg: -22, radius: 1.0, height: 1.4 },
+      { suffix: "barrel-1", modelPath: EMBER_DWARVEN_PROPS.barrel, offsetX: -halfE * 0.84, offsetY: -halfN * 0.15, yawDeg: 40, radius: 0.75, height: 1.3 },
+      { suffix: "keg-stand", modelPath: EMBER_DWARVEN_PROPS.kegStand, offsetX: halfE * 0.84, offsetY: -halfN * 0.4, yawDeg: 270, radius: 1.1, height: 1.6 },
+      { suffix: "barrel-2", modelPath: EMBER_DWARVEN_PROPS.barrel, offsetX: halfE * 0.88, offsetY: -halfN * 0.12, yawDeg: 110, radius: 0.75, height: 1.3 },
+      { suffix: "crate-broken", modelPath: EMBER_DWARVEN_PROPS.crateBroken, offsetX: -halfE * 0.82, offsetY: halfN * 0.65, yawDeg: 75, radius: 1.0, height: 0.9 },
+      { suffix: "keg-broken", modelPath: EMBER_DWARVEN_PROPS.kegBroken, offsetX: halfE * 0.8, offsetY: halfN * 0.62, yawDeg: 195, radius: 0.8, height: 0.8 },
+      { suffix: "banner-l", modelPath: EMBER_DWARVEN_PROPS.banner, offsetX: -halfE * 0.92, offsetY: 0, yawDeg: 90, radius: 0.5, height: 3.6 },
+      { suffix: "banner-r", modelPath: EMBER_DWARVEN_PROPS.banner, offsetX: halfE * 0.92, offsetY: 0, yawDeg: 270, radius: 0.5, height: 3.6 },
+      { suffix: "bench-side", modelPath: EMBER_DWARVEN_PROPS.bench, offsetX: halfE * 0.82, offsetY: halfN * 0.25, yawDeg: 90, radius: 1.2, height: 1.0 },
+    ];
+  }
+  if (isBoss) {
+    // Boss Sanctum: dramatic framing lava pillars, twin braziers, ornate banners, feasting alcove, warning skulls
+    return [
+      { suffix: "brazier-door-l", modelPath: EMBER_DWARVEN_PROPS.brazierB, offsetX: -halfE * 0.48, offsetY: -halfN * 0.72, yawDeg: 0, radius: 1.1, height: 2.5 },
+      { suffix: "brazier-door-r", modelPath: EMBER_DWARVEN_PROPS.brazierB, offsetX: halfE * 0.48, offsetY: -halfN * 0.72, yawDeg: 180, radius: 1.1, height: 2.5 },
+      { suffix: "pillar-nw", modelPath: EMBER_DWARVEN_PROPS.lavaPillar, offsetX: -halfE * 0.82, offsetY: -halfN * 0.72, yawDeg: 0, radius: 1.6, height: 6.0, scale: 0.85 },
+      { suffix: "pillar-ne", modelPath: EMBER_DWARVEN_PROPS.lavaPillar, offsetX: halfE * 0.82, offsetY: -halfN * 0.72, yawDeg: 90, radius: 1.6, height: 6.0, scale: 0.85 },
+      { suffix: "pillar-sw", modelPath: EMBER_DWARVEN_PROPS.lavaPillar, offsetX: -halfE * 0.82, offsetY: halfN * 0.72, yawDeg: 180, radius: 1.6, height: 6.0, scale: 0.85 },
+      { suffix: "pillar-se", modelPath: EMBER_DWARVEN_PROPS.lavaPillar, offsetX: halfE * 0.82, offsetY: halfN * 0.72, yawDeg: 270, radius: 1.6, height: 6.0, scale: 0.85 },
+      { suffix: "banner-ornate-l", modelPath: EMBER_DWARVEN_PROPS.bannerOrnate, offsetX: -halfE * 0.52, offsetY: halfN * 0.72, yawDeg: 180, radius: 0.6, height: 4.0 },
+      { suffix: "banner-ornate-r", modelPath: EMBER_DWARVEN_PROPS.bannerOrnate, offsetX: halfE * 0.52, offsetY: halfN * 0.72, yawDeg: 180, radius: 0.6, height: 4.0 },
+      { suffix: "table-alcove", modelPath: EMBER_DWARVEN_PROPS.table, offsetX: -halfE * 0.82, offsetY: 0, yawDeg: 90, radius: 1.6, height: 1.1 },
+      { suffix: "chair-alcove", modelPath: EMBER_DWARVEN_PROPS.chair, offsetX: -halfE * 0.74, offsetY: 2.0, yawDeg: 135, radius: 0.7, height: 1.2 },
+      { suffix: "keg-boss", modelPath: EMBER_DWARVEN_PROPS.keg, offsetX: halfE * 0.84, offsetY: -0.5, yawDeg: 220, radius: 0.85, height: 1.3 },
+      { suffix: "crate-boss", modelPath: EMBER_DWARVEN_PROPS.crateA, offsetX: halfE * 0.82, offsetY: 2.2, yawDeg: 35, radius: 1.1, height: 1.5 },
+      { suffix: "skull-l", modelPath: EMBER_DWARVEN_PROPS.skull, offsetX: -halfE * 0.62, offsetY: -halfN * 0.5, yawDeg: 40, radius: 0.4, height: 0.4 },
+      { suffix: "skull-r", modelPath: EMBER_DWARVEN_PROPS.skull, offsetX: halfE * 0.62, offsetY: -halfN * 0.45, yawDeg: -50, radius: 0.4, height: 0.4 },
+    ];
+  }
+  // Trash Pull Corridor: guiding lanterns, wall barrels/crates, chains, broken storytelling furniture
+  return [
+    { suffix: "lamp-l1", modelPath: EMBER_DWARVEN_PROPS.lamp, offsetX: -halfE * 0.85, offsetY: -halfN * 0.55, yawDeg: 90, radius: 0.6, height: 2.8 },
+    { suffix: "lamp-r1", modelPath: EMBER_DWARVEN_PROPS.lamp, offsetX: halfE * 0.85, offsetY: -halfN * 0.55, yawDeg: 270, radius: 0.6, height: 2.8 },
+    { suffix: "lantern-l2", modelPath: EMBER_DWARVEN_PROPS.lantern, offsetX: -halfE * 0.85, offsetY: halfN * 0.55, yawDeg: 90, radius: 0.6, height: 2.8 },
+    { suffix: "lantern-r2", modelPath: EMBER_DWARVEN_PROPS.lantern, offsetX: halfE * 0.85, offsetY: halfN * 0.55, yawDeg: 270, radius: 0.6, height: 2.8 },
+    { suffix: "barrel-c1", modelPath: EMBER_DWARVEN_PROPS.barrel, offsetX: -halfE * 0.9, offsetY: -0.5, yawDeg: 25, radius: 0.75, height: 1.3 },
+    { suffix: "barrel-c2", modelPath: EMBER_DWARVEN_PROPS.barrel, offsetX: -halfE * 0.82, offsetY: 1.4, yawDeg: 145, radius: 0.75, height: 1.3 },
+    { suffix: "crate-c1", modelPath: EMBER_DWARVEN_PROPS.crateB, offsetX: halfE * 0.88, offsetY: -1.0, yawDeg: -10, radius: 1.0, height: 1.4 },
+    { suffix: "chair-broken", modelPath: EMBER_DWARVEN_PROPS.chairBroken, offsetX: halfE * 0.82, offsetY: 1.6, yawDeg: 62, radius: 0.7, height: 0.8 },
+    { suffix: "chain-l", modelPath: EMBER_DWARVEN_PROPS.chain, offsetX: -halfE * 0.92, offsetY: halfN * 0.1, yawDeg: 0, radius: 0.4, height: 3.5 },
+    { suffix: "chain-r", modelPath: EMBER_DWARVEN_PROPS.chain, offsetX: halfE * 0.92, offsetY: -halfN * 0.1, yawDeg: 180, radius: 0.4, height: 3.5 },
+  ];
+}
+
+export type YawNormalizationResult = {
+  readonly snappedYaw: number;
+  readonly warning: string | null;
+};
+
+/**
+ * Snaps a yaw angle in degrees to the nearest 90-degree quarter-turn and
+ * returns a diagnostic warning when the input was not already a quarter-turn.
+ */
+export function normalizeYawWithWarning(
+  yawDeg: number,
+  propId?: string,
+): YawNormalizationResult {
+  const nearestMultiple = Math.round(yawDeg / 90) * 90;
+  const snappedYaw = ((nearestMultiple % 360) + 360) % 360;
+  const delta = Math.abs(yawDeg - nearestMultiple);
+  if (delta > 1e-6) {
+    const target = propId ? `prop "${propId}" ` : "";
+    return {
+      snappedYaw,
+      warning: `${target}yaw ${yawDeg}° snapped to quarter-turn ${snappedYaw}° (delta ${delta.toFixed(2)}°).`,
+    };
+  }
+  return { snappedYaw, warning: null };
+}
 
 function floatToQ(v: number): Q {
   return rational(BigInt(Math.round(v * 1024)), 1024n);
@@ -61,7 +154,7 @@ function makePropEntity(
     max: [floatToQ(half), floatToQ(half), floatToQ(top)],
   };
   const anchor: V = [floatToQ(x), floatToQ(y), floatToQ(z)];
-  const snappedYaw = (((Math.round(yawDeg / 90) * 90) % 360) + 360) % 360;
+  const { snappedYaw } = normalizeYawWithWarning(yawDeg, id);
   return {
     id: id as Id,
     kind: "m2",
@@ -103,8 +196,7 @@ export function decorateRooms(
   for (let i = 0; i < rawRooms.length; i++) {
     const r = rawRooms[i]!;
     const roomId = typeof r["id"] === "string" && r["id"].length > 0 ? r["id"] : `room-${i}`;
-    // Blueprint rooms are in D-frame: x = North (server X), y = East (server Y)
-    // Lowered P-frame maps: e = -y, n = x
+    // Blueprint rooms are passed directly into P-frame center coordinates (eCenter = dX, nCenter = dY).
     const dX = typeof r["x"] === "number" ? r["x"] : 0;
     const dY = typeof r["y"] === "number" ? r["y"] : 0;
     const z = typeof r["z"] === "number" ? r["z"] : 10;
@@ -114,64 +206,10 @@ export function decorateRooms(
 
     const eCenter = dX;
     const nCenter = dY;
-    const halfE = length * 0.5 - 3.0;
-    const halfN = width * 0.5 - 3.0;
     const draw = stream(seed, mapId, "decorate", roomId, i, 0, 0, "room-prop");
-    const jitter = (amp: number): number => ((bounded(draw, 200, 1) - 100) / 100) * amp;
+    const jitter = (amp: number): number => ((bounded(draw, 200, 64) - 100) / 100) * amp;
 
-    const props: PropSpec[] = [];
-    const isEntry = /entry|hall|start/i.test(roomId) || i === 0;
-    const isBoss = /boss|sanctum|vault/i.test(roomId) || i === rawRooms.length - 1;
-
-    if (isEntry && !isBoss) {
-      // Entry Hall: supply crates & barrels in corners, warm doorway braziers, banners
-      props.push(
-        { suffix: "brazier-nw", modelPath: EMBER_DWARVEN_PROPS.brazierA, offsetX: -halfE * 0.45, offsetY: -halfN * 0.85, yawDeg: 0, radius: 1.0, height: 2.2 },
-        { suffix: "brazier-ne", modelPath: EMBER_DWARVEN_PROPS.brazierA, offsetX: halfE * 0.45, offsetY: -halfN * 0.85, yawDeg: 180, radius: 1.0, height: 2.2 },
-        { suffix: "crate-stack-1", modelPath: EMBER_DWARVEN_PROPS.crateA, offsetX: -halfE * 0.88, offsetY: -halfN * 0.45, yawDeg: 15, radius: 1.1, height: 1.5 },
-        { suffix: "crate-stack-2", modelPath: EMBER_DWARVEN_PROPS.crateB, offsetX: -halfE * 0.72, offsetY: -halfN * 0.62, yawDeg: -22, radius: 1.0, height: 1.4 },
-        { suffix: "barrel-1", modelPath: EMBER_DWARVEN_PROPS.barrel, offsetX: -halfE * 0.84, offsetY: -halfN * 0.15, yawDeg: 40, radius: 0.75, height: 1.3 },
-        { suffix: "keg-stand", modelPath: EMBER_DWARVEN_PROPS.kegStand, offsetX: halfE * 0.84, offsetY: -halfN * 0.4, yawDeg: 270, radius: 1.1, height: 1.6 },
-        { suffix: "barrel-2", modelPath: EMBER_DWARVEN_PROPS.barrel, offsetX: halfE * 0.88, offsetY: -halfN * 0.12, yawDeg: 110, radius: 0.75, height: 1.3 },
-        { suffix: "crate-broken", modelPath: EMBER_DWARVEN_PROPS.crateBroken, offsetX: -halfE * 0.82, offsetY: halfN * 0.65, yawDeg: 75, radius: 1.0, height: 0.9 },
-        { suffix: "keg-broken", modelPath: EMBER_DWARVEN_PROPS.kegBroken, offsetX: halfE * 0.8, offsetY: halfN * 0.62, yawDeg: 195, radius: 0.8, height: 0.8 },
-        { suffix: "banner-l", modelPath: EMBER_DWARVEN_PROPS.banner, offsetX: -halfE * 0.92, offsetY: 0, yawDeg: 90, radius: 0.5, height: 3.6 },
-        { suffix: "banner-r", modelPath: EMBER_DWARVEN_PROPS.banner, offsetX: halfE * 0.92, offsetY: 0, yawDeg: 270, radius: 0.5, height: 3.6 },
-        { suffix: "bench-side", modelPath: EMBER_DWARVEN_PROPS.bench, offsetX: halfE * 0.82, offsetY: halfN * 0.25, yawDeg: 90, radius: 1.2, height: 1.0 },
-      );
-    } else if (isBoss) {
-      // Boss Sanctum: dramatic framing lava pillars, twin braziers, ornate banners, feasting alcove, warning skulls
-      props.push(
-        { suffix: "brazier-door-l", modelPath: EMBER_DWARVEN_PROPS.brazierB, offsetX: -halfE * 0.48, offsetY: -halfN * 0.72, yawDeg: 0, radius: 1.1, height: 2.5 },
-        { suffix: "brazier-door-r", modelPath: EMBER_DWARVEN_PROPS.brazierB, offsetX: halfE * 0.48, offsetY: -halfN * 0.72, yawDeg: 180, radius: 1.1, height: 2.5 },
-        { suffix: "pillar-nw", modelPath: EMBER_DWARVEN_PROPS.lavaPillar, offsetX: -halfE * 0.82, offsetY: -halfN * 0.72, yawDeg: 0, radius: 1.6, height: 6.0, scale: 0.85 },
-        { suffix: "pillar-ne", modelPath: EMBER_DWARVEN_PROPS.lavaPillar, offsetX: halfE * 0.82, offsetY: -halfN * 0.72, yawDeg: 90, radius: 1.6, height: 6.0, scale: 0.85 },
-        { suffix: "pillar-sw", modelPath: EMBER_DWARVEN_PROPS.lavaPillar, offsetX: -halfE * 0.82, offsetY: halfN * 0.72, yawDeg: 180, radius: 1.6, height: 6.0, scale: 0.85 },
-        { suffix: "pillar-se", modelPath: EMBER_DWARVEN_PROPS.lavaPillar, offsetX: halfE * 0.82, offsetY: halfN * 0.72, yawDeg: 270, radius: 1.6, height: 6.0, scale: 0.85 },
-        { suffix: "banner-ornate-l", modelPath: EMBER_DWARVEN_PROPS.bannerOrnate, offsetX: -halfE * 0.52, offsetY: halfN * 0.72, yawDeg: 180, radius: 0.6, height: 4.0 },
-        { suffix: "banner-ornate-r", modelPath: EMBER_DWARVEN_PROPS.bannerOrnate, offsetX: halfE * 0.52, offsetY: halfN * 0.72, yawDeg: 180, radius: 0.6, height: 4.0 },
-        { suffix: "table-alcove", modelPath: EMBER_DWARVEN_PROPS.table, offsetX: -halfE * 0.82, offsetY: 0, yawDeg: 90, radius: 1.6, height: 1.1 },
-        { suffix: "chair-alcove", modelPath: EMBER_DWARVEN_PROPS.chair, offsetX: -halfE * 0.74, offsetY: 2.0, yawDeg: 135, radius: 0.7, height: 1.2 },
-        { suffix: "keg-boss", modelPath: EMBER_DWARVEN_PROPS.keg, offsetX: halfE * 0.84, offsetY: -0.5, yawDeg: 220, radius: 0.85, height: 1.3 },
-        { suffix: "crate-boss", modelPath: EMBER_DWARVEN_PROPS.crateA, offsetX: halfE * 0.82, offsetY: 2.2, yawDeg: 35, radius: 1.1, height: 1.5 },
-        { suffix: "skull-l", modelPath: EMBER_DWARVEN_PROPS.skull, offsetX: -halfE * 0.62, offsetY: -halfN * 0.5, yawDeg: 40, radius: 0.4, height: 0.4 },
-        { suffix: "skull-r", modelPath: EMBER_DWARVEN_PROPS.skull, offsetX: halfE * 0.62, offsetY: -halfN * 0.45, yawDeg: -50, radius: 0.4, height: 0.4 },
-      );
-    } else {
-      // Trash Pull Corridor: guiding lanterns, wall barrels/crates, chains, broken storytelling furniture
-      props.push(
-        { suffix: "lamp-l1", modelPath: EMBER_DWARVEN_PROPS.lamp, offsetX: -halfE * 0.85, offsetY: -halfN * 0.55, yawDeg: 90, radius: 0.6, height: 2.8 },
-        { suffix: "lamp-r1", modelPath: EMBER_DWARVEN_PROPS.lamp, offsetX: halfE * 0.85, offsetY: -halfN * 0.55, yawDeg: 270, radius: 0.6, height: 2.8 },
-        { suffix: "lantern-l2", modelPath: EMBER_DWARVEN_PROPS.lantern, offsetX: -halfE * 0.85, offsetY: halfN * 0.55, yawDeg: 90, radius: 0.6, height: 2.8 },
-        { suffix: "lantern-r2", modelPath: EMBER_DWARVEN_PROPS.lantern, offsetX: halfE * 0.85, offsetY: halfN * 0.55, yawDeg: 270, radius: 0.6, height: 2.8 },
-        { suffix: "barrel-c1", modelPath: EMBER_DWARVEN_PROPS.barrel, offsetX: -halfE * 0.9, offsetY: -0.5, yawDeg: 25, radius: 0.75, height: 1.3 },
-        { suffix: "barrel-c2", modelPath: EMBER_DWARVEN_PROPS.barrel, offsetX: -halfE * 0.82, offsetY: 1.4, yawDeg: 145, radius: 0.75, height: 1.3 },
-        { suffix: "crate-c1", modelPath: EMBER_DWARVEN_PROPS.crateB, offsetX: halfE * 0.88, offsetY: -1.0, yawDeg: -10, radius: 1.0, height: 1.4 },
-        { suffix: "chair-broken", modelPath: EMBER_DWARVEN_PROPS.chairBroken, offsetX: halfE * 0.82, offsetY: 1.6, yawDeg: 62, radius: 0.7, height: 0.8 },
-        { suffix: "chain-l", modelPath: EMBER_DWARVEN_PROPS.chain, offsetX: -halfE * 0.92, offsetY: halfN * 0.1, yawDeg: 0, radius: 0.4, height: 3.5 },
-        { suffix: "chain-r", modelPath: EMBER_DWARVEN_PROPS.chain, offsetX: halfE * 0.92, offsetY: -halfN * 0.1, yawDeg: 180, radius: 0.4, height: 3.5 },
-      );
-    }
+    const props = buildRoomPropSpecs(roomId, i, rawRooms.length, length, width);
 
     for (let p = 0; p < props.length; p++) {
       const spec = props[p]!;
@@ -196,4 +234,28 @@ export function decorateRooms(
   }
 
   return { entities, sources };
+}
+
+/**
+ * Reports yaw-snapping warnings for all decorated room props without changing
+ * the backward-compatible return shape of `decorateRooms()`.
+ */
+export function decorateWarnings(
+  theme: DecorationTheme,
+  rawRooms: readonly Readonly<Record<string, J>>[],
+): readonly string[] {
+  if (theme !== "ember-dwarven" || rawRooms.length === 0) return [];
+  const warnings: string[] = [];
+  for (let i = 0; i < rawRooms.length; i++) {
+    const r = rawRooms[i]!;
+    const roomId = typeof r["id"] === "string" && r["id"].length > 0 ? r["id"] : `room-${i}`;
+    const length = typeof r["length"] === "number" && r["length"] > 8 ? r["length"] : 36;
+    const width = typeof r["width"] === "number" && r["width"] > 8 ? r["width"] : 40;
+    const props = buildRoomPropSpecs(roomId, i, rawRooms.length, length, width);
+    for (const spec of props) {
+      const { warning } = normalizeYawWithWarning(spec.yawDeg, `prop-${roomId}-${spec.suffix}`);
+      if (warning) warnings.push(warning);
+    }
+  }
+  return warnings;
 }

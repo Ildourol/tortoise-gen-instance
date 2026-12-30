@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "specId": "similar-spec-001",
+  "modes": {
+    "layout": "similar",
+    "visual": "similar",
+    "encounter": "enhanced",
+    "behavior": "similar"
+  },
+  "fidelityTargets": {
+    "topology": 0.75,
+    "scale": 0.7,
+    "visuals": 0.7,
+    "atmosphere": 0.8,
+    "encounters": 0.65,
+    "patrols": 0.6,
+    "pacing": 0.75
+  },
+  "seed": 1337,
+  "playerCount": 5,
+  "difficulty": "dungeon-heroic",
+  "assetBudget": 48,
+  "themeOverride": "sunken-obsidian-crypt",
+  "lockedPointers": [],
+  "sourcePriorities": ["src-desc-01", "src-img-01"],
+  "allowSubstitutions": true
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "specId": "faithful-spec-001",
+  "modes": {
+    "layout": "faithful",
+    "visual": "faithful",
+    "encounter": "faithful",
+    "behavior": "faithful"
+  },
+  "fidelityTargets": {
+    "topology": 0.95,
+    "scale": 0.9,
+    "visuals": 0.85,
+    "atmosphere": 0.85,
+    "encounters": 0.95,
+    "patrols": 0.85,
+    "pacing": 0.9
+  },
+  "seed": 42,
+  "playerCount": 5,
+  "difficulty": "dungeon-normal",
+  "assetBudget": 64,
+  "lockedPointers": ["/floors/0", "/rooms/0/center"],
+  "sourcePriorities": ["src-floorplan-01", "src-vid-01", "src-log-01"],
+  "allowSubstitutions": false,
+  "notes": "Strict faithful reconstruction target."
+}

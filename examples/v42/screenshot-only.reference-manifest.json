@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "manifestId": "screenshot-only-hall-001",
+  "sources": [
+    {
+      "sourceId": "src-img-01",
+      "type": "screenshot",
+      "label": "Vault entrance archway screenshot (synthetic)",
+      "path": "local-data/refs/vault-entrance.png",
+      "authorizedAccessMethod": "local-file-read",
+      "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+      "bytes": 184320,
+      "priority": 90,
+      "scope": "visual-and-lighting",
+      "includeRanges": ["full-frame"],
+      "excludeRanges": ["hud-overlay"],
+      "rightsStatus": "local-capture",
+      "accessStatus": "authorized"
+    }
+  ],
+  "userOverrides": [],
+  "exclusions": [
+    {
+      "target": "hud-overlay",
+      "sourceId": "src-img-01",
+      "reason": "UI chrome excluded from environment observations."
+    }
+  ]
+}

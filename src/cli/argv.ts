@@ -30,6 +30,13 @@ const VALUE_FLAGS = new Set([
   "table",
   "limit",
   "offset",
+  "backend",
+  "revision",
+  "mode",
+  "plan",
+  "fault",
+  "baseline",
+  "candidate",
 ]);
 
 const SINGLE_VERBS = new Set([
@@ -51,7 +58,26 @@ const MULTI_VERBS: Readonly<Record<string, ReadonlySet<string>>> = {
   new: new Set(["world", "area", "instance"]),
   inspect: new Set(["adt", "wdt", "wdl", "dbc", "mpq", "blp", "wmo", "m2"]),
   rollback: new Set(["check"]),
-  playtest: new Set(["plan", "validate", "dry-run", "attach", "analyze"]),
+  reference: new Set(["ingest", "analyze", "coverage"]),
+  blueprint: new Set(["propose", "compare"]),
+  encounter: new Set(["infer"]),
+  patrol: new Set(["infer"]),
+  playtest: new Set([
+    "plan",
+    "validate",
+    "dry-run",
+    "attach",
+    "analyze",
+    "doctor",
+    "install",
+    "build",
+    "configure",
+    "run",
+    "status",
+    "stop",
+    "report",
+    "compare",
+  ]),
 };
 
 function failArg(code: string, message: string, observed: string | null = null): never {
@@ -170,6 +196,17 @@ export function parseArgs(argv: readonly string[]): Request {
   }
 
   const first = positionals[0]!;
+  if (first === "preview" && positionals[1] === "html") {
+    if (wantHelp) {
+      return { verb: "help", args: ["preview html"], flags, wire };
+    }
+    return {
+      verb: "preview html",
+      args: positionals.slice(2),
+      flags,
+      wire,
+    };
+  }
   if (SINGLE_VERBS.has(first)) {
     if (wantHelp) {
       return { verb: "help", args: [first], flags, wire };

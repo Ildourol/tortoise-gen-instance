@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hmd:v42:patrol-graph:1",
+  "title": "V4.2 Patrol Graph",
+  "description": "Waypoint, edge, aggro, and patrol mode definitions with provenance markers.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "graphId", "groups"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "graphId": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "mapRef": { "type": "string", "minLength": 1 },
+    "groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "groupId",
+          "formation",
+          "members",
+          "linkedAggro",
+          "leashYards",
+          "respawnSec",
+          "mode",
+          "speed",
+          "waypoints",
+          "edges",
+          "abilities",
+          "sourceIds",
+          "confidence"
+        ],
+        "properties": {
+          "groupId": { "type": "string", "minLength": 1 },
+          "creatureRef": { "type": "string", "minLength": 1 },
+          "formation": { "type": "string", "minLength": 1 },
+          "members": { "type": "integer", "minimum": 1 },
+          "linkedAggro": { "type": "boolean" },
+          "leashYards": { "type": "number", "minimum": 0 },
+          "respawnSec": { "type": "integer", "minimum": 0 },
+          "mode": {
+            "type": "string",
+            "enum": ["loop", "ping-pong", "random", "static", "wave"]
+          },
+          "speed": { "type": "number", "minimum": 0 },
+          "waypoints": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["waypointId", "x", "y", "z", "waitMs", "floorId", "origin"],
+              "properties": {
+                "waypointId": { "type": "string", "minLength": 1 },
+                "x": { "type": "number" },
+                "y": { "type": "number" },
+                "z": { "type": "number" },
+                "waitMs": { "type": "integer", "minimum": 0 },
+                "floorId": { "type": "string", "minLength": 1 },
+                "origin": {
+                  "type": "string",
+                  "enum": ["observed", "candidate", "manual"]
+                },
+                "doorClearanceOk": { "type": "boolean" }
+              }
+            }
+          },
+          "edges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["from", "to", "segmentOrigin"],
+              "properties": {
+                "from": { "type": "string", "minLength": 1 },
+                "to": { "type": "string", "minLength": 1 },
+                "segmentOrigin": {
+                  "type": "string",
+                  "enum": ["observed", "candidate"]
+                }
+              }
+            }
+          },
+          "abilities": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "sourceIds": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+        }
+      }
+    }
+  }
+}

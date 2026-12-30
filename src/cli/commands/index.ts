@@ -1,4 +1,4 @@
-import { mkdir, readFile, stat } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { compile, evaluate, plan, starter } from "../../compiler/index.ts";
@@ -31,11 +31,12 @@ import { defaultPolicy, optimize } from "../../optimizer/index.ts";
 import { copy as copyBundle, publish as publishBundle } from "../../packaging/publish.ts";
 import { verify as verifyBundle } from "../../packaging/verify.ts";
 import { analyze as analyzePlaytest } from "../../playtest/feedback-analyzer.ts";
+import { buildBackendRegistry, getBackendDescriptor } from "../../playtest/backends/backend-registry.ts";
 import { check as checkPlaytest, rehearse as rehearsePlaytest } from "../../playtest/index.ts";
 import { checkPairs } from "../../server-export/index.ts";
+import { V42_SCHEMA_KEYS, v42Schema } from "../../v42/registry.ts";
 import {
   DEFAULT_LIMITS,
-  buildPlaceholderInputs,
   fileExists,
   inputs,
   loadBlueprintInputs,
@@ -50,6 +51,25 @@ import {
   safeValidate,
 } from "../context.ts";
 import { COMMAND_NAMES, EXIT_CODES, GLOBAL_FLAGS } from "../registry.ts";
+import {
+  handleBlueprintCompare,
+  handleBlueprintPropose,
+  handleEncounterInfer,
+  handlePatrolInfer,
+  handlePlaytestBuild,
+  handlePlaytestCompare,
+  handlePlaytestConfigure,
+  handlePlaytestDoctor,
+  handlePlaytestInstall,
+  handlePlaytestReport,
+  handlePlaytestRun,
+  handlePlaytestStatus,
+  handlePlaytestStop,
+  handlePreviewHtml,
+  handleReferenceAnalyze,
+  handleReferenceCoverage,
+  handleReferenceIngest,
+} from "./v42.ts";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -293,6 +313,24 @@ async function handleDoctor(): Promise<Reply> {
     expected: `${SCHEMA_KEYS.length}/${SCHEMA_KEYS.length}`,
   });
 
+  // 2b. Registered V4.2 contract schemas
+  let v42SchemasOk = 0;
+  let v42SchemasFailed = 0;
+  for (const key of V42_SCHEMA_KEYS) {
+    try {
+      v42Schema(key);
+      v42SchemasOk++;
+    } catch {
+      v42SchemasFailed++;
+    }
+  }
+  checks.push({
+    name: "v42-schemas",
+    status: v42SchemasFailed === 0 ? "pass" : "fail",
+    observed: `${v42SchemasOk}/${V42_SCHEMA_KEYS.length}`,
+    expected: `${V42_SCHEMA_KEYS.length}/${V42_SCHEMA_KEYS.length}`,
+  });
+
   // 3. Reference clone manifest SHA-256 pin (read-only)
   const cloneManifestPath = path.join(REPO_ROOT, "references", "clone-manifest.json");
   try {
@@ -319,6 +357,27 @@ async function handleDoctor(): Promise<Reply> {
     status: "unavailable",
     observed: "offline-cli",
     expected: "isolated-operator-only",
+  });
+
+  // 5. Real turtle-agent backend capability probe
+  const backendRegistry = buildBackendRegistry({ workspaceRoot: REPO_ROOT });
+  const ta = getBackendDescriptor(backendRegistry, "turtle-agent");
+  checks.push({
+    name: "turtle-agent-backend",
+    status: ta.status === "ready" ? "pass" : "unavailable",
+    observed: {
+      status: ta.status,
+      blockers: [...ta.blockers],
+      managedHead: backendRegistry.host.checkouts.managedTurtleAgent.headSha,
+      referenceHead: backendRegistry.host.checkouts.referenceTurtleAgent.headSha,
+      goAvailable: backendRegistry.host.tools.go.available,
+      wsl2Available: backendRegistry.host.tools.wsl2.available,
+      cpp17Available: backendRegistry.host.tools.cpp17.available,
+    },
+    expected: {
+      status: "ready",
+      pinnedCommit: backendRegistry.host.checkouts.managedTurtleAgent.expectedSha,
+    },
   });
 
   return {
@@ -977,9 +1036,10 @@ async function handlePlaytestAnalyze(q: Request, signal: AbortSignal): Promise<R
     parse(await readFileBytes(runPath, ctx.limits.jsonBytes), ctx.limits),
     runPath,
   );
+  const rawTelemetryBytes = await readFileBytes(telemetryPath, ctx.limits.jsonBytes);
   const telemetryDoc = safeValidate(
     "v1/playtest-telemetry",
-    parse(await readFileBytes(telemetryPath, ctx.limits.jsonBytes), ctx.limits),
+    parse(rawTelemetryBytes, ctx.limits),
     telemetryPath,
   );
 
@@ -1005,11 +1065,18 @@ async function handlePlaytestAnalyze(q: Request, signal: AbortSignal): Promise<R
       break;
     }
   }
-  const inp = resolvedBpPath
-    ? await loadBlueprintInputs(resolvedBpPath, q, signal)
-    : buildPlaceholderInputs(packState);
+  if (resolvedBpPath === null) {
+    failCmd(
+      4,
+      "BLUEPRINT_NOT_FOUND",
+      "playtest analyze",
+      `Could not locate bundle blueprint. Searched: ${candidateBpPaths.join(", ")}.`,
+      candidateBpPaths,
+    );
+  }
+  const inp = await loadBlueprintInputs(resolvedBpPath, q, signal);
 
-  const result = analyzePlaytest(verified, inp, runDoc, telemetryDoc);
+  const result = analyzePlaytest(verified, inp, runDoc, telemetryDoc, rawTelemetryBytes);
 
   return {
     kind: "playtest_feedback",
@@ -1025,9 +1092,6 @@ export async function dispatch(q: Request, signal: AbortSignal): Promise<Reply> 
   if (signal.aborted) {
     failCmd(5, "CANCELLED", q.verb, "Command cancelled before dispatch.");
   }
-
-  // Keep stat imported cleanly for future bundle path checks
-  void stat;
 
   switch (q.verb) {
     case "help":
@@ -1081,6 +1145,40 @@ export async function dispatch(q: Request, signal: AbortSignal): Promise<Reply> 
       return handlePlaytestAttach(q);
     case "playtest analyze":
       return handlePlaytestAnalyze(q, signal);
+    case "reference ingest":
+      return handleReferenceIngest(q);
+    case "reference analyze":
+      return handleReferenceAnalyze(q);
+    case "reference coverage":
+      return handleReferenceCoverage(q);
+    case "blueprint propose":
+      return handleBlueprintPropose(q);
+    case "blueprint compare":
+      return handleBlueprintCompare(q);
+    case "encounter infer":
+      return handleEncounterInfer(q);
+    case "patrol infer":
+      return handlePatrolInfer(q);
+    case "preview html":
+      return handlePreviewHtml(q, signal);
+    case "playtest doctor":
+      return handlePlaytestDoctor(q);
+    case "playtest install":
+      return handlePlaytestInstall(q);
+    case "playtest build":
+      return handlePlaytestBuild(q);
+    case "playtest configure":
+      return handlePlaytestConfigure(q, signal);
+    case "playtest run":
+      return handlePlaytestRun(q, signal);
+    case "playtest status":
+      return handlePlaytestStatus(q);
+    case "playtest stop":
+      return handlePlaytestStop(q, signal);
+    case "playtest report":
+      return handlePlaytestReport(q);
+    case "playtest compare":
+      return handlePlaytestCompare(q);
     default:
       if (q.verb.startsWith("inspect ")) {
         return handleInspect(q.verb.slice("inspect ".length), q, signal);

@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hmd:v42:authorization-register:1",
+  "title": "V4.2 Authorization Register",
+  "description": "Explicit owner approval register binding operations, paths, environments, backup/rollback plans, and recovery evidence.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "registerId", "entries"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "registerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "approvalId",
+          "operation",
+          "absolutePaths",
+          "environments",
+          "scope",
+          "purpose",
+          "benefits",
+          "proposedChanges",
+          "risks",
+          "backupPlan",
+          "rollbackPlan",
+          "validationTests",
+          "decision",
+          "limits",
+          "executionEvidence",
+          "recoveryDetails"
+        ],
+        "properties": {
+          "approvalId": { "type": "string", "minLength": 1, "maxLength": 128 },
+          "operation": { "type": "string", "minLength": 1 },
+          "absolutePaths": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "environments": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "scope": {
+            "type": "string",
+            "enum": ["read", "write", "read-write", "execute"]
+          },
+          "purpose": { "type": "string", "minLength": 1 },
+          "benefits": { "type": "string", "minLength": 1 },
+          "proposedChanges": { "type": "string", "minLength": 1 },
+          "risks": { "type": "string", "minLength": 1 },
+          "backupPlan": { "type": "string", "minLength": 1 },
+          "rollbackPlan": { "type": "string", "minLength": 1 },
+          "validationTests": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "decision": {
+            "type": "string",
+            "enum": ["pending", "approved", "rejected", "revised"]
+          },
+          "limits": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "executionEvidence": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "recoveryDetails": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    }
+  }
+}

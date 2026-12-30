@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "graphId": "hybrid-crypt-graph-001",
+  "seed": 7,
+  "units": "yards",
+  "floors": [
+    {
+      "floorId": "f0",
+      "label": "Upper Nave",
+      "elevationRange": { "minYards": 0, "maxYards": 12 }
+    },
+    {
+      "floorId": "f1",
+      "label": "Flooded Vault",
+      "elevationRange": { "minYards": -14, "maxYards": 0 }
+    }
+  ],
+  "rooms": [
+    {
+      "roomId": "r-entry",
+      "floorId": "f0",
+      "label": "Entry Vestibule",
+      "kind": "entrance",
+      "center": { "x": 0, "y": 0, "z": 2 },
+      "dimensionsRange": {
+        "widthMin": 18,
+        "widthMax": 22,
+        "lengthMin": 20,
+        "lengthMax": 26,
+        "heightMin": 10,
+        "heightMax": 12
+      },
+      "origin": "observed",
+      "confidence": 0.92,
+      "locked": true,
+      "sourceIds": ["src-img-01"],
+      "landmarks": ["cracked-archway"],
+      "encounterIds": []
+    },
+    {
+      "roomId": "r-sanctum",
+      "floorId": "f1",
+      "label": "Sanctum Basin",
+      "kind": "boss",
+      "center": { "x": 0, "y": 48, "z": -10 },
+      "dimensionsRange": {
+        "widthMin": 36,
+        "widthMax": 44,
+        "lengthMin": 36,
+        "lengthMax": 44,
+        "heightMin": 12,
+        "heightMax": 16
+      },
+      "origin": "inferred",
+      "confidence": 0.65,
+      "locked": false,
+      "sourceIds": ["src-desc-01"],
+      "landmarks": ["central-dais"],
+      "encounterIds": ["enc-warden-01"]
+    }
+  ],
+  "portals": [
+    {
+      "portalId": "p-stairs-01",
+      "fromRoomId": "r-entry",
+      "toRoomId": "r-sanctum",
+      "kind": "stairs",
+      "widthYards": 8,
+      "clearanceYards": 6,
+      "bidirectional": true,
+      "origin": "invented",
+      "confidence": 0.5,
+      "locked": false
+    }
+  ],
+  "lockedIds": ["r-entry"]
+}

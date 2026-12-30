@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hmd:v42:spatial-graph:1",
+  "title": "V4.2 Spatial Graph",
+  "description": "Multi-floor room and portal connectivity graph in yards with provenance and lock flags.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "graphId", "seed", "units", "floors", "rooms", "portals", "lockedIds"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "graphId": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "seed": { "type": "integer", "minimum": 0 },
+    "units": { "const": "yards" },
+    "floors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["floorId", "label", "elevationRange"],
+        "properties": {
+          "floorId": { "type": "string", "minLength": 1 },
+          "label": { "type": "string", "minLength": 1 },
+          "elevationRange": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["minYards", "maxYards"],
+            "properties": {
+              "minYards": { "type": "number" },
+              "maxYards": { "type": "number" }
+            }
+          }
+        }
+      }
+    },
+    "rooms": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "roomId",
+          "floorId",
+          "label",
+          "kind",
+          "center",
+          "dimensionsRange",
+          "origin",
+          "confidence",
+          "locked",
+          "sourceIds",
+          "landmarks",
+          "encounterIds"
+        ],
+        "properties": {
+          "roomId": { "type": "string", "minLength": 1 },
+          "floorId": { "type": "string", "minLength": 1 },
+          "label": { "type": "string", "minLength": 1 },
+          "kind": { "type": "string", "minLength": 1 },
+          "center": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["x", "y", "z"],
+            "properties": {
+              "x": { "type": "number" },
+              "y": { "type": "number" },
+              "z": { "type": "number" }
+            }
+          },
+          "dimensionsRange": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["widthMin", "widthMax", "lengthMin", "lengthMax", "heightMin", "heightMax"],
+            "properties": {
+              "widthMin": { "type": "number", "minimum": 0 },
+              "widthMax": { "type": "number", "minimum": 0 },
+              "lengthMin": { "type": "number", "minimum": 0 },
+              "lengthMax": { "type": "number", "minimum": 0 },
+              "heightMin": { "type": "number", "minimum": 0 },
+              "heightMax": { "type": "number", "minimum": 0 }
+            }
+          },
+          "origin": {
+            "type": "string",
+            "enum": ["observed", "inferred", "invented", "unknown"]
+          },
+          "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+          "locked": { "type": "boolean" },
+          "sourceIds": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "landmarks": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "encounterIds": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "portals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "portalId",
+          "fromRoomId",
+          "toRoomId",
+          "kind",
+          "widthYards",
+          "clearanceYards",
+          "bidirectional",
+          "origin",
+          "confidence",
+          "locked"
+        ],
+        "properties": {
+          "portalId": { "type": "string", "minLength": 1 },
+          "fromRoomId": { "type": "string", "minLength": 1 },
+          "toRoomId": { "type": "string", "minLength": 1 },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "door",
+              "corridor",
+              "stairs",
+              "ramp",
+              "bridge",
+              "elevator",
+              "secret",
+              "entrance",
+              "exit"
+            ]
+          },
+          "widthYards": { "type": "number", "exclusiveMinimum": 0 },
+          "clearanceYards": { "type": "number", "exclusiveMinimum": 0 },
+          "bidirectional": { "type": "boolean" },
+          "origin": {
+            "type": "string",
+            "enum": ["observed", "inferred", "invented", "unknown"]
+          },
+          "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+          "locked": { "type": "boolean" }
+        }
+      }
+    },
+    "lockedIds": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    }
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hmd:v42:observations:1",
+  "title": "V4.2 Observations",
+  "description": "Structured facts, inferences, and invented design assertions extracted from authorized references.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "observations"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "observations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "observationId",
+          "sourceId",
+          "kind",
+          "category",
+          "statement",
+          "confidence",
+          "affectedPointers",
+          "conflictsWith"
+        ],
+        "properties": {
+          "observationId": { "type": "string", "minLength": 1, "maxLength": 128 },
+          "sourceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+          "kind": {
+            "type": "string",
+            "enum": ["fact", "inference", "invented"]
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "topology",
+              "scale",
+              "visual",
+              "lighting",
+              "asset",
+              "spawn",
+              "patrol",
+              "encounter",
+              "mechanic",
+              "dialogue",
+              "hazard",
+              "requirement",
+              "other"
+            ]
+          },
+          "statement": { "type": "string", "minLength": 1 },
+          "timeRangeMs": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["startMs", "endMs"],
+            "properties": {
+              "startMs": { "type": "integer", "minimum": 0 },
+              "endMs": { "type": "integer", "minimum": 0 }
+            }
+          },
+          "frameRange": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["startFrame", "endFrame"],
+            "properties": {
+              "startFrame": { "type": "integer", "minimum": 0 },
+              "endFrame": { "type": "integer", "minimum": 0 }
+            }
+          },
+          "region": { "type": "string", "minLength": 1 },
+          "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+          "affectedPointers": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "conflictsWith": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "reviewer": { "type": "string", "minLength": 1 },
+          "injectionFlagged": { "type": "boolean" },
+          "untrustedRawExcerpt": { "type": "string" }
+        }
+      }
+    }
+  }
+}

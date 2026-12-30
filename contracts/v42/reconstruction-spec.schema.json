@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hmd:v42:reconstruction-spec:1",
+  "title": "V4.2 Reconstruction Spec",
+  "description": "Reconstruction mode selection, fidelity targets, budgets, locks, and substitution policy.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "specId",
+    "modes",
+    "fidelityTargets",
+    "seed",
+    "playerCount",
+    "difficulty",
+    "assetBudget",
+    "lockedPointers",
+    "sourcePriorities",
+    "allowSubstitutions"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "specId": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "modes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["layout", "visual", "encounter", "behavior"],
+      "properties": {
+        "layout": { "$ref": "#/$defs/mode" },
+        "visual": { "$ref": "#/$defs/mode" },
+        "encounter": { "$ref": "#/$defs/mode" },
+        "behavior": { "$ref": "#/$defs/mode" }
+      }
+    },
+    "fidelityTargets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["topology", "scale", "visuals", "atmosphere", "encounters", "patrols", "pacing"],
+      "properties": {
+        "topology": { "type": "number", "minimum": 0, "maximum": 1 },
+        "scale": { "type": "number", "minimum": 0, "maximum": 1 },
+        "visuals": { "type": "number", "minimum": 0, "maximum": 1 },
+        "atmosphere": { "type": "number", "minimum": 0, "maximum": 1 },
+        "encounters": { "type": "number", "minimum": 0, "maximum": 1 },
+        "patrols": { "type": "number", "minimum": 0, "maximum": 1 },
+        "pacing": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "seed": { "type": "integer", "minimum": 0 },
+    "playerCount": { "type": "integer", "minimum": 1 },
+    "difficulty": { "type": "string", "minLength": 1 },
+    "assetBudget": { "type": "integer", "minimum": 0 },
+    "themeOverride": { "type": "string", "minLength": 1 },
+    "lockedPointers": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "sourcePriorities": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "allowSubstitutions": { "type": "boolean" },
+    "notes": { "type": "string" }
+  },
+  "$defs": {
+    "mode": {
+      "type": "string",
+      "enum": [
+        "faithful",
+        "similar",
+        "hybrid",
+        "enhanced",
+        "description-driven",
+        "image-driven",
+        "video-driven",
+        "encounter-only",
+        "modify-existing"
+      ]
+    }
+  }
+}

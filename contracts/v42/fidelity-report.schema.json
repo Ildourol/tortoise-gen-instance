@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hmd:v42:fidelity-report:1",
+  "title": "V4.2 Fidelity Report",
+  "description": "Multi-dimensional fidelity scoring, provenance breakdown, source mappings, and conflicts for reconstructed maps.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "reportId",
+    "blueprintSha256",
+    "mode",
+    "dimensions",
+    "provenanceBreakdown",
+    "sourceToRoom",
+    "sourceToMechanic",
+    "conflicts",
+    "limitations",
+    "evidenceMode"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "reportId": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "blueprintSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "mode": { "type": "string", "minLength": 1 },
+    "dimensions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["topology", "scale", "visuals", "atmosphere", "encounters", "patrols", "pacing"],
+      "properties": {
+        "topology": { "$ref": "#/$defs/dimensionScore" },
+        "scale": { "$ref": "#/$defs/dimensionScore" },
+        "visuals": { "$ref": "#/$defs/dimensionScore" },
+        "atmosphere": { "$ref": "#/$defs/dimensionScore" },
+        "encounters": { "$ref": "#/$defs/dimensionScore" },
+        "patrols": { "$ref": "#/$defs/dimensionScore" },
+        "pacing": { "$ref": "#/$defs/dimensionScore" }
+      }
+    },
+    "provenanceBreakdown": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["observedCount", "inferredCount", "inventedCount", "unknownCount"],
+      "properties": {
+        "observedCount": { "type": "integer", "minimum": 0 },
+        "inferredCount": { "type": "integer", "minimum": 0 },
+        "inventedCount": { "type": "integer", "minimum": 0 },
+        "unknownCount": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "sourceToRoom": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["sourceId", "roomId"],
+        "properties": {
+          "sourceId": { "type": "string", "minLength": 1 },
+          "roomId": { "type": "string", "minLength": 1 },
+          "notes": { "type": "string" }
+        }
+      }
+    },
+    "sourceToMechanic": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["sourceId", "encounterId"],
+        "properties": {
+          "sourceId": { "type": "string", "minLength": 1 },
+          "encounterId": { "type": "string", "minLength": 1 },
+          "actionId": { "type": "string", "minLength": 1 },
+          "notes": { "type": "string" }
+        }
+      }
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["conflictId", "description", "sourceIds"],
+        "properties": {
+          "conflictId": { "type": "string", "minLength": 1 },
+          "description": { "type": "string", "minLength": 1 },
+          "sourceIds": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "resolution": { "type": "string" }
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "evidenceMode": {
+      "type": "string",
+      "enum": ["synthetic", "observed"]
+    }
+  },
+  "$defs": {
+    "dimensionScore": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["score", "confidence", "notes"],
+      "properties": {
+        "score": { "type": "number", "minimum": 0, "maximum": 1 },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "notes": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    }
+  }
+}

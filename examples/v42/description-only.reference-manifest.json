@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "manifestId": "desc-only-crypt-001",
+  "sources": [
+    {
+      "sourceId": "src-desc-01",
+      "type": "description",
+      "label": "Owner brief: three-room flooded stone crypt",
+      "authorizedAccessMethod": "inline-user-input",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "bytes": 420,
+      "priority": 100,
+      "scope": "layout-and-theme",
+      "includeRanges": ["full"],
+      "excludeRanges": [],
+      "rightsStatus": "owner-authored",
+      "accessStatus": "authorized",
+      "notes": "Synthetic description-only reference manifest."
+    }
+  ],
+  "userOverrides": [],
+  "exclusions": []
+}
