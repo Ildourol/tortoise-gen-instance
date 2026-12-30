@@ -1,0 +1,16 @@
+export {
+  DECORATION_LAYERS,
+  THEME_IDS,
+  THEME_PACKS,
+  combineThemes,
+  getThemePack,
+  isThemeId,
+  listThemePacks,
+  validateLayerCoverage,
+  type CombinedTheme,
+  type DecorationLayer,
+  type DecorationLayerId,
+  type LayerCoverageReport,
+  type ThemeId,
+  type ThemePack,
+} from './theme-registry.ts';

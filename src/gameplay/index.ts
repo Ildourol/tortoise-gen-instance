@@ -1,0 +1,16 @@
+export {
+  GAMEPLAY_IR_VERSION,
+  BACKEND_CAPABILITY_MATRIX,
+  validateGameplayIR,
+  type GameplayCapability,
+  type GameplayBackend,
+  type AbilityScheduleEntry,
+  type BossPhaseSpec,
+  type GameplayEncounterNode,
+  type QuestObjectiveSpec,
+  type InteractiveObjectSpec,
+  type InstanceLifecycleSpec,
+  type GameplayGraphIR,
+  type GameplayValidationIssue,
+  type GameplayValidationResult,
+} from "./gameplay-ir.ts";

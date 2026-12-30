@@ -169,7 +169,12 @@ export function score(b: Build, p: Policy): Score {
 
   // Term 2: contact (10)
   const propEntities = b.scene.entities.filter(
-    (e) => e.kind === "prop" || e.kind === "doodad" || e.kind === "door" || e.kind === "chest",
+    (e) =>
+      e.kind === "prop" ||
+      e.kind === "doodad" ||
+      e.kind === "m2" ||
+      e.kind === "door" ||
+      e.kind === "chest",
   );
   let contactTerm: Q = ONE;
   if (propEntities.length > 0) {

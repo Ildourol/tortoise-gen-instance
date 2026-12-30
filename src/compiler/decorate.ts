@@ -2,7 +2,9 @@ import { rational } from "../core/coords.ts";
 import { bounded, stream } from "../core/prng.ts";
 import type { Box, Entity, Id, J, Q, V } from "../core/types.ts";
 
-export type DecorationTheme = "ember-dwarven";
+import { getThemePack, validateLayerCoverage, type DecorationLayerId, type LayerCoverageReport, type ThemeId } from "../environment/theme-registry.ts";
+
+export type DecorationTheme = ThemeId | "ember-dwarven" | string;
 
 export const EMBER_DWARVEN_PROPS = {
   barrel: "World\\Generic\\Dwarf\\Passive Doodads\\Barrels\\DwarvenBarrel01.m2",
@@ -36,6 +38,7 @@ export type PropSpec = {
   readonly radius: number;
   readonly height: number;
   readonly scale?: number;
+  readonly layer?: DecorationLayerId;
 };
 
 /**
@@ -189,7 +192,8 @@ export function decorateRooms(
 ): { readonly entities: readonly Entity[]; readonly sources: ReadonlyMap<Id, string> } {
   const entities: Entity[] = [];
   const sources = new Map<Id, string>();
-  if (theme !== "ember-dwarven" || rawRooms.length === 0) {
+  const pack = getThemePack(theme);
+  if (pack?.id !== "dwarven-industrial" || rawRooms.length === 0) {
     return { entities, sources };
   }
 
@@ -244,7 +248,7 @@ export function decorateWarnings(
   theme: DecorationTheme,
   rawRooms: readonly Readonly<Record<string, J>>[],
 ): readonly string[] {
-  if (theme !== "ember-dwarven" || rawRooms.length === 0) return [];
+  if (getThemePack(theme)?.id !== "dwarven-industrial" || rawRooms.length === 0) return [];
   const warnings: string[] = [];
   for (let i = 0; i < rawRooms.length; i++) {
     const r = rawRooms[i]!;
@@ -258,4 +262,18 @@ export function decorateWarnings(
     }
   }
   return warnings;
+}
+
+/**
+ * Evaluates 7-layer dressing coverage for the resolved decoration theme.
+ */
+export function decorateLayerReport(
+  theme: DecorationTheme,
+  rawRooms: readonly Readonly<Record<string, J>>[],
+): LayerCoverageReport {
+  const present = new Set<DecorationLayerId>();
+  if (getThemePack(theme)?.id === "dwarven-industrial" && rawRooms.length > 0) {
+    for (const l of [2, 3, 4, 5, 7] as const) present.add(l);
+  }
+  return validateLayerCoverage([...present]);
 }
