@@ -24,6 +24,10 @@
 - **Base `MTEX[0]` verification (prevents `#00FF00` bright green terrain!):**
   - WoW 1.12.1 renders bright `#00FF00` green across the entire tile when `MTEX[0]` is missing from client MPQs. Verify `MTEX`, `MMDX`, and `MWMO` paths verbatim against real client MPQs before packing.
 
+### Model placement readback
+
+Use project coordinates `(east, north, z) = (-worldY, worldX, z)` in a blueprint. For every serialized tile, read each model placement back and verify that `MCRF` lists its applicable indices, with doodad indices first and WMO indices second. Check indices against the placement table sizes and confirm that a footprint crossing a chunk edge appears in both chunks. Check `MODF` bounds against the effective client WMO.
+
 ## Texture Palette & Water (`MCLQ`)
 - **Prefer muted, natural tones:**
   - Desert sand: `Tileset\Tanaris\TanarisSandBase01.blp`

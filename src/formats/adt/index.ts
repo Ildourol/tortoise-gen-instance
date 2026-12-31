@@ -1648,6 +1648,8 @@ function encodeGroundSubchunks(
   cy: number,
   rootKey: string,
   texIndexMap: ReadonlyMap<string, number>,
+  doodadRefs: readonly number[],
+  wmoRefs: readonly number[],
 ): { readonly header: RecordData; readonly subs: readonly RecordData[] } {
   const hdr = new Uint8Array(MCNK_HEADER_SIZE);
   const hdrDv = new DataView(hdr.buffer, hdr.byteOffset, MCNK_HEADER_SIZE);
@@ -1677,6 +1679,8 @@ function encodeGroundSubchunks(
     true,
   );
   hdrDv.setUint32(0x34, ground.area >>> 0, true);
+  hdrDv.setUint32(0x10, doodadRefs.length, true);
+  hdrDv.setUint32(0x38, wmoRefs.length, true);
   hdrDv.setUint16(0x3c, ground.holes & 0xffff, true);
   hdrDv.setFloat32(0x68, posX, true);
   hdrDv.setFloat32(0x6c, posY, true);
@@ -1769,12 +1773,15 @@ function encodeGroundSubchunks(
     }
   }
 
-  // MCRF (empty by default for terrain-only chunks)
+  const refs = [...doodadRefs, ...wmoRefs];
+  const refPayload = new Uint8Array(refs.length * 4);
+  const refView = new DataView(refPayload.buffer);
+  refs.forEach((value, index) => refView.setUint32(index * 4, value, true));
   subs.push({
     tag: "MCRF",
     key: `${rootKey}/${subOrd++}`,
-    fields: { count: 0 },
-    payload: new Uint8Array(0),
+    fields: { count: refs.length },
+    payload: refPayload,
   });
 
   // MCLQ (ordered strictly by MCNK liquid flag order)
@@ -1808,6 +1815,46 @@ function encodeGroundSubchunks(
     },
     subs,
   };
+}
+
+type WorldBounds = {
+  minX: number;
+  minY: number;
+  minZ: number;
+  maxX: number;
+  maxY: number;
+  maxZ: number;
+};
+
+function entityWorldBounds(entity: Scene["entities"][number]): WorldBounds {
+  const { min, max } = entity.bounds;
+  const [e, n, z] = entity.pose.anchor.map(qToFloat) as [number, number, number];
+  const radians = qToFloat(entity.pose.yaw) * Math.PI / 180;
+  const cosine = Math.cos(radians);
+  const sine = Math.sin(radians);
+  const scale = entity.kind === "wmo" ? 1 : qToFloat(entity.pose.scale);
+  const bounds = {
+    minX: Infinity, minY: Infinity, minZ: z + qToFloat(min[2]) * scale,
+    maxX: -Infinity, maxY: -Infinity, maxZ: z + qToFloat(max[2]) * scale,
+  };
+  for (const x of [qToFloat(min[0]) * scale, qToFloat(max[0]) * scale]) {
+    for (const y of [qToFloat(min[1]) * scale, qToFloat(max[1]) * scale]) {
+      // The placement origin is canonical east/north. Model offsets follow the
+      // ADT model axes, which are mirrored relative to world X/Y.
+      const wx = n - x * cosine + y * sine;
+      const wy = -e - x * sine - y * cosine;
+      bounds.minX = Math.min(bounds.minX, wx);
+      bounds.minY = Math.min(bounds.minY, wy);
+      bounds.maxX = Math.max(bounds.maxX, wx);
+      bounds.maxY = Math.max(bounds.maxY, wy);
+    }
+  }
+  return bounds;
+}
+
+function intersectsGround(bounds: WorldBounds, x: number, y: number, size: number): boolean {
+  return bounds.minX <= x && bounds.maxX >= x - size &&
+    bounds.minY <= y && bounds.maxY >= y - size;
 }
 
 export function fromScene(scene: Scene, tile: Tile, _s: Spec): Model {
@@ -1853,6 +1900,9 @@ export function fromScene(scene: Scene, tile: Tile, _s: Spec): Model {
   const ORIGIN_MDDF = 32 * TILE_SIZE_MDDF;
   const doodadList: string[] = [];
   const doodadIndexMap = new Map<string, number>();
+  const wmoPaths: string[] = [];
+  const wmoIndexMap = new Map<string, number>();
+  const wmoEntries: { readonly pathIndex: number; readonly uniqueId: number; readonly entity: Scene["entities"][number]; readonly bounds: WorldBounds }[] = [];
   const mddfEntries: {
     mmidEntry: number;
     uniqueId: number;
@@ -1861,13 +1911,28 @@ export function fromScene(scene: Scene, tile: Tile, _s: Spec): Model {
     z: number;
     rotY: number;
     scale: number;
+    bounds: WorldBounds;
   }[] = [];
 
-  for (const ent of scene.entities) {
-    if (ent.kind !== "m2") continue;
+  for (const [index, ent] of scene.entities.entries()) {
     const rawPath = scene.sources.get(ent.id);
-    if (!rawPath || !/\.(m2|mdx)$/i.test(rawPath)) continue;
+    if (!rawPath) continue;
+    const isDoodad = ent.kind === "m2" && /\.(m2|mdx)$/i.test(rawPath);
+    const isWmo = ent.kind === "wmo" && /\.wmo$/i.test(rawPath);
+    if (!isDoodad && !isWmo) continue;
+    const bounds = entityWorldBounds(ent);
+    if (!intersectsGround(bounds, ORIGIN_MDDF - tileY * TILE_SIZE_MDDF, ORIGIN_MDDF - tileX * TILE_SIZE_MDDF, TILE_SIZE_MDDF)) continue;
     const winPath = rawPath.replace(/\//g, "\\");
+    if (isWmo) {
+      let pathIndex = wmoIndexMap.get(winPath);
+      if (pathIndex === undefined) {
+        pathIndex = wmoPaths.length;
+        wmoPaths.push(winPath);
+        wmoIndexMap.set(winPath, pathIndex);
+      }
+      wmoEntries.push({ pathIndex, uniqueId: index + 1, entity: ent, bounds });
+      continue;
+    }
     let mmidIdx = doodadIndexMap.get(winPath);
     if (mmidIdx === undefined) {
       mmidIdx = doodadList.length;
@@ -1882,12 +1947,13 @@ export function fromScene(scene: Scene, tile: Tile, _s: Spec): Model {
     const scaleU16 = Math.max(1, Math.min(65535, Math.round(scaleF * 1024)));
     mddfEntries.push({
       mmidEntry: mmidIdx,
-      uniqueId: mddfEntries.length + 1,
-      x: ORIGIN_MDDF - e,
+      uniqueId: index + 1,
+      x: ORIGIN_MDDF + e,
       y: z,
       z: ORIGIN_MDDF - n,
       rotY: yawDeg,
       scale: scaleU16,
+      bounds,
     });
   }
 
@@ -1944,12 +2010,43 @@ export function fromScene(scene: Scene, tile: Tile, _s: Spec): Model {
     });
   }
 
+  if (wmoEntries.length > 0) {
+    const pool = encodeStringPool(wmoPaths);
+    const offsets = new Uint8Array(pool.offsets.length * 4);
+    const offsetView = new DataView(offsets.buffer);
+    pool.offsets.forEach((offset, index) => offsetView.setUint32(index * 4, offset, true));
+    const placements = new Uint8Array(wmoEntries.length * MODF_ENTRY_SIZE);
+    const placementView = new DataView(placements.buffer);
+    for (const [index, { pathIndex, uniqueId, entity, bounds }] of wmoEntries.entries()) {
+      const base = index * MODF_ENTRY_SIZE;
+      const [e, n, z] = entity.pose.anchor.map(qToFloat) as [number, number, number];
+      placementView.setUint32(base, pathIndex, true);
+      placementView.setUint32(base + 4, uniqueId, true);
+      const position = [ORIGIN_MDDF + e, z, ORIGIN_MDDF - n];
+      const rotation = [0, qToFloat(entity.pose.yaw), 0];
+      const minimum = [ORIGIN_MDDF - bounds.maxY, bounds.minZ, ORIGIN_MDDF - bounds.maxX];
+      const maximum = [ORIGIN_MDDF - bounds.minY, bounds.maxZ, ORIGIN_MDDF - bounds.minX];
+      [...position, ...rotation, ...minimum, ...maximum].forEach((value, component) =>
+        placementView.setFloat32(base + 8 + component * 4, value, true));
+    }
+    records.push(
+      { tag: "MWMO", key: String(rootOrd++), fields: { count: wmoPaths.length, strings: wmoPaths }, payload: pool.data },
+      { tag: "MWID", key: String(rootOrd++), fields: { count: pool.offsets.length }, payload: offsets },
+      { tag: "MODF", key: String(rootOrd++), fields: { count: wmoEntries.length }, payload: placements },
+    );
+  }
+
+  const chunkSize = TILE_SIZE_MDDF / 16;
   for (let cy = 0; cy < 16; cy++) {
     for (let cx = 0; cx < 16; cx++) {
       const idx = cy * 16 + cx;
       const ground = terrain.chunks[idx]!;
       const rootKey = String(rootOrd++);
-      const encoded = encodeGroundSubchunks(ground, tileX, tileY, cx, cy, rootKey, texIndexMap);
+      const x = ORIGIN_MDDF - tileY * TILE_SIZE_MDDF - cy * chunkSize;
+      const y = ORIGIN_MDDF - tileX * TILE_SIZE_MDDF - cx * chunkSize;
+      const doodadRefs = [...mddfEntries.keys()].filter((index) => intersectsGround(mddfEntries[index]!.bounds, x, y, chunkSize));
+      const wmoRefs = [...wmoEntries.keys()].filter((index) => intersectsGround(wmoEntries[index]!.bounds, x, y, chunkSize));
+      const encoded = encodeGroundSubchunks(ground, tileX, tileY, cx, cy, rootKey, texIndexMap, doodadRefs, wmoRefs);
       records.push(encoded.header);
       for (const sub of encoded.subs) {
         records.push(sub);
@@ -1962,7 +2059,7 @@ export function fromScene(scene: Scene, tile: Tile, _s: Spec): Model {
     const p = toSafeMemberPath(tex);
     if (p !== null) dependencies.push(p);
   }
-  for (const model of doodadList) {
+  for (const model of [...doodadList, ...wmoPaths]) {
     const p = toSafeMemberPath(model);
     if (p !== null) dependencies.push(p);
   }

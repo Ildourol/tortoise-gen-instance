@@ -164,6 +164,47 @@ function writeChunkTag(buf: Uint8Array, offset: number, tag: string, size: numbe
 }
 
 describe("IMPL-02 ADT & Vanilla MCLQ", () => {
+  it("writes ordered MCRF references for both model types without setting terrain holes", () => {
+    const spec = makeSpec();
+    const flat = makeFlatScene();
+    const q = (value: number): Q => rational(BigInt(value), 1n);
+    const place = (id: string, kind: string, east: number, north: number, radius: number): Scene["entities"][number] => ({
+      id: id as Scene["entities"][number]["id"], kind,
+      floor: "ground" as Scene["entities"][number]["floor"],
+      pose: { anchor: [q(east), q(north), q(2)], yaw: q(0), scale: q(1) },
+      bounds: { min: [q(-radius), q(-radius), q(0)], max: [q(radius), q(radius), q(6)] },
+      faces: [], pointer: "", entry: null, spawn: null, movable: false,
+    });
+    const prop = place("prop", "m2", 16, -24, 1);
+    const doodad = { ...prop, pose: { ...prop.pose, yaw: q(30) } };
+    const shell = place("shell", "wmo", 16, -33, 3);
+    const structure: typeof shell = { ...shell, bounds: { ...shell.bounds, max: [q(7), q(3), q(6)] } };
+    const outside = place("outside", "m2", -20, -24, 1);
+    const scene: Scene = {
+      ...flat,
+      entities: [doodad, structure, outside],
+      sources: new Map([[doodad.id, "World/prop.m2"], [structure.id, "World/shell.wmo"], [outside.id, "World/outside.m2"]]),
+    };
+    const parsed = read(write(planLayout(fromScene(scene, [32, 32], spec), spec), spec), spec);
+    assert.deepEqual(validate(parsed, spec), []);
+    assert.equal(parsed.records.find((r) => r.tag === "MDDF")?.fields["count"], 1);
+    const modf = parsed.records.find((r) => r.tag === "MODF")!;
+    const placement = new DataView(modf.payload.buffer, modf.payload.byteOffset, modf.payload.byteLength);
+    assert.equal(placement.getUint16(0x3e, true), 0);
+    assert.ok(placement.getFloat32(0x20, true) < placement.getFloat32(0x2c, true));
+    assert.ok(Math.abs((placement.getFloat32(0x34, true) - placement.getFloat32(0x28, true)) - 10) < 0.01);
+    const chunks = parsed.records.filter((r) => r.tag === "MCNK");
+    const refs = (index: number) => {
+      const rec = parsed.records.find((r) => r.tag === "MCRF" && r.key.startsWith(chunks[index]!.key + "/"))!;
+      return [...new Uint32Array(rec.payload.slice().buffer)];
+    };
+    assert.deepEqual(refs(0), [0, 0]);
+    assert.deepEqual(refs(16), [0]);
+    assert.deepEqual(refs(1), []);
+    assert.equal(chunks[0]?.fields["nMapObjRefs"], 1);
+    assert.ok(chunks.every((chunk) => chunk.fields["holes"] === 0));
+  });
+
   it("verify.ts never imports index.ts", async () => {
     const src = await readFile(new URL("../src/formats/adt/verify.ts", import.meta.url), "utf8");
     assert.equal(src.includes("index.ts"), false);
