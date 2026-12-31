@@ -165,7 +165,7 @@ export function sampleHeightfieldStats(
 }
 
 /**
- * Default multi-tier Lost City of the Tol'vir V7 heightfield specification.
+ * Default multi-tier sandstone river-city heightfield preset.
  */
 export interface HeightfieldSyncPoint {
   readonly id?: string | undefined;
@@ -212,9 +212,9 @@ export function syncBlueprintToHeightfield<T extends HeightfieldSyncPoint>(
   };
 }
 
-export function tolvirV7Heightfield(): HeightfieldSpec {
+export function sandstoneRiverCityHeightfield(): HeightfieldSpec {
   return {
-    id: "lost-city-of-the-tolvir-v7",
+    id: "sandstone-river-city-v1",
     baseZ: 10.0,
     waterLevel: 8.4,
     zones: [

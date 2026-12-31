@@ -9,7 +9,7 @@
 - **Check real `MOHD` bounding boxes** and **`MOGP` outdoor flags** before placing any WMO.
 - Never place zone-scale walls (`Ahn_Qirajwall01..03.wmo` are `436–1,012 yd` wide!) or indoor-flagged ruins (`ZulGurubRuins02.wmo`, flag `0x2005`) in open courtyards.
 - **Clear `MODF` offset `0x3E` to `0`** (never WotLK scale `1024`).
-- Good verified outdoor desert/Tol'vir WMOs: `QuirajTowerBase.wmo`, `QuirajTower01/02/03.wmo`, `TrollTentDesert01.wmo`, `TrollTentSand01.wmo`, `1000NeedlesBridge.wmo`.
+- Good verified outdoor desert/ruin WMOs: `QuirajTowerBase.wmo`, `QuirajTower01/02/03.wmo`, `TrollTentDesert01.wmo`, `TrollTentSand01.wmo`, `1000NeedlesBridge.wmo`.
 
 ## Wall & Decoration Recipe
 - **Enclosed perimeter walls:** Scale `QuirajWall01/02.m2` to **`1.5–1.6×` (`scale = 1536–1638`)** and space at `20 yd` pitch so adjacent segments overlap cleanly. Anchor corners and mid-spans with `QuirajTowerBase.wmo` / `QuirajTower03.wmo` bastion towers.

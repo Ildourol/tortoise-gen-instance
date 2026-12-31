@@ -1,6 +1,6 @@
 # V5 Living Dungeon Generation Engine
 
-This document summarizes the **V5 Living Dungeon Generation Engine** upgrade for `hmd`, covering its core completeness pillars, content libraries, evaluation model, Lost City V2 targets, release acceptance checklist, and client build snapshot reconciliation.
+This document summarizes the **V5 Living Dungeon Generation Engine** upgrade for `hmd`, covering its core completeness pillars, content libraries, evaluation model, reference benchmark targets, release acceptance checklist, and client build snapshot reconciliation.
 
 > [!NOTE]
 > This summary is a design and governance overview. Any external deployment, client MPQ copy, extractor run, DB migration, or attached playtest remains gated by [v42-authorization-register.md](v42-authorization-register.md) (`AUTH-01`–`AUTH-08`).
@@ -91,9 +91,9 @@ V5 strictly separates **mandatory technical correctness** from **subjective/scor
   8. Encounter spacing & arena fairness
   9. Performance & asset budget headroom
 
-## 4. Lost City V2 Targets
+## 4. Reference Benchmark Targets
 
-Lost City V2 serves as the benchmark target for the V5 Living Dungeon Generation Engine:
+A full multi-district reference dungeon serves as the benchmark target for the V5 Living Dungeon Generation Engine:
 
 - **Full-footprint polish:** Rebuilt layout utilizing distinct theme recipes, varied room archetypes, and clear landmark sightlines from entrance to boss sanctum.
 - **Complete 7-layer dressing:** Clean structural framing through micro-clutter with zero navigation-blocking props or floating placements.

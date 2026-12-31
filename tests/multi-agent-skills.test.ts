@@ -27,12 +27,13 @@ describe("Multi-Agent Dungeon Orchestrator & Skills Library", () => {
 
   it("builds a deterministic 4-wave plan with disjoint write allowlists", () => {
     const plan = buildMultiAgentDungeonPlan({
-      dungeonId: "lost-city-of-the-tolvir",
+      dungeonId: "sample-desert-dungeon",
       theme: "desert-ancient-city",
       targetClient: "1.12",
     });
     assert.equal(plan.waves.length, 4);
     assert.equal(plan.hasDisjointWriteAllowlists, true);
+    assert.ok(plan.allConnectedCapabilities.includes("multi-agent-orchestrator"));
     assert.equal(plan.waves[0]?.waveNumber, 1);
     assert.equal(plan.waves[3]?.waveNumber, 4);
     assert.ok(plan.waves.flatMap((w) => w.tasks).length >= 6);

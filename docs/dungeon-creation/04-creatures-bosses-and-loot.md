@@ -1,31 +1,30 @@
 # 04 · Creatures, Bosses & Loot
 
-## Canon *Lost City of the Tol'vir* Roster & Scripting Mechanics (Wowpedia / Wowhead `zone=5396` / Icy Veins)
-- **Friendly NPC:** `Captain Hadan` (entrance questgiver, `96009`).
-- **4 Boss Encounters (+ Augh) with Key Ability Patterns (for vMaNGOS EventAI / C++ boss scripts):**
-  1. **General Husam** (`96001`) — *The Warlord's Garrison*
-     - *Bad Intentions:* Charges a random non-tank player, knocks back, and slams for heavy physical damage.
-     - *Shockwave:* Telegraphed cross-pattern frontal ground slam (4 directions) — players sidestep out of the lanes.
-     - *Mystic Trap:* Tosses pulsing traps onto the arena floor that detonate in an AoE if triggered (or expire after arming).
-     - *Hammer Fist:* Rapid multi-hit melee burst on the tank.
-  2. **Lockmaw** (`96002`) & **Augh** (`96003`) — *Oasis of the Fallen Prophet*
-     - *Lockmaw — Scent of Blood:* Marks a player, summoning a pack of *Frenzied Crocolisks* that fixate on them.
-     - *Lockmaw — Viscous Poison / Venomous Rage:* High-pressure poison DoT on tank + soft enrage below `30%` HP.
-     - *Lockmaw — Dust Flail:* Periodic channelled spin hitting nearby targets.
-     - *Augh — Paralytic Blow Dart / Whirlwind / Smoke Bomb:* Interrupts, slows, and brief area denial around the oasis.
-  3. **High Prophet Barim** (`96004`) — *Terrace of the Augurs*
-     - *Phase 1 — Plague of Ages:* Spreading disease DoT on a random player; *Heaven's Fury* golden sky beam pools to move out of.
-     - *Phase 1 — Fifty Lashings:* Multi-hit physical burst on the tank.
-     - *Phase 2 (`50%` HP) — Repentance (Shadow Realm):* Pulls party into shadow phase with a *Harbinger of Darkness* add and *Soul Fragments* drifting inward; defeating the add returns the group to finish Barim.
-  4. **Siamat, Lord of the South Wind** (`96005`) — *Sanctum of the South Wind*
-     - *Phase 1 (Shielded) — Deflecting Winds:* Takes massively reduced damage while summoning *Servants of Siamat* and *Minions of Siamat*. Defeating each Servant drops the shield slightly and deals shockwave damage.
-     - *Phase 2 (Unshielded) — Storm Phase:* *Wailing Winds* knockback, *Absorb Storms* stacking damage, and *Chain Lightning* / *Depleting Winds* bursts until defeated.
-- **Current V9 Trash Packs (`36` live spawns):** `Oathsworn Defender` (`96006`), `Pygmy Brute` (`96007`), `Sunken Crocolisk` (`96008`).
-- **Trash Ability Patterns (Optional Future Variants):**
-  - *Oathsworn Axemaster / Skinner / Myrmidon:* Cleave, Bleed, Whirlwind, Enrage.
-  - *Neferset Darkcaster / Plaguebringer / Theurgist / Torturer:* Shadowbolt, Curse/Disease DoT, Heal (interrupt priority), Knockback.
-  - *Pygmy Firebreather / Scout:* Cone flame breath, poison dart.
-  - *Bonesnapper Scorpid:* Stackable armor-reducing poison sting.
+## Reference Multi-Boss Roster & Scripting Patterns (Archetype Example)
+- **Friendly NPC:** Entrance questgiver framing the starting courtyard.
+- **4-Boss Instance Pattern (for vMaNGOS EventAI / C++ boss scripts):**
+  1. **Boss 1 (Courtyard Bruiser)** — *Entrance Wing*
+     - *Charge & Knockback:* Charges a random non-tank player, knocks back, and slams for heavy physical damage.
+     - *Cross Shockwave:* Telegraphed 4-direction frontal ground slam — players sidestep out of the lanes.
+     - *Floor Traps:* Tosses pulsing traps onto the arena floor that detonate in an AoE if triggered.
+     - *Multi-Hit Tank Burst:* Rapid melee burst on the tank.
+  2. **Boss 2 (Beast + Skirmisher Duo)** — *Side Island / Oasis*
+     - *Fixate Add Wave:* Marks a player, summoning a pack of fast adds that fixate on them.
+     - *Poison DoT & Soft Enrage:* High-pressure poison DoT on tank + enrage below `30%` HP.
+     - *Channelled Spin:* Periodic AoE hitting nearby targets.
+     - *Skirmisher Add:* Interrupts, slows, and brief area denial around the arena.
+  3. **Boss 3 (Prophet / Caster)** — *Market Terrace*
+     - *Phase 1 — Spreading DoT & Ground Beams:* Disease/curse DoT on a random player + ground hazard pools.
+     - *Phase 1 — Multi-Hit Burst:* Physical or holy burst on the tank.
+     - *Phase 2 (`50%` HP) — Shadow/Intermission Phase:* Summons a priority add with drifting orbs; defeating the add returns the group to finish the boss.
+  4. **Final Boss (Shielded Storm Lord)** — *Elevated Central Sanctum*
+     - *Phase 1 (Shielded):* Takes reduced damage while summoning priority adds. Defeating each add drops the shield and triggers a shockwave.
+     - *Phase 2 (Unshielded):* Knockback winds, stacking storm damage, and chain lightning bursts until defeated.
+- **Trash Archetype Patterns (Scale to Room Size):**
+  - *Melee Guard / Brute:* Cleave, Bleed, Whirlwind, Enrage.
+  - *Caster / Darkcaster:* Shadowbolt, Curse/Disease DoT, Heal (interrupt priority), Knockback.
+  - *Skirmisher / Scout:* Cone breath, poison dart.
+  - *Beast / Scorpid:* Stackable armor-reducing poison sting.
 
 ## Free-Design Web Research Rule (For Any Future Dungeon / Raid / Zone)
 - Whenever designing a dungeon, raid, or world area freely (or recreating an existing WoW instance), **search authoritative community guides first** (e.g., **Wowhead**, **Wowpedia**, **Icy Veins** Cataclysm/Classic/Retail dungeon & raid guides) for:

@@ -4,7 +4,7 @@ import {
   evaluateHeightfield,
   sampleHeightfieldStats,
   seatPlacementsOnHeightfield,
-  tolvirV7Heightfield,
+  sandstoneRiverCityHeightfield,
 } from "../src/geometry/heightfield.ts";
 import {
   extractAdtAssetPools,
@@ -42,8 +42,8 @@ function encodePool(items: string[]): Uint8Array {
 }
 
 describe("heightfield module", () => {
-  it("evaluates non-flat multi-tier Lost City of the Tol'vir V7 terrain", () => {
-    const hf = tolvirV7Heightfield();
+  it("evaluates non-flat multi-tier sandstone river-city terrain", () => {
+    const hf = sandstoneRiverCityHeightfield();
     const entranceZ = evaluateHeightfield(hf, -452, -266);
     const courtyardZ = evaluateHeightfield(hf, -406, -266);
     const oasisZ = evaluateHeightfield(hf, -268, -358);
@@ -59,7 +59,7 @@ describe("heightfield module", () => {
   });
 
   it("seats placements deterministically onto heightfield", () => {
-    const hf = tolvirV7Heightfield();
+    const hf = sandstoneRiverCityHeightfield();
     const seated = seatPlacementsOnHeightfield(hf, [
       { id: "hadan", wx: -442, wy: -262 },
       { id: "siamat", wx: -108, wy: -266, zOffset: 0.2 },
@@ -128,10 +128,10 @@ describe("audit loop & elevation heatmap SVG", () => {
 
   it("renders valid SVG elevation heatmap with markers and walk path", () => {
     const svg = renderHeightfieldSvg(
-      tolvirV7Heightfield(),
+      sandstoneRiverCityHeightfield(),
       { minX: -480, maxX: -70, minY: -400, maxY: -190 },
       {
-        title: "Lost City of the Tol'vir V7",
+        title: "Sandstone River-City Heightfield",
         gridStep: 10,
         cellPx: 8,
         markers: [

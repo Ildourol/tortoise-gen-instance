@@ -21,15 +21,15 @@ describe("V5 Continuous Improvement & Universal Dungeon Workflow", () => {
 
   it("plans contrasting inputs (video desert city vs prompt cavern/fortress) deterministically", () => {
     const videoPlanA = buildUniversalWorkflowPlan({
-      runId: "run-tolvir-1",
+      runId: "run-desert-1",
       inputKind: "video",
-      seed: "tolvir-v5-seed",
+      seed: "desert-city-seed",
       includeExternalPlaytest: false,
     });
     const videoPlanB = buildUniversalWorkflowPlan({
-      runId: "run-tolvir-1",
+      runId: "run-desert-1",
       inputKind: "video",
-      seed: "tolvir-v5-seed",
+      seed: "desert-city-seed",
       includeExternalPlaytest: false,
     });
     assert.deepEqual(videoPlanA.runManifest, videoPlanB.runManifest);
@@ -58,7 +58,7 @@ describe("V5 Continuous Improvement & Universal Dungeon Workflow", () => {
         title: "MCAL row/col transpose",
         kind: "rule",
         status: "validated",
-        source: "lost-city-v9",
+        source: "ref-desert-v1",
         date: "2026-12-30",
         clientCompatibility: ["tw11817979"],
         tags: ["mcal", "terrain"],
@@ -73,7 +73,7 @@ describe("V5 Continuous Improvement & Universal Dungeon Workflow", () => {
         title: "Old stub wall path",
         kind: "failure",
         status: "deprecated",
-        source: "lost-city-v6",
+        source: "ref-desert-legacy",
         date: "2026-12-30",
         clientCompatibility: ["tw11817979"],
         tags: ["mcal", "walls"],

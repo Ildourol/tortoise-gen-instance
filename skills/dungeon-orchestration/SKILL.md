@@ -1,8 +1,9 @@
 ---
 name: dungeon-orchestration
-description: Lead orchestrator role for multi-agent fan-out, disjoint write ownership, 12-stage universal dungeon workflow, and multi-stage doc verification via src/workflow/doc-usage-verifier.ts.
+description: Generic lead orchestrator role for multi-dungeon creation, multi-agent fan-out, disjoint write ownership, 12-stage universal dungeon workflow, and multi-stage doc verification via src/workflow/doc-usage-verifier.ts.
 proficiency: expert
 modules:
+  - src/workflow/multi-agent-orchestrator.ts
   - src/workflow/doc-usage-verifier.ts
   - src/workflow/iterative-repair.ts
 docs:
@@ -10,12 +11,14 @@ docs:
   - AGENTS.md
 ---
 
-# Dungeon Orchestration Skill
+# Multi-Dungeon Orchestration Skill
+
+> **Generic Tooling Scope:** `hmd` is a reusable, theme-agnostic multi-dungeon, raid, and world-area generation tool. Never hardcode specific dungeon names, boss names, or one-off map IDs into `src/`, `skills/`, or `agents/`.
 
 ## Input
-- Dungeon, raid, or world-area goal, scope, and biome/theme brief.
-- Target map ID, client profile (e.g., 1.12.1), and isolated test constraints.
-- Available subagents/workers and active wave ownership table.
+- One or more dungeon, raid, or world-area briefs (`dungeonId`, biome/theme pack, level band, target stage count).
+- Allocated free 3-digit Map IDs (`< 1000` for stock `MoveMapGenerator`), client profile (e.g., 1.12.1), and isolated test constraints.
+- Available subagents/workers and active wave ownership table (`src/workflow/multi-agent-orchestrator.ts`).
 - Current checkpoint status from `docs/project/v42-checkpoint-ledger.md`.
 
 ## Procedure

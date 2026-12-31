@@ -32,9 +32,14 @@ export interface AgentRoleSkillDefinition {
 export const AGENT_ROLE_SKILLS: Readonly<Record<AgentRoleId, AgentRoleSkillDefinition>> = {
   orchestrator: {
     role: "orchestrator",
-    title: "Dungeon Pipeline Orchestrator",
+    title: "Multi-Dungeon Pipeline Orchestrator",
     skillPath: "skills/dungeon-orchestration/SKILL.md",
-    ownedCapabilities: ["multi-agent-planner", "doc-usage-verifier", "concept-studio"],
+    ownedCapabilities: [
+      "multi-agent-orchestrator",
+      "multi-agent-planner",
+      "doc-usage-verifier",
+      "concept-studio",
+    ],
     requiredDocIds: ["dc-readme", "sup-capability-registry"],
     defaultWriteAllowlist: ["artifacts/plan/", "artifacts/manifests/"],
     docCheckStages: ["design", "plan", "review"],

@@ -20,7 +20,7 @@ import {
   type HeightfieldSpec,
   sampleHeightfieldStats,
   seatPlacementsOnHeightfield,
-  tolvirV7Heightfield,
+  sandstoneRiverCityHeightfield,
 } from "../src/geometry/heightfield.ts";
 import {
   auditObjectGrounding,
@@ -151,18 +151,18 @@ function qToNumber(q: readonly [bigint, bigint]): number {
 }
 
 describe("Rounds 2-4: Normal-Case Dungeon Verification", () => {
-  const tolvir = tolvirV7Heightfield();
+  const sandstone = sandstoneRiverCityHeightfield();
   const dwarven = dwarvenFoundryHeightfield();
 
-  it("evaluates tolvirV7Heightfield and dwarven heightfield with spanZ >= 6 yd", () => {
-    const tolvirStats = sampleHeightfieldStats(
-      tolvir,
+  it("evaluates sandstoneRiverCityHeightfield and dwarven heightfield with spanZ >= 6 yd", () => {
+    const sandstoneStats = sampleHeightfieldStats(
+      sandstone,
       { minX: -480, maxX: -60, minY: -400, maxY: -180 },
       36,
     );
-    assert.equal(tolvirStats.isFlat, false);
-    assert.ok(tolvirStats.spanZ >= 6, `Expected tolvir spanZ >= 6, got ${tolvirStats.spanZ}`);
-    assert.ok(Number.isFinite(tolvirStats.meanZ));
+    assert.equal(sandstoneStats.isFlat, false);
+    assert.ok(sandstoneStats.spanZ >= 6, `Expected sandstone spanZ >= 6, got ${sandstoneStats.spanZ}`);
+    assert.ok(Number.isFinite(sandstoneStats.meanZ));
 
     const dwarvenStats = sampleHeightfieldStats(
       dwarven,
@@ -175,11 +175,11 @@ describe("Rounds 2-4: Normal-Case Dungeon Verification", () => {
   });
 
   it("computes unit-length +Z hemisphere normals via computeChunkNormals145", () => {
-    const tolvirChunk = sampleChunkHeights145(tolvir, -175, -280);
+    const sandstoneChunk = sampleChunkHeights145(sandstone, -175, -280);
     const dwarvenChunk = sampleChunkHeights145(dwarven, -85, -16);
 
     for (const [label, chunk] of [
-      ["tolvir", tolvirChunk],
+      ["sandstone", sandstoneChunk],
       ["dwarven", dwarvenChunk],
     ] as const) {
       const normals = computeChunkNormals145(chunk);
@@ -198,9 +198,9 @@ describe("Rounds 2-4: Normal-Case Dungeon Verification", () => {
 
   it("bakes 512-byte packed MCSH terrain shadows via bakeTerrainHeightShadows", () => {
     // Steep rim crossing from oasis lagoon up toward bazaar/sanctum
-    const tolvirSlope = sampleChunkHeights145(tolvir, -155, -280);
-    const tolvirMcsh = bakeTerrainHeightShadows(tolvirSlope);
-    assert.equal(tolvirMcsh.byteLength, MCSH_BYTE_SIZE);
+    const sandstoneSlope = sampleChunkHeights145(sandstone, -155, -280);
+    const sandstoneMcsh = bakeTerrainHeightShadows(sandstoneSlope);
+    assert.equal(sandstoneMcsh.byteLength, MCSH_BYTE_SIZE);
 
     const dwarvenSlope = sampleChunkHeights145(dwarven, -45, -16);
     const dwarvenMcsh = bakeTerrainHeightShadows(dwarvenSlope);
@@ -208,7 +208,7 @@ describe("Rounds 2-4: Normal-Case Dungeon Verification", () => {
 
     // At least one sloped chunk must contain real packed shadow bits
     let nonZeroBits = 0;
-    for (const b of tolvirMcsh) {
+    for (const b of sandstoneMcsh) {
       if (b !== 0) nonZeroBits++;
     }
     for (const b of dwarvenMcsh) {
@@ -218,13 +218,13 @@ describe("Rounds 2-4: Normal-Case Dungeon Verification", () => {
   });
 
   it("produces varied shoreline depth bytes (not constant 0x80)", () => {
-    const tolvirGrid = sampleGrid81(tolvir, -320, -210, -400, -300);
-    const tolvirDepths = computeShorelineDepthBytes(tolvirGrid, tolvir.waterLevel ?? 8.4, 4.0);
-    assert.equal(tolvirDepths.length, 81);
-    const tolvirUnique = new Set(tolvirDepths);
-    assert.ok(tolvirUnique.size > 4, `Expected varied Tol'vir shoreline gradient, got ${tolvirUnique.size} unique values`);
-    assert.ok(tolvirUnique.has(0), "Expected dry shoreline vertices (depth 0)");
-    assert.ok([...tolvirDepths].some((d) => d > 0 && d !== 0x80), "Expected real depth bytes distinct from constant 0x80");
+    const sandstoneGrid = sampleGrid81(sandstone, -320, -210, -400, -300);
+    const sandstoneDepths = computeShorelineDepthBytes(sandstoneGrid, sandstone.waterLevel ?? 8.4, 4.0);
+    assert.equal(sandstoneDepths.length, 81);
+    const sandstoneUnique = new Set(sandstoneDepths);
+    assert.ok(sandstoneUnique.size > 4, `Expected varied sandstone shoreline gradient, got ${sandstoneUnique.size} unique values`);
+    assert.ok(sandstoneUnique.has(0), "Expected dry shoreline vertices (depth 0)");
+    assert.ok([...sandstoneDepths].some((d) => d > 0 && d !== 0x80), "Expected real depth bytes distinct from constant 0x80");
 
     const dwarvenGrid = sampleGrid81(dwarven, -90, -55, -25, 25);
     const dwarvenDepths = computeShorelineDepthBytes(dwarvenGrid, dwarven.waterLevel ?? 19.5, 4.0);
@@ -267,8 +267,8 @@ describe("Rounds 2-4: Normal-Case Dungeon Verification", () => {
   });
 
   it("audits object grounding and detects duplicate WMOs", () => {
-    const getGroundZ = (x: number, y: number): number => evaluateHeightfield(tolvir, x, y);
-    const seated = seatPlacementsOnHeightfield(tolvir, [
+    const getGroundZ = (x: number, y: number): number => evaluateHeightfield(sandstone, x, y);
+    const seated = seatPlacementsOnHeightfield(sandstone, [
       { wx: -452, wy: -266 },
       { wx: -362, wy: -266 },
     ]);
@@ -335,7 +335,7 @@ describe("Rounds 2-4: Normal-Case Dungeon Verification", () => {
       spellIds: [116, 133, 25_000],
       customRanges: [
         {
-          namespace: "tolvir-creatures",
+          namespace: "desert-creatures",
           ids: [95_001, 95_002, 95_003],
           min: 95_000,
           max: 95_999,
