@@ -47,7 +47,7 @@ docs:
    - **Round B — Architecture, Decor & Population (Steps 6–10):**
      6. `walls-wmo-agent` — Real verified `MWMO` shells, `door` gates, collision bounds, shortcut seam ramp/trigger.
      7. `decor-hero-agent` — Focal landmarks, boss dais framing, lighting anchors (braziers/lanterns/crystals).
-     8. `decor-scatter-agent` — Dense multi-theme `doodad` + `scatter` clutter (`maxScatter` headroom check); **Sub-Test G3:** `validateAdt()` `0` errors + `0` missing `MMDX`/`MWMO`.
+     8. `decor-scatter-agent` — Dense multi-theme `doodad` + `scatter` clutter (`maxScatter` headroom check); **Sub-Test G3:** `validateAdt()` `0` errors, `0` missing `MMDX`/`MWMO`, **non-zero `MCRF` refs (`nDoodadRefs` at `0x10`, `nMapObjRefs` at `0x38`, `holes = 0` at `0x3C`)**, and **per-pixel X+Y-bounded `MCAL`**.
      9. `creatures-patrols-agent` — Trash packs, room-size-matched `display_scale1` (`0.5–0.9` / `1.0–1.2`), patrol routes (`>= 16 yd` clearance from stationary packs/bosses).
      10. `bosses-mechanics-agent` — Boss placements (`1.5–2.2` scale), tanking/kite spacing, 1.12.1-safe multi-phase mechanics & LoS pillar usage.
    - **Round C — Rewards, Scripting, Maps & SQL (Steps 11–15):**
@@ -60,7 +60,7 @@ docs:
      16. `hmd-validate-agent` — Run `hmd validate --tier full` (`0` errors) + `hmd compile` + bundle manifest SHA-256 disk check.
      17. `client-mpq-agent` — Pack client-safe `patch-<letter>.mpq`, copy to approved isolated test client `Data\` (`AUTH-01`), verify exact size & SHA-256.
      18. `server-extract-agent` — Sync merged `server\dbc`, generate/extract `server\maps\<id>3232.map`, run `MoveMapGenerator.exe <id> --tile 32,32` with piped stdin `"2\r\n\r\n"` (`AUTH-02`).
-     19. `server-db-smoke-agent` — Apply forward SQL to isolated local DB (`AUTH-03`), verify row counts & clean `DBErrors.log`, restart `mangosd` cleanly; **Sub-Test G6:** confirm `mangosd` boots past `Starting Map System` with `0` fatal errors and `.go xyz` lands inside tile `32,32`.
+     19. `server-db-smoke-agent` — Apply forward SQL to isolated local DB (`AUTH-03`), verify row counts & clean `DBErrors.log`, **restart `mangosd` after `map_template` SQL** (otherwise `.go xyz` returns invalid); **Sub-Test G6:** confirm `mangosd` boots past `Starting Map System` with `0` fatal errors, client `WDB/` wiped after `patch-<letter>.mpq` copy, and `.go xyz` lands inside tile `32,32` with visible terrain/WMOs/doodads (not `#00FF00` green).
      20. `qa-release-handoff-agent` — Run `npm run verify`, update `docs/project/self-optimization-history.md`, verify `local-data/*` stays gitignored, publish clean Git commit/release (`AUTH-06`/`AUTH-08`) when approved.
 5. **Multi-Stage Doc Verification**: Run `src/workflow/doc-usage-verifier.ts` at key stage transitions to confirm every agent read and applied the authoritative `docs/dungeon-creation/` rules.
 6. **Self-Optimization Logging**: If any bug, gap, or improved rule is discovered inside `hmd`, apply the fix within scope and record it in `docs/project/self-optimization-history.md`.

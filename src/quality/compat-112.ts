@@ -24,7 +24,8 @@ export interface Vanilla112CompatFinding {
     | "COMPAT_UNKNOWN_AREA_ID"
     | "COMPAT_UNSUPPORTED_LIQUID"
     | "COMPAT_MODF_0X3E_NONZERO"
-    | "COMPAT_MCAL_MISSING_0X8000";
+    | "COMPAT_MCAL_MISSING_0X8000"
+    | "COMPAT_EMPTY_MCRF_REFS";
   readonly severity: CompatSeverity;
   readonly target: string;
   readonly message: string;
@@ -54,6 +55,14 @@ export interface Vanilla112CompatBundle {
   readonly modfEntries?: readonly Vanilla112ModfSample[] | undefined;
   readonly liquidIds?: readonly number[] | undefined;
   readonly hasMh2o?: boolean | undefined;
+  /** Optional total MDDF doodad count placed in the ADT (paired with totalMcrfDoodadRefs). */
+  readonly mddfCount?: number | undefined;
+  /** Optional total MODF WMO count placed in the ADT (paired with totalMcrfWmoRefs). */
+  readonly modfCount?: number | undefined;
+  /** Optional sum of MCNK.nDoodadRefs (offset 0x10) across all chunks. */
+  readonly totalMcrfDoodadRefs?: number | undefined;
+  /** Optional sum of MCNK.nMapObjRefs (offset 0x38) across all chunks. */
+  readonly totalMcrfWmoRefs?: number | undefined;
 }
 
 export interface Vanilla112CompatReport {
@@ -95,6 +104,32 @@ export function checkVanilla112Compat(bundle: Vanilla112CompatBundle): Vanilla11
       severity: "error",
       target: "MH2O",
       message: "MH2O liquid chunk is unsupported in Vanilla 1.12.1; use MCLQ.",
+    });
+  }
+
+  if (
+    (bundle.mddfCount ?? 0) > 0 &&
+    bundle.totalMcrfDoodadRefs !== undefined &&
+    bundle.totalMcrfDoodadRefs === 0
+  ) {
+    findings.push({
+      code: "COMPAT_EMPTY_MCRF_REFS",
+      severity: "error",
+      target: "MCRF:MDDF",
+      message: `ADT places ${bundle.mddfCount} MDDF doodads but MCNK.nDoodadRefs (0x10) sums to 0; WoW 1.12.1 will not render them.`,
+    });
+  }
+
+  if (
+    (bundle.modfCount ?? 0) > 0 &&
+    bundle.totalMcrfWmoRefs !== undefined &&
+    bundle.totalMcrfWmoRefs === 0
+  ) {
+    findings.push({
+      code: "COMPAT_EMPTY_MCRF_REFS",
+      severity: "error",
+      target: "MCRF:MODF",
+      message: `ADT places ${bundle.modfCount} MODF WMOs but MCNK.nMapObjRefs (0x38) sums to 0; WoW 1.12.1 will not render them.`,
     });
   }
 

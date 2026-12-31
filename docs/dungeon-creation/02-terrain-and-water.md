@@ -15,9 +15,14 @@
   - **column (`ax`, `0..63`) runs along decreasing world `Y` from `posY`**.
   - Always use: `wx = posX - (ay / 63) * CHUNK_SIZE; wy = posY - (ax / 63) * CHUNK_SIZE;`.
 - **Mandatory `MCNK` alpha flag:** Always set `MCNK_FLAG_DO_NOT_FIX_ALPHA_MAP` (`0x8000`) on chunks that contain 4-bit packed 2048-byte `MCAL` layers.
-- **Exact `MCNK` header offsets (prevents `ERROR #132` crash!):**
-  - `ofsAlpha` = `0x24`, `sizeAlpha` = `0x28`, `areaId` = `0x34`, `nMapObjRefs` = `0x38`, `holes` = `0x3C` (`0` unless explicitly carving).
-- **Smooth blending:** Use wide `smoothstep` transitions (`16–24 yd` fade bands) across chunk boundaries so cobblestone, carved tile, sand, and grass blend organically.
+- **Exact `MCNK` header offsets (prevents `ERROR #132` crash, invisible WMOs, and accidental holes!):**
+  - `nDoodadRefs` = `0x10` (`uint32`), `ofsAlpha` = `0x24`, `sizeAlpha` = `0x28`, `areaId` = `0x34`, `nMapObjRefs` = `0x38` (`uint32`), `holes` = `0x3C` (`uint16`, `0` unless explicitly carving).
+  - **Mandatory `MCRF` population:** WoW 1.12.1 only renders `MDDF` doodads and `MODF` WMOs that appear in a chunk's `MCRF` reference list with matching `nDoodadRefs` (`0x10`) and `nMapObjRefs` (`0x38`). Never write `nMapObjRefs` to `0x3C` (`holes`)!
+- **Per-pixel bounded `MCAL` blending (prevents infinite cobblestone stripes!):**
+  - Always evaluate each layer's weight **per texel (`64×64`)**, never with a constant `.fill(weight)` per chunk.
+  - Always bound every zone/courtyard mask in **both `X` and `Y`** so textures never streak across the whole tile.
+- **Base `MTEX[0]` verification (prevents `#00FF00` bright green terrain!):**
+  - WoW 1.12.1 renders bright `#00FF00` green across the entire tile when `MTEX[0]` is missing from client MPQs. Verify `MTEX`, `MMDX`, and `MWMO` paths verbatim against real client MPQs before packing.
 
 ## Texture Palette & Water (`MCLQ`)
 - **Prefer muted, natural tones:**
