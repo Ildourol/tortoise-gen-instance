@@ -56,8 +56,8 @@ Every complete dungeon creation or rebuild executes **4 sequential multi-agent r
 
 ### Flexible ~15-Minute Deep-Engineering Target (`OPT-031`)
 The `~15 min` budget is a **quality target, not a strict timer** (never sleep or pad artificially). Spend real engineering time across the 20 steps on:
-1. Live client MPQ asset verification (`MTEX`/`MMDX`/`MWMO` byte-for-byte — zero synthetic stubs)
-2. Multi-layer `MCAL`/`MCSH` terrain + `MCLQ` water + real placed `MDDF`/`MODF` doodads/WMOs inside the ADT
-3. Boss mechanics + `broadcast_text`/`script_texts` dialogue + paired forward/rollback SQL
-4. `MoveMapGenerator` navmesh extraction + `mangosd` boot/log check (`DBErrors.log` + `Server.log`)
-5. Full `npm run verify` suite (`tsc --noEmit`, all tests, build, CLI smoke) before committing or releasing.
+1. **Mix-and-Match / Revamp Mode (default opt-in, `OPT-038`):** Combine two complementary reference dungeons + an outdoor hybrid courtyard using a 5-lens multi-thinking pass (sightlines, pacing, wall enclosure, navmesh parity, asset safety).
+2. Live client MPQ asset verification (`MTEX`/`MMDX`/`MWMO` byte-for-byte — zero synthetic stubs, preventing `#00FF00` green terrain & invisible objects)
+3. Multi-layer per-pixel X+Y-bounded `MCAL` + `MCLQ` water + enclosed `MDDF`/`MODF` doodads/WMOs with **populated `MCRF` (`nDoodadRefs` at `0x10`, `nMapObjRefs` at `0x38`, `holes = 0` at `0x3C`)** + `auditDungeonCompleteness()` PASS
+4. True height-synced server `<id>3232.map` (`V9`/`V8` float grid, `gridArea` `u16`-safe `0`, **never** copied from another map) + `MoveMapGenerator` navmesh extraction + `.tele` shortcuts in `game_tele` + `mangosd` restart check
+5. Boss mechanics + `script_texts` dialogue + paired forward/rollback SQL using verified vMaNGOS columns (`display_scale1`, `spawntimesecsmin`/`spawntimesecsmax`, `gold_min`/`gold_max`, `health_multiplier`) + full `npm run verify` suite.

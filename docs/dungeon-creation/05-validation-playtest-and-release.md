@@ -41,3 +41,13 @@ Verified live against `Projects Twow\vmangos-test-builds\stage-extractors\Extrac
 - **`MapExtractor.exe`:** Reads only `patch.MPQ` through `patch-9.MPQ` (skips `patch-a.mpq`, `patch-b.mpq`, `patch-c.mpq`, etc.) and has no single-map CLI flag.
 - **`MoveMapGenerator.exe` (`contrib/mmap/src/MapBuilder.cpp` lines 162, 174, 190–209):** Hardcodes a **3-digit Map ID** (`substr(0, 3)`, `substr(3, 2)`, `substr(5, 2)`), so any custom map with a 4–5 digit ID (`>= 1000`) is skipped with `Tile [32,32] not found in valid tile range!`.
 - **Long-term fix:** Patch `MapBuilder.cpp` to parse variable-width Map IDs (strip `.map` and slice the last 4 digits as `tileY` / `tileX`, the prefix as `mapID`) and rebuild `MoveMapGenerator.exe`, **or** assign custom maps unused IDs `< 1000` (e.g. `900–999`).
+
+## Server `.map`, Navmesh, SQL & Teleport Checklist (`OPT-037` / `OPT-038`)
+- **True height-synced `<id>3232.map` (never copy another map's `.map`!):** Populate the `MHGT` chunk (`V9` `129×129` + `V8` `128×128` floats, `gridHeight=minZ` at `0x38`, `gridMaxHeight=maxZ` at `0x3C`, `flags=0` at `0x34`) from the exact same `terrainHeight(wx, wy)` function used by the client ADT. Keep `gridArea` (`0x2C`) within `uint16` (`0–65535`; use `0` if custom `AreaTable` IDs exceed `65535`).
+- **Regenerate navmesh after `.map` changes:** Run `MoveMapGenerator.exe <id> --tile 32,32` with piped stdin `"2\r\n\r\n"` and verify non-zero `<id>.mmap` and `<id>3232.mmtile`.
+- **Verified vMaNGOS SQL column names:**
+  - `creature_template`: `display_id1`, `display_scale1` (not `scale`), `health_multiplier`, `mana_multiplier`, `gold_min`, `gold_max`.
+  - `creature` / `gameobject`: `spawntimesecsmin`, `spawntimesecsmax` (not `spawntimesecs`).
+  - Set `wander_distance = 0` when `movement_type = 0` to eliminate `DBErrors.log` warnings.
+- **Quick GM `.tele` shortcuts:** Add stage entries to `game_tele` (disjoint IDs) so testers can jump straight in with `.tele <slug>` / `_s2` / `_s3`.
+- **Completeness gate (`auditDungeonCompleteness()`):** Require `ok: true`, `errorCount: 0` (`holes=0`, `missingAssetCount=0`, non-empty `MCRF`, `>= 80` doodads, `>= 6` WMOs, `>= 16` perimeter walls, bounded `MCAL`).

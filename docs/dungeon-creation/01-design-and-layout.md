@@ -65,3 +65,16 @@ Reference: `https://wowpedia.fandom.com/wiki/Instance_maps` (Classic, TBC, WotLK
 Every dungeon bundle must include **both** minimap and world/instance map visuals & icon pins:
 - **Minimap (`Textures\Minimap\`):** Emit tile BLPs and update the **full** `md5translate.trs` index (never truncate existing entries). Ensure `client-minimap-index` and `client-blp` artifact roles are present.
 - **World / Instance Map (`Interface\WorldMap\<Directory>\`):** Register `WorldMapArea.dbc` / `WorldMapOverlay.dbc` bounds for every stage/floor, and render boss skulls, entrance portal swirl, locked gates, chests, stage transitions, and shortcut exit pins matching the blueprint coordinates.
+
+## Default Strategy: Mix-and-Match / Revamp Mode (Opt-In, Enabled by Default — `OPT-038`)
+
+When creating any new dungeon, **prefer the Mix-and-Match / Revamp approach by default** (combining verified architectural motifs, encounter kits, and room topologies from two complementary reference dungeons plus an outdoor transition courtyard), while keeping pure scratch-built designs available when explicitly requested:
+
+1. **Multi-Stage Hybrid Blending:** Pair distinct spatial feels across 3 stages — e.g., **Outdoor Breach/Courtyard** -> **Interior Wing/Prison/Hall** -> **Flooded Cavern/Sanctum** — connected by bridges, archways, and dogleg turns.
+2. **Multi-Thinking Design Pass (required before Round B):** Evaluate every room from 5 perspectives simultaneously:
+   - *Player Sightline:* What landmark reads immediately on entering each room?
+   - *Pacing & Flow:* Does every stage escalate in tension, elevation, and visual contrast?
+   - *Architectural Logic:* Are perimeter walls enclosed (`>= 16` segments, `1.55–1.62×` scale, `17 yd` pitch) with clear gateway openings and zero gaps?
+   - *Navmesh & Server Parity:* Does the server `.map` height grid match the client ADT `terrainHeight()` verbatim?
+   - *Asset Safety:* Are 100% of `MTEX`, `MMDX`, and `MWMO` paths verified against real client MPQs before packing?
+3. **Opt-Out:** To build a single-biome, scratch-only layout instead of Mix-and-Match, explicitly declare `mode: "scratch"` in the brief.
