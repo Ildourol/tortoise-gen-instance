@@ -40,7 +40,20 @@ export type CapabilityId =
   | "verify-mpq"
   | "audit-loop"
   | "multimodal-ingest"
-  | "turtle-agent-playtest";
+  | "turtle-agent-playtest"
+  | "doc-usage-verifier"
+  | "map-check"
+  | "water-tools"
+  | "terrain-tools"
+  | "adt-diff-and-id"
+  | "compat-112"
+  | "gameplay-quality"
+  | "concept-studio"
+  | "native-patterns"
+  | "iterative-repair"
+  | "multi-agent-orchestrator"
+  | "adt-relocate"
+  | "chunk-transform";
 
 export interface CapabilityDefinition {
   readonly id: CapabilityId;
@@ -182,6 +195,110 @@ export const CAPABILITY_REGISTRY: readonly CapabilityDefinition[] = [
     applicableInputs: ALL_INPUTS,
     stages: ["playtest"],
     gateNote: "Requires AUTH-05 isolated realm login and attached playtest approval.",
+  },
+  {
+    id: "doc-usage-verifier",
+    label: "Doc Usage & SHA-256 Verifier",
+    status: "implemented",
+    modulePath: "src/workflow/doc-usage-verifier.ts",
+    applicableInputs: ALL_INPUTS,
+    stages: ["design", "plan", "compile", "validate", "review"],
+  },
+  {
+    id: "map-check",
+    label: "Map Geometry & Integrity Checker",
+    status: "implemented",
+    modulePath: "src/geometry/map-check.ts",
+    applicableInputs: ALL_INPUTS,
+    stages: ["validate", "review"],
+  },
+  {
+    id: "water-tools",
+    label: "Water Plane & Liquid Tools",
+    status: "implemented",
+    modulePath: "src/geometry/water-tools.ts",
+    applicableInputs: ALL_INPUTS,
+    stages: ["plan", "compile"],
+  },
+  {
+    id: "terrain-tools",
+    label: "Terrain Sculpting & Blending Tools",
+    status: "implemented",
+    modulePath: "src/compiler/terrain-tools.ts",
+    applicableInputs: ALL_INPUTS,
+    stages: ["compile"],
+  },
+  {
+    id: "adt-diff-and-id",
+    label: "ADT Diff & Unique ID Tools",
+    status: "implemented",
+    modulePath: "src/formats/adt/diff-and-id.ts",
+    applicableInputs: ALL_INPUTS,
+    stages: ["validate", "refine"],
+  },
+  {
+    id: "compat-112",
+    label: "1.12.1 Client Compatibility Checker",
+    status: "implemented",
+    modulePath: "src/quality/compat-112.ts",
+    applicableInputs: ALL_INPUTS,
+    stages: ["validate", "review"],
+  },
+  {
+    id: "gameplay-quality",
+    label: "Gameplay Quality Evaluator",
+    status: "implemented",
+    modulePath: "src/quality/gameplay-quality.ts",
+    applicableInputs: ALL_INPUTS,
+    stages: ["validate", "review"],
+  },
+  {
+    id: "concept-studio",
+    label: "Competing Concept Studio",
+    status: "implemented",
+    modulePath: "src/design/concept-studio.ts",
+    applicableInputs: ALL_INPUTS,
+    stages: ["design", "select"],
+  },
+  {
+    id: "native-patterns",
+    label: "Native Dungeon Pattern Library",
+    status: "implemented",
+    modulePath: "src/design/native-patterns.ts",
+    applicableInputs: ALL_INPUTS,
+    stages: ["design", "plan"],
+  },
+  {
+    id: "iterative-repair",
+    label: "Bounded Iterative Repair Loop",
+    status: "implemented",
+    modulePath: "src/workflow/iterative-repair.ts",
+    applicableInputs: ALL_INPUTS,
+    stages: ["refine", "review"],
+  },
+  {
+    id: "multi-agent-orchestrator",
+    label: "Multi-Agent Wave Orchestrator",
+    status: "implemented",
+    modulePath: "src/workflow/multi-agent-orchestrator.ts",
+    applicableInputs: ALL_INPUTS,
+    stages: ["plan", "compile", "validate", "review"],
+  },
+  {
+    id: "adt-relocate",
+    label: "ADT Coordinate Relocator",
+    status: "implemented",
+    modulePath: "src/formats/adt/relocate.ts",
+    applicableInputs: ALL_INPUTS,
+    stages: ["compile", "package"],
+  },
+  {
+    id: "chunk-transform",
+    label: "ADT Chunk Transform Utilities",
+    status: "implemented",
+    modulePath: "src/geometry/chunk-transform.ts",
+    applicableInputs: ALL_INPUTS,
+    stages: ["compile", "refine"],
   },
 ] as const;
 

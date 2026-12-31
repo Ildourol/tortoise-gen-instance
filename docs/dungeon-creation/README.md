@@ -23,4 +23,18 @@
 6. **DB, Scaled Mobs, Dialogue & Loot:** Sync spawns (`position_z` from `HeightfieldSpec`), match **creature scale to room size** (`0.5–0.9` small adds/scorpids/pygmies, `1.0–1.2` humanoids, `1.5–2.2` bosses), add **EventAI `creature_ai_texts` + `creature_ai_scripts` say/yell lines** (aggro, low-HP/phase, periodic, death, OOC ambient), and populate **room-tiered boss & trash loot** using real `item_template` IDs (including `Elemental Earth`/`Air` where themed).
 7. **Audit & Release:** Run `buildAuditLoopReport()` (check sinuosity, creature scale diversity, say scripts, and unique doodad diversity), render `renderHeightfieldSvg()`, test with `turtle-agent.exe`, visually confirm in the WoW client, update `SHA256SUMS.txt`, and log new lessons in [../project/self-optimization-history.md](../project/self-optimization-history.md).
 
+## Upstream Tool App Library & Multi-Stage Doc Verification
+
+Clean-room TypeScript modules in `hmd` distill concepts from **5** audited read-only reference repos (no upstream code copied or vendored), paired with mandatory doc-usage verification:
+
+| Clean-Room Module | Upstream Design References (Pinned Commit) | Key Capabilities |
+|---|---|---|
+| `src/compiler/terrain-tools.ts` | `stonegiant` (`2675c52`), `vale` (`38550d5`), `noggit-cinder` (`f0cbf27`), `salmiak-celguar` (`92e42a1`), `MangosSuperUI` / `Yafrovon` (`c04f490`) | `MCNK` terrain authoring, normals, holes, shadows, `MCCV`, alpha-layer helpers. |
+| `src/geometry/water-tools.ts` | `stonegiant` (`2675c52`), `noggit-cinder` (`f0cbf27`), `vale` (`38550d5`) | Basin flood fill, river bank DDA walk, planar ramps, surface plane fit, shoreline depth. |
+| `src/geometry/map-check.ts` | `noggit-cinder` (`f0cbf27`), `MangosSuperUI` / `Yafrovon` (`c04f490`) | Object grounding audit/fix, WMO overlap & duplicate detection, `G2–G14` world-pack verifier. |
+| `src/formats/adt/diff-and-id.ts` | `stonegiant` (`2675c52`), `vale` (`38550d5`), `salmiak-celguar` (`92e42a1`), `MangosSuperUI` / `Yafrovon` (`c04f490`) | Index-space canonicalization, semantic diff, minted placement IDs, Vanilla ID ceilings, `MCLQ`/`MCSH` coding. |
+| `src/quality/compat-112.ts` | `noggit-cinder` (`f0cbf27`), `MangosSuperUI` / `Yafrovon` (`c04f490`) | Unified Vanilla 1.12.1 compatibility linter & `C1–C16` cross-table content audit. |
+| `src/server-export/sql-forward.ts` | Paired SQL contract (`hmd-sql-pair-1`) | Emits `movement_type = 2` for waypoint spawns plus `scale`, `mingold`, `maxgold` on `creature_template`. |
+| `src/workflow/doc-usage-verifier.ts` | Internal `hmd` governance gate | Verifies all **13** canonical docs are consulted across **>= 2** stages (`design`, `plan`, `compile`, `validate`, `review`) with SHA-256 hashes and rule-level pass/fail evidence. |
+
 > **Related:** [../project/dungeon-design-and-build-playbook.md](../project/dungeon-design-and-build-playbook.md) · [../project/self-optimization-history.md](../project/self-optimization-history.md)

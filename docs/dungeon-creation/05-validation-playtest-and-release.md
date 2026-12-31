@@ -8,6 +8,17 @@
 5. **Headless visual map:** `renderHeightfieldSvg()` → inspect elevation contours, water basins, boss markers, and walk path.
 6. **App test suite:** `npm run verify` → **`313/313` tests passing** (`tsc --noEmit` + `node --test` + `tsc` + CLI `--help`).
 
+## V7 Verification Modules (Clean-Room Static Gates)
+1. **Unified Vanilla 1.12.1 compatibility linter (`checkVanilla112Compat` in `src/quality/compat-112.ts`):**
+   - Checks missing referenced models (`COMPAT_MISSING_MODEL`), high-res terrain holes (`COMPAT_HIGH_RES_HOLES`), unknown `AreaTable` IDs (`COMPAT_UNKNOWN_AREA_ID`), unsupported liquid IDs / `MH2O` chunks (`COMPAT_UNSUPPORTED_LIQUID`), non-zero `MODF 0x3E` (`COMPAT_MODF_0X3E_NONZERO`), and packed `MCAL` missing `MCNK` flag `0x8000` (`COMPAT_MCAL_MISSING_0X8000`).
+2. **World-pack geometry verifier G2–G14 (`auditWorldPackGeometry` in `src/geometry/map-check.ts`):**
+   - Runs static placement checks: `G2` WMO overlaps, `G3` duplicate WMOs, `G4` prop-inside-WMO, `G5` floating/buried objects, `G6` spawn ground clearance, `G7` patrol waypoint ground clearance, `G8` chunk seam cracks, `G9` terrain holes without WMO cover, `G10` WMO bounds validity, `G11` scale validity, `G12` spawn inside WMO bounds, `G13` duplicate consecutive patrol waypoints, and `G14` non-finite coordinate hygiene.
+3. **Canonical ADT semantic diff (`canonicalizeAdtIndexSpaces`, `diffAdtSemantic` in `src/formats/adt/diff-and-id.ts`):**
+   - Normalizes `MTEX`/`MMDX`/`MWMO` pools into sorted, slash-normalized, case-folded index spaces, remaps `textureRefs`/`mddfRefs`/`modfRefs`, and reports pool additions, removals, and reference changes independently of raw ordering.
+4. **Mandatory multi-stage doc-usage verification (`src/workflow/doc-usage-verifier.ts`):**
+   - Verifies ALL **13** canonical dungeon-creation & supporting docs (`DEFAULT_DOC_REQUIREMENTS`: 7 dungeon-creation docs + 6 supporting docs) are consulted at **>= 2 distinct stages** across `design`, `plan`, `compile`, `validate`, and `review`.
+   - Enforces SHA-256 content-hash matching and rule-level `checkedRuleIds` / `passedRuleIds` evidence (`missing-stage`, `insufficient-stages`, `missing-rule`, `failed-rule`, `hash-mismatch`, `missing-hash`).
+
 ## Live Testing (`turtle-agent.exe` vs Real WoW Client)
 - **`turtle-agent.exe` (headless protocol bot):**
   - Verifies login, `.tele <name>`, exact `(x, y, z)` coordinates, `falling: false`, `parse_errors: 0`, and live NPC spawn detection across rooms.

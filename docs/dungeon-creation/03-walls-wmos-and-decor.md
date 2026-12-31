@@ -19,3 +19,17 @@
   - *Bazaar:* `TrollTentDesert01/Sand01.wmo`, `KarazahnCrate01.m2`, `KarazahnBarrel01.m2`, `TrollDungeonPottery01..03.m2`, `G_BrazierTroll.m2`.
   - *Oasis:* Double-ring of `DurotarPalm01..03.m2` + `StrangleThornFern01.m2` / `FeralasFerns01.m2` + broken pillars (`QuirajPillarBroken.m2`).
   - *Courtyard:* Corner ferns tucked against wall bases and `TrollDungeonFountain.m2` centerpieces.
+
+## V7 Geometry Audit & Auto-Dressing Tooling
+- **World-pack geometry checker (`src/geometry/map-check.ts`, citing `noggit-cinder` `f0cbf27` & `MangosSuperUI` `c04f490`):**
+  - `auditObjectGrounding` — flags floating or deeply buried `MDDF`/`MODF` placements relative to terrain `MCVT` height.
+  - `detectWmoOverlaps` — catches intersecting WMO bounding boxes that cause z-fighting or blocked corridors.
+  - `detectDuplicateWmos` — identifies redundant overlapping WMO placements at matching coordinates/assets.
+  - `fixObjectGrounding` — snaps drifted objects back onto the terrain surface within configured tolerance.
+  - `auditWorldPackGeometry` — runs the full **G2–G14** geometry verification sweep across a compiled world pack before MPQ packing.
+- **Multi-theme decoration (`src/compiler/decorate.ts`):**
+  - Supports **all 15 theme packs** rather than locking output to `dwarven-industrial`.
+  - **Organic yaw option (`{ snapQuarterTurns: false }`):** Preserves full `float32` yaw angles for natural prop scatter while keeping the quarter-turn snapping default for backward compatibility.
+- **Prop scatter safety (`src/compiler/scatter.ts`):**
+  - Defaults scattered entries to **`kind: "m2"`**, preventing silent drops inside `adtFromScene()`.
+  - Uses **bilinear corner height interpolation** across ADT terrain cells so scattered props sit flush on sloped terrain instead of snapping to a single corner elevation.

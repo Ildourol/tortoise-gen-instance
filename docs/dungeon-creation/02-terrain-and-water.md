@@ -26,3 +26,34 @@
   - Carved boss dais: `Tileset\The Badlands\CobraPillarTile01.blp`
   - Oasis/canal grass: `Tileset\Barrens\BarrensBaseGrass.blp` *(avoid neon-green `ThousandNeedlesGrass.blp`)*
 - **Liquid (`MCLQ`):** Scooped basins (`oasis`, `canals`) sit `1.8–2.5 yd` below `WATER_LEVEL`, using `804`-byte Vanilla `MCLQ` payloads (never WotLK+ `MH2O`). Set `MCNK_FLAG_LIQUID_WATER` (`0x04`).
+
+## V7 Terrain & `MCAL` / `MCSH` Tooling (Upstream-Aligned)
+- **Nearest-lattice 4-bit `MCAL` rounding (`alphaToNibble`):**
+  - Use `Math.floor((v + 8) / 17)` instead of bit-truncation (`v >>> 4`) in `src/compiler/terrain.ts` and `src/compiler/terrain-tools.ts` (per `stonegiant` `2675c52`) so `0..255` alpha values map accurately onto the 16-level `0..15` nibble lattice without systematic darkening.
+  - Interpolate `0..63` alpha texels into `0..8` chunk grid coordinates using exact `(x * 8) / 63` scaling (avoiding integer/off-by-one drift across chunk seams).
+- **4096-byte uncompressed `MCAL` slice handling:** `reconstructTerrainFromAdt` handles both 2048-byte 4-bit packed and 4096-byte uncompressed `MCAL` slices cleanly when round-tripping existing ADTs.
+- **`MCSH` 64×64 shadow map baking (`bakeTerrainHeightShadows`):**
+  - Bakes per-chunk 64×64 heightfield shadow maps using default sun direction **`35.4°` elevation / `-44.7°` azimuth**.
+  - **No edge-row duplication** (per `salmiak-celguar` `92e42a1`), preserving accurate chunk-boundary shadow continuity.
+- **Terrain authoring helpers (`src/compiler/terrain-tools.ts`):**
+  - `computeChunkNormals145` — recomputes 145-vertex `MCNR` chunk normals from the heightfield.
+  - `applyLinearGrade` — linear ramp/slope grading across a target region.
+  - `sculptHeightGrid` & `blurHeightGrid` — localized raise/lower sculpting and smoothing passes.
+  - `carveTerrainHoleMask` & `lowResHolesFromHighRes` — high-res hole mask carving and downsampling to `MCNK.holes`.
+  - `computeChunkMccv` — generates per-vertex `MCCV` color/shading values.
+  - `pruneAndDedupeChunkLayers` — removes empty/duplicate texture layers to keep `MCLY` compact and deterministic.
+  - `paintRoadVisibleWeight` — paints blended road alpha weights onto the chunk layer stack.
+
+## V7 Water & `MCLQ` Verification (`src/geometry/water-tools.ts`, `src/formats/adt/`)
+- **Clean-room water/river toolset (`src/geometry/water-tools.ts`):**
+  - `floodFillBasin` — expands liquid coverage across contiguous depressed terrain basins.
+  - `walkRiverBanks` — traces opposing bank contours along river channels.
+  - `deriveWaterRamp` — computes smooth water-level elevation gradients between river control points.
+  - `fitSurfacePlane` — fits a best-fit surface plane across target liquid vertices.
+  - `cropDryLiquidCells` — strips submerged-flag liquid cells that sit above terrain height.
+  - `computeShorelineDepthBytes` — computes per-vertex shoreline depth bytes from terrain-to-liquid delta, replacing the flat constant `0x80` depth byte.
+- **`MCLQ` depth vs. UV vertex union (`src/formats/adt/diff-and-id.ts`):**
+  - Properly discriminates the 8-byte vertex payload union: **water/ocean** records carry depth bytes; **lava / slime / green-lava (`15`)** records carry UV scroll/coordinate fields.
+- **ADT verifier guards (`src/formats/adt/verify.ts`):**
+  - Enforces the mandatory `MCNK` `0x8000` (`MCNK_FLAG_DO_NOT_FIX_ALPHA_MAP`) flag on chunks with packed `MCAL` layers.
+  - Emits an **orphaned `MCLQ` warning** when liquid chunks lack a matching `MCNK` liquid flag or reference dry/unbacked cells.

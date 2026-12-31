@@ -49,3 +49,16 @@
   - Gold: `1s50c–6s`.
 - **Always validate item IDs** against `item_template` before inserting — never invent fake item IDs.
 - **Reload live server:** Restart `mangosd` (for new spawns/coordinates) or run `.reload creature_loot_template` (for loot-only updates).
+
+## V7 SQL Export, Hard ID Ceilings & C1–C16 Content Integrity
+- **Forward SQL emitter (`src/server-export/sql-forward.ts`):**
+  - Automatically emits `movement_type = 2` (waypoint patrol) whenever a creature spawn has valid `waypoints` (`0` otherwise).
+  - Emits `scale`, `mingold`, and `maxgold` columns directly on `creature_template` (`scale` defaults to `1.5` for bosses and `1.0` otherwise; `maxgold` is clamped `>= mingold`).
+- **Vanilla 1.12.1 hard ID ceilings (`validateVanillaIdRanges` in `src/formats/adt/diff-and-id.ts`, citing `MangosSuperUI` `c04f490`):**
+  - **24-bit spawn GUID:** `<= 0x00FF_FFFF` (`VANILLA_SPAWN_GUID_MAX`).
+  - **Gossip menu ID:** `gossip_menu <= 65535` (`VANILLA_U16_MAX`).
+  - **Spell ID:** `spellId <= 65535` (`VANILLA_U16_MAX`).
+- **Cross-table world-pack content checks C1–C16 (`auditWorldPackContent` in `src/quality/compat-112.ts`):**
+  - **Spawns & templates:** `C1` spawn references existing `creature_template`; `C2` spawn GUIDs unique & `<= 0x00FF_FFFF`; `C3` `creature_template` `lootId` exists; `C4` `gossipMenuId` exists & `<= 65535`; `C14` spawn `mapId` in `knownMapIds`; `C15` spawn `areaId` in `knownAreaIds`; `C16` `creature_template` `spellIds <= 65535` (and in `knownSpells` if supplied).
+  - **Gossip & loot:** `C5` `gossip_menu_option` references existing `gossip_menu`; `C6` non-zero `actionMenuId` references existing `gossip_menu`; `C7` `loot_template` valid `itemId` and `chance` in `(0, 100]`.
+  - **Quests & EventAI:** `C8` unique positive `quest_template` IDs; `C9` quest relations reference existing creature and quest; `C10` quest `itemIds` in `knownItems` (when supplied); `C11` EventAI script references existing `creature_template`; `C12` EventAI text references exist; `C13` EventAI `castSpellIds` valid `u16` and in `knownSpells` (if supplied).

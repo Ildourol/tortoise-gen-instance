@@ -32,7 +32,7 @@ function parseScatterRule(raw: Readonly<Record<string, J>>, idx: number): Scatte
   return {
     id: str("id", `scatter-${idx}`),
     assetId: str("assetId", str("asset", "prop-rock")),
-    kind: str("kind", "prop"),
+    kind: str("kind", "m2"),
     count: Math.max(0, Math.min(256, Math.floor(num("count", 4)))),
     maxSlope: Math.max(0, Math.min(1, num("maxSlope", 0.35))),
     avoidWater: typeof raw["avoidWater"] === "boolean" ? raw["avoidWater"] : true,
@@ -174,7 +174,12 @@ export function scatterProps(
           continue;
         }
 
-        const heightQ = floatToQ((minH + maxH) * 0.5);
+        // Bilinear height interpolation across the 4 cell corners at cell center (u=0.5, v=0.5).
+        const u = 0.5;
+        const v = 0.5;
+        const interpH =
+          (h00 * (1 - u) + h10 * u) * (1 - v) + (h01 * (1 - u) + h11 * u) * v;
+        const heightQ = floatToQ(interpH);
         const yawDeg = bounded(draw, 4, 64) * 90;
         const pos: V = [floatToQ(worldE), floatToQ(worldN), heightQ];
         const r = floatToQ(rule.radiusYards);

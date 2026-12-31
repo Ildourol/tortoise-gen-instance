@@ -768,6 +768,20 @@ export function buildSqlPlan(s: Scene): SqlPlan {
       ? Math.max(respawnMin, readNum(enc, "respawnMaxSec", respawnMin))
       : respawnMin;
 
+    const scale = readNum(enc, "scale", isBoss ? 1.5 : 1.0);
+    const mingold = readNum(enc, "mingold", readNum(enc, "minGold", 0));
+    const maxgold = Math.max(
+      mingold,
+      readNum(enc, "maxgold", readNum(enc, "maxGold", mingold)),
+    );
+    const waypoints = enc["waypoints"];
+    const validWaypoints = Array.isArray(waypoints)
+      ? waypoints.filter(
+          (wp): wp is Readonly<Record<string, J>> =>
+            wp !== null && typeof wp === "object" && !Array.isArray(wp),
+        )
+      : [];
+
     rawRows.push({
       table: "creature_template",
       symbol: encId,
@@ -783,6 +797,9 @@ export function buildSqlPlan(s: Scene): SqlPlan {
         maxlevel: readNum(enc, "maxLevel", 60),
         faction: readNum(enc, "faction", 14),
         rank: isBoss ? 3 : 0,
+        scale,
+        mingold,
+        maxgold,
         lootid: lootBinding ? lootBinding.id : 0,
         script_name: bossScript,
       },
@@ -807,7 +824,7 @@ export function buildSqlPlan(s: Scene): SqlPlan {
         spawntimesecsmin: respawnMin,
         spawntimesecsmax: respawnMax,
         wander_distance: readNum(enc, "wanderDistance", 0),
-        movement_type: 0,
+        movement_type: validWaypoints.length > 0 ? 2 : 0,
       },
       dependencies: [`creature_template:${encId}`, `instance_template:${mapRawId}`],
       originPointer: `/encounters/${i}`,
@@ -833,32 +850,27 @@ export function buildSqlPlan(s: Scene): SqlPlan {
       originPointer: `/encounters/${i}`,
     });
 
-    const waypoints = enc["waypoints"];
-    if (Array.isArray(waypoints)) {
-      for (let pIdx = 0; pIdx < waypoints.length; pIdx++) {
-        const wp = waypoints[pIdx];
-        if (!wp || typeof wp !== "object" || Array.isArray(wp)) continue;
-        const w = wp as Readonly<Record<string, J>>;
-        const wpCoord = extractCoord([w], coord);
-        rawRows.push({
-          table: "creature_movement",
-          symbol: `${encId}-wp-${pIdx + 1}`,
-          ownershipClass: "bundle-owned-new",
-          key: { id: guid, point: pIdx + 1 },
-          before: null,
-          after: {
-            id: guid,
-            point: pIdx + 1,
-            position_x: wpCoord.x,
-            position_y: wpCoord.y,
-            position_z: wpCoord.z,
-            waittime: readNum(w, "waitMs", 0),
-            orientation: wpCoord.orientation,
-          },
-          dependencies: [`creature:${encId}-spawn`],
-          originPointer: `/encounters/${i}/waypoints/${pIdx}`,
-        });
-      }
+    for (let pIdx = 0; pIdx < validWaypoints.length; pIdx++) {
+      const w = validWaypoints[pIdx]!;
+      const wpCoord = extractCoord([w], coord);
+      rawRows.push({
+        table: "creature_movement",
+        symbol: `${encId}-wp-${pIdx + 1}`,
+        ownershipClass: "bundle-owned-new",
+        key: { id: guid, point: pIdx + 1 },
+        before: null,
+        after: {
+          id: guid,
+          point: pIdx + 1,
+          position_x: wpCoord.x,
+          position_y: wpCoord.y,
+          position_z: wpCoord.z,
+          waittime: readNum(w, "waitMs", 0),
+          orientation: wpCoord.orientation,
+        },
+        dependencies: [`creature:${encId}-spawn`],
+        originPointer: `/encounters/${i}/waypoints/${pIdx}`,
+      });
     }
 
     const questRef = enc["questId"];

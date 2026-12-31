@@ -1,1 +1,288 @@
-{"areas":[{"flags":0,"id":"lost-city-of-the-tolvir-hall","name":"lost-city-of-the-tolvir Hall"},{"flags":0,"id":"lost-city-of-the-tolvir-sanctum","name":"lost-city-of-the-tolvir Sanctum"}],"artifactRoles":["client-adt","client-wdt","client-wdl","client-dbc","client-blp","client-minimap-index","client-archive-index","client-mpq","client-install-notes","preview-png","id-allocation","server-ownership","server-forward-sql","server-rollback-sql","server-instance-module","server-extractor-script","server-extractor-checklist","diagnostics","validation-report","turtle-agent-plan"],"chests":[{"floor":"floor-main","id":"vault-chest","lootTableId":"vault-loot","position":{"orientation":0,"x":206,"y":-100,"z":10},"x":206,"y":-100,"z":10}],"encounters":[{"count":3,"floor":"floor-main","id":"pull-1","position":{"orientation":0,"x":134,"y":-100,"z":10},"role":"pull","x":134,"y":-100,"z":10},{"count":3,"floor":"floor-main","id":"pull-2","position":{"orientation":0,"x":162,"y":-100,"z":10},"role":"pull","x":162,"y":-100,"z":10},{"floor":"floor-main","id":"vault-boss","isBoss":true,"position":{"orientation":0,"x":190,"y":-100,"z":10},"role":"boss","x":190,"y":-100,"z":10}],"generation":{"budgets":{"maxEntities":128,"maxScatter":24},"edges":[{"from":"vault-entry","id":"e-room-1","to":"entry-hall","width":6},{"from":"entry-hall","id":"e-room-2","to":"pull-corridor","width":6},{"from":"pull-corridor","id":"e-room-3","to":"boss-sanctum","width":6},{"from":"vault-entry","id":"e-1","to":"pull-1","width":6},{"from":"pull-1","id":"e-2","to":"pull-2","width":6},{"from":"pull-2","id":"e-3","to":"vault-boss","width":6},{"from":"vault-boss","id":"e-4","to":"vault-chest","width":6},{"from":"vault-chest","id":"e-5","to":"vault-exit","width":6}],"encounterStates":[{"id":"vault-entry","next":"pull-1"},{"id":"pull-1","next":"pull-2"},{"id":"pull-2","next":"vault-boss"},{"id":"vault-boss","next":"vault-chest"},{"id":"vault-chest","next":"vault-exit"}],"operations":[{"blend":4,"cx":4160,"cy":4160,"height":10,"kind":"plateau","radius":48}],"patrols":[{"floor":"floor-main","id":"corridor-patrol","members":["pull-1"],"points":[{"x":128,"y":-104,"z":10},{"x":140,"y":-96,"z":10}]}],"revision":"hmd-gen-1","rooms":[{"floor":"floor-main","id":"entry-hall","kind":"room","length":40,"width":44,"x":100,"y":-100,"z":10},{"floor":"floor-main","id":"pull-corridor","kind":"room","length":30,"width":56,"x":146,"y":-100,"z":10},{"floor":"floor-main","id":"boss-sanctum","kind":"room","length":44,"width":56,"x":198,"y":-100,"z":10}],"scatter":[{"assetId":"prop-pillar","avoidWater":true,"clearanceYards":6,"count":4,"id":"pillar-scatter","kind":"prop","maxSlope":0.25}],"seed":60101,"source":"procedural"},"lootTables":[{"id":"vault-loot","items":[{"chance":1,"itemId":3001}]}],"map":{"directory":"lost_city_of_the_tolvir","id":"lost-city-of-the-tolvir","instanceType":1,"maxLevel":60,"maxPlayers":5,"minLevel":20,"name":"lost-city-of-the-tolvir Vault"},"operation":"create-map","placements":[{"floor":"floor-main","height":4,"id":"vault-gate","kind":"door","position":{"orientation":0,"x":120,"y":-100,"z":10},"radius":2,"x":120,"y":-100,"z":10}],"portals":[{"destination":{"orientation":0,"x":96,"y":-100,"z":10},"floor":"floor-main","id":"vault-entry","position":{"orientation":0,"x":96,"y":-100,"z":10},"role":"entrance","x":96,"y":-100,"z":10},{"destination":{"orientation":0,"x":216,"y":-100,"z":10},"floor":"floor-main","id":"vault-exit","position":{"orientation":0,"x":216,"y":-100,"z":10},"role":"exit","x":216,"y":-100,"z":10}],"projectId":"lost-city-of-the-tolvir","schemaVersion":2,"targetProfileId":"fixture-turtle-7272","tiles":[{"tileX":32,"tileY":32}],"units":"yards","validation":{"tier":"preflight"}}
+{
+  "schemaVersion": 2,
+  "projectId": "lost-city-of-the-tolvir",
+  "targetProfileId": "fixture-turtle-7272",
+  "operation": "create-map",
+  "units": "yards",
+  "map": {
+    "id": "lost-city-of-the-tolvir",
+    "directory": "lost_city_of_the_tolvir",
+    "name": "Lost City of the Tol'vir",
+    "instanceType": 1,
+    "minLevel": 58,
+    "maxLevel": 60,
+    "maxPlayers": 5
+  },
+  "tiles": [
+    {
+      "tileX": 32,
+      "tileY": 32
+    }
+  ],
+  "areas": [
+    {
+      "id": "tolvir-garrison",
+      "name": "The Warlord's Garrison",
+      "flags": 0
+    },
+    {
+      "id": "tolvir-enclave",
+      "name": "Neferset Enclave",
+      "flags": 0
+    },
+    {
+      "id": "tolvir-oasis",
+      "name": "Mar'at Oasis Island",
+      "flags": 0
+    },
+    {
+      "id": "tolvir-bazaar",
+      "name": "Sunlit Bazaar Terrace",
+      "flags": 0
+    },
+    {
+      "id": "tolvir-sanctum",
+      "name": "Sanctum of the South Wind",
+      "flags": 0
+    }
+  ],
+  "artifactRoles": [
+    "client-adt",
+    "client-wdt",
+    "client-wdl",
+    "client-dbc",
+    "client-blp",
+    "client-minimap-index",
+    "client-archive-index",
+    "client-mpq",
+    "client-install-notes",
+    "preview-png",
+    "id-allocation",
+    "server-ownership",
+    "server-forward-sql",
+    "server-rollback-sql",
+    "server-instance-module",
+    "server-extractor-script",
+    "server-extractor-checklist",
+    "diagnostics",
+    "validation-report",
+    "turtle-agent-plan"
+  ],
+  "portals": [
+    {
+      "id": "tolvir-entry",
+      "role": "entrance",
+      "floor": "floor-main",
+      "x": 78,
+      "y": -64,
+      "z": 10,
+      "position": { "x": 78, "y": -64, "z": 10, "orientation": 0 },
+      "destination": { "x": 78, "y": -64, "z": 10, "orientation": 0 }
+    },
+    {
+      "id": "tolvir-exit",
+      "role": "exit",
+      "floor": "floor-main",
+      "x": 168,
+      "y": -118,
+      "z": 16,
+      "position": { "x": 168, "y": -118, "z": 16, "orientation": 0 },
+      "destination": { "x": 168, "y": -118, "z": 16, "orientation": 0 }
+    }
+  ],
+  "placements": [
+    {
+      "id": "garrison-gate",
+      "kind": "door",
+      "floor": "floor-main",
+      "x": 106,
+      "y": -78,
+      "z": 10,
+      "radius": 2,
+      "height": 4,
+      "position": { "x": 106, "y": -78, "z": 10, "orientation": 0 }
+    },
+    {
+      "id": "sanctum-gate",
+      "kind": "door",
+      "floor": "floor-main",
+      "x": 134,
+      "y": -110,
+      "z": 16,
+      "radius": 2,
+      "height": 5,
+      "position": { "x": 134, "y": -110, "z": 16, "orientation": 0 }
+    }
+  ],
+  "encounters": [
+    {
+      "id": "garrison-pull-1",
+      "role": "pull",
+      "count": 3,
+      "floor": "floor-main",
+      "x": 86,
+      "y": -72,
+      "z": 10,
+      "position": { "x": 86, "y": -72, "z": 10, "orientation": 0 }
+    },
+    {
+      "id": "general-husam",
+      "role": "boss",
+      "isBoss": true,
+      "floor": "floor-main",
+      "x": 118,
+      "y": -64,
+      "z": 10,
+      "position": { "x": 118, "y": -64, "z": 10, "orientation": 0 }
+    },
+    {
+      "id": "enclave-pull-1",
+      "role": "pull",
+      "count": 3,
+      "floor": "floor-main",
+      "x": 168,
+      "y": -74,
+      "z": 11.5,
+      "position": { "x": 168, "y": -74, "z": 11.5, "orientation": 0 }
+    },
+    {
+      "id": "lockmaw",
+      "role": "boss",
+      "isBoss": true,
+      "floor": "floor-main",
+      "x": 182,
+      "y": -146,
+      "z": 9.2,
+      "position": { "x": 182, "y": -146, "z": 9.2, "orientation": 0 }
+    },
+    {
+      "id": "bazaar-pull-1",
+      "role": "pull",
+      "count": 3,
+      "floor": "floor-main",
+      "x": 92,
+      "y": -142,
+      "z": 11,
+      "position": { "x": 92, "y": -142, "z": 11, "orientation": 0 }
+    },
+    {
+      "id": "high-prophet-barim",
+      "role": "boss",
+      "isBoss": true,
+      "floor": "floor-main",
+      "x": 104,
+      "y": -156,
+      "z": 11,
+      "position": { "x": 104, "y": -156, "z": 11, "orientation": 0 }
+    },
+    {
+      "id": "siamat",
+      "role": "boss",
+      "isBoss": true,
+      "floor": "floor-main",
+      "x": 146,
+      "y": -112,
+      "z": 16,
+      "position": { "x": 146, "y": -112, "z": 16, "orientation": 0 }
+    }
+  ],
+  "chests": [
+    {
+      "id": "siamat-coffer",
+      "floor": "floor-main",
+      "lootTableId": "tolvir-boss-loot",
+      "x": 160,
+      "y": -112,
+      "z": 16,
+      "position": { "x": 160, "y": -112, "z": 16, "orientation": 0 }
+    }
+  ],
+  "lootTables": [
+    {
+      "id": "tolvir-boss-loot",
+      "items": [
+        { "itemId": 7067, "chance": 0.6 },
+        { "itemId": 7069, "chance": 0.6 },
+        { "itemId": 13446, "chance": 0.45 },
+        { "itemId": 13444, "chance": 0.45 }
+      ]
+    }
+  ],
+  "generation": {
+    "source": "procedural",
+    "revision": "hmd-v7-tolvir-5district",
+    "seed": 60101,
+    "budgets": {
+      "maxEntities": 256,
+      "maxScatter": 48
+    },
+    "rooms": [
+      { "id": "nw-garrison", "kind": "room", "floor": "floor-main", "x": 98, "y": -64, "z": 10, "width": 48, "length": 44 },
+      { "id": "east-enclave", "kind": "room", "floor": "floor-main", "x": 176, "y": -78, "z": 11.5, "width": 44, "length": 40 },
+      { "id": "se-oasis-island", "kind": "room", "floor": "floor-main", "x": 182, "y": -146, "z": 9.2, "width": 28, "length": 28 },
+      { "id": "sw-bazaar-terrace", "kind": "room", "floor": "floor-main", "x": 98, "y": -148, "z": 11, "width": 48, "length": 44 },
+      { "id": "center-sanctum", "kind": "room", "floor": "floor-main", "x": 146, "y": -112, "z": 16, "width": 72, "length": 64 }
+    ],
+    "edges": [
+      { "id": "e-entry-garrison", "from": "tolvir-entry", "to": "nw-garrison", "width": 6 },
+      { "id": "e-garrison-enclave", "from": "nw-garrison", "to": "east-enclave", "width": 6 },
+      { "id": "e-enclave-oasis", "from": "east-enclave", "to": "se-oasis-island", "width": 6 },
+      { "id": "e-oasis-bazaar", "from": "se-oasis-island", "to": "sw-bazaar-terrace", "width": 6 },
+      { "id": "e-bazaar-garrison", "from": "sw-bazaar-terrace", "to": "nw-garrison", "width": 6 },
+      { "id": "e-bazaar-sanctum", "from": "sw-bazaar-terrace", "to": "center-sanctum", "width": 6 },
+      { "id": "e-1", "from": "tolvir-entry", "to": "garrison-pull-1", "width": 6 },
+      { "id": "e-2", "from": "garrison-pull-1", "to": "general-husam", "width": 6 },
+      { "id": "e-3", "from": "general-husam", "to": "enclave-pull-1", "width": 6 },
+      { "id": "e-4", "from": "enclave-pull-1", "to": "lockmaw", "width": 6 },
+      { "id": "e-5", "from": "lockmaw", "to": "bazaar-pull-1", "width": 6 },
+      { "id": "e-6", "from": "bazaar-pull-1", "to": "high-prophet-barim", "width": 6 },
+      { "id": "e-7", "from": "high-prophet-barim", "to": "siamat", "width": 6 },
+      { "id": "e-8", "from": "siamat", "to": "siamat-coffer", "width": 6 },
+      { "id": "e-9", "from": "siamat-coffer", "to": "tolvir-exit", "width": 6 }
+    ],
+    "encounterStates": [
+      { "id": "tolvir-entry", "next": "garrison-pull-1" },
+      { "id": "garrison-pull-1", "next": "general-husam" },
+      { "id": "general-husam", "next": "enclave-pull-1" },
+      { "id": "enclave-pull-1", "next": "lockmaw" },
+      { "id": "lockmaw", "next": "bazaar-pull-1" },
+      { "id": "bazaar-pull-1", "next": "high-prophet-barim" },
+      { "id": "high-prophet-barim", "next": "siamat" },
+      { "id": "siamat", "next": "siamat-coffer" },
+      { "id": "siamat-coffer", "next": "tolvir-exit" }
+    ],
+    "operations": [
+      { "kind": "plateau", "cx": 4160, "cy": 4160, "radius": 64, "height": 10, "blend": 6 }
+    ],
+    "patrols": [
+      {
+        "id": "garrison-patrol",
+        "floor": "floor-main",
+        "members": ["garrison-pull-1"],
+        "points": [
+          { "x": 82, "y": -68, "z": 10 },
+          { "x": 92, "y": -76, "z": 10 }
+        ]
+      }
+    ],
+    "scatter": [
+      {
+        "id": "tolvir-pillar-scatter",
+        "assetId": "prop-pillar",
+        "kind": "m2",
+        "count": 12,
+        "avoidWater": true,
+        "clearanceYards": 6,
+        "maxSlope": 0.25
+      }
+    ]
+  },
+  "playtest": {
+    "mode": "offline-mock",
+    "loopbackHost": "127.0.0.1",
+    "scenarios": ["solo-explore", "full-clear", "reset-check"]
+  },
+  "validation": {
+    "tier": "preflight"
+  }
+}

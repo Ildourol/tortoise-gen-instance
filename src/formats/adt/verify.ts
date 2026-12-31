@@ -44,6 +44,7 @@ const MCNK_FLAG_LIQUID_WATER = 0x04;
 const MCNK_FLAG_LIQUID_OCEAN = 0x08;
 const MCNK_FLAG_LIQUID_MAGMA = 0x10;
 const MCNK_FLAG_LIQUID_SLIME = 0x20;
+const MCNK_FLAG_DO_NOT_FIX_ALPHA_MAP = 0x8000;
 const MCLY_FLAG_USE_ALPHA = 0x100;
 const MCLY_FLAG_ALPHA_COMPRESSED = 0x200;
 
@@ -545,6 +546,16 @@ export function inspect(b: Bytes, _s: Spec): Inspection {
               }
             } else if (slice.byteLength !== MCAL_PACKED_SIZE && slice.byteLength !== MCAL_DIRECT_SIZE) {
               addFinding(findings, "ADT_MCAL_SIZE", "error", `MCNK ${mcnkSeen} MCAL slice length ${slice.byteLength} invalid.`);
+            } else if (
+              slice.byteLength === MCAL_PACKED_SIZE &&
+              (flags & MCNK_FLAG_DO_NOT_FIX_ALPHA_MAP) === 0
+            ) {
+              addFinding(
+                findings,
+                "ADT_MCAL_PACKED_MISSING_DO_NOT_FIX_FLAG",
+                "warning",
+                `MCNK ${mcnkSeen} has a 2048-byte packed MCAL slice without MCNK_FLAG_DO_NOT_FIX_ALPHA_MAP (0x8000).`,
+              );
             }
           }
         }
@@ -556,6 +567,13 @@ export function inspect(b: Bytes, _s: Spec): Inspection {
             "ADT_MCLQ_COUNT_MISMATCH",
             "error",
             `MCNK ${mcnkSeen} expects ${expectedLiquids} MCLQ layer(s), found ${mclqLayersFound}.`,
+          );
+        } else if (expectedLiquids === 0 && mclqLayersFound > 0) {
+          addFinding(
+            findings,
+            "ADT_MCLQ_ORPHANED",
+            "warning",
+            `MCNK ${mcnkSeen} has ${mclqLayersFound} orphaned MCLQ layer(s) with no liquid flags set.`,
           );
         }
       }

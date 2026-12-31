@@ -313,8 +313,8 @@ function sampleNormalFloat(
 }
 
 function bilerpGrid9(grid: Float64Array, x: number, y: number): number {
-  const fx = x / 8;
-  const fy = y / 8;
+  const fx = (x * 8) / 63;
+  const fy = (y * 8) / 63;
   const ix = Math.min(7, Math.floor(fx));
   const iy = Math.min(7, Math.floor(fy));
   const tx = fx - ix;
@@ -329,8 +329,10 @@ function bilerpGrid9(grid: Float64Array, x: number, y: number): number {
 function packAlphaMap(unpacked4096: Uint8Array): Uint8Array {
   const packed = new Uint8Array(MCAL_PACKED_SIZE);
   for (let i = 0; i < MCAL_PACKED_SIZE; i++) {
-    const lo = unpacked4096[i * 2]! >>> 4;
-    const hi = unpacked4096[i * 2 + 1]! >>> 4;
+    const vLo = Math.max(0, Math.min(255, unpacked4096[i * 2]!));
+    const vHi = Math.max(0, Math.min(255, unpacked4096[i * 2 + 1]!));
+    const lo = Math.min(15, Math.floor((vLo + 8) / 17));
+    const hi = Math.min(15, Math.floor((vHi + 8) / 17));
     packed[i] = lo | (hi << 4);
   }
   return packed;
@@ -607,12 +609,17 @@ export function reconstructTerrainFromAdt(
           const useAlpha = (meta.flags & 0x100) !== 0;
           const compressed = (meta.flags & 0x200) !== 0;
           if (useAlpha && currentMcalPayload !== null && meta.ofsAlpha < currentMcalPayload.byteLength) {
+            const nextOfs =
+              l + 1 < currentLayerMeta.length && currentLayerMeta[l + 1]!.ofsAlpha > meta.ofsAlpha
+                ? Math.min(currentMcalPayload.byteLength, currentLayerMeta[l + 1]!.ofsAlpha)
+                : currentMcalPayload.byteLength;
+            const spanLen = nextOfs - meta.ofsAlpha;
             if (compressed) {
-              const nextOfs =
-                l + 1 < currentLayerMeta.length && currentLayerMeta[l + 1]!.ofsAlpha > meta.ofsAlpha
-                  ? Math.min(currentMcalPayload.byteLength, currentLayerMeta[l + 1]!.ofsAlpha)
-                  : currentMcalPayload.byteLength;
               alpha.push(decodeRleAlphaSlice(currentMcalPayload.subarray(meta.ofsAlpha, nextOfs)));
+            } else if (spanLen >= 4096 && meta.ofsAlpha + 4096 <= currentMcalPayload.byteLength) {
+              alpha.push(
+                packAlphaMap(currentMcalPayload.subarray(meta.ofsAlpha, meta.ofsAlpha + 4096)),
+              );
             } else if (meta.ofsAlpha + MCAL_PACKED_SIZE <= currentMcalPayload.byteLength) {
               alpha.push(
                 Uint8Array.from(

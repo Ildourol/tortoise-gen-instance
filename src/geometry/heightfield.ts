@@ -167,6 +167,51 @@ export function sampleHeightfieldStats(
 /**
  * Default multi-tier Lost City of the Tol'vir V7 heightfield specification.
  */
+export interface HeightfieldSyncPoint {
+  readonly id?: string | undefined;
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+}
+
+export interface HeightfieldSyncResult<T extends HeightfieldSyncPoint> {
+  readonly synced: readonly (T & { readonly z: number })[];
+  readonly maxDeltaZ: number;
+  readonly spanZ: number;
+  readonly isDungeonCompliant: boolean;
+}
+
+/**
+ * Seats an array of blueprint/encounter/placement points onto a shared
+ * HeightfieldSpec so every Z coordinate matches the terrain deterministically.
+ */
+export function syncBlueprintToHeightfield<T extends HeightfieldSyncPoint>(
+  spec: HeightfieldSpec,
+  points: readonly T[],
+  offsetZ = 0,
+): HeightfieldSyncResult<T> {
+  let maxDeltaZ = 0;
+  let minZ = Infinity;
+  let maxZ = -Infinity;
+  const synced = points.map((pt) => {
+    const z = evaluateHeightfield(spec, pt.x, pt.y) + offsetZ;
+    const delta = Math.abs(z - pt.z);
+    if (delta > maxDeltaZ) {
+      maxDeltaZ = delta;
+    }
+    if (z < minZ) minZ = z;
+    if (z > maxZ) maxZ = z;
+    return { ...pt, z };
+  });
+  const spanZ = points.length === 0 ? 0 : maxZ - minZ;
+  return {
+    synced,
+    maxDeltaZ,
+    spanZ,
+    isDungeonCompliant: spanZ >= 6,
+  };
+}
+
 export function tolvirV7Heightfield(): HeightfieldSpec {
   return {
     id: "lost-city-of-the-tolvir-v7",

@@ -1238,3 +1238,5 @@ export function review(s: Scene): Review {
 }
 
 export * from "./heightfield.ts";
+export * from "./map-check.ts";
+export * from "./water-tools.ts";

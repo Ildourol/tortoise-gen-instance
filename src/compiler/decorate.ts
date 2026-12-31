@@ -113,14 +113,32 @@ export type YawNormalizationResult = {
   readonly warning: string | null;
 };
 
+export type YawNormalizationOptions = {
+  /** When false, preserves authored yaw modulo 360 in `[0, 360)` without snapping. Defaults to `true` for backward compatibility. */
+  readonly snapQuarterTurns?: boolean;
+};
+
 /**
- * Snaps a yaw angle in degrees to the nearest 90-degree quarter-turn and
- * returns a diagnostic warning when the input was not already a quarter-turn.
+ * Normalizes a yaw angle in degrees to `[0, 360)` without snapping to quarter turns.
+ */
+export function normalizeYawDeg(yawDeg: number): number {
+  return ((yawDeg % 360) + 360) % 360;
+}
+
+/**
+ * Normalizes a yaw angle in degrees. By default snaps to the nearest 90-degree
+ * quarter-turn and returns a diagnostic warning when the input was not already
+ * a quarter-turn. Pass `{ snapQuarterTurns: false }` to preserve organic angles.
  */
 export function normalizeYawWithWarning(
   yawDeg: number,
   propId?: string,
+  options?: YawNormalizationOptions,
 ): YawNormalizationResult {
+  const snap = options?.snapQuarterTurns ?? true;
+  if (!snap) {
+    return { snappedYaw: normalizeYawDeg(yawDeg), warning: null };
+  }
   const nearestMultiple = Math.round(yawDeg / 90) * 90;
   const snappedYaw = ((nearestMultiple % 360) + 360) % 360;
   const delta = Math.abs(yawDeg - nearestMultiple);
@@ -149,6 +167,7 @@ function makePropEntity(
   radius: number,
   height: number,
   pointer: string,
+  options?: YawNormalizationOptions,
 ): Entity {
   const half = radius * scale;
   const top = height * scale;
@@ -157,14 +176,14 @@ function makePropEntity(
     max: [floatToQ(half), floatToQ(half), floatToQ(top)],
   };
   const anchor: V = [floatToQ(x), floatToQ(y), floatToQ(z)];
-  const { snappedYaw } = normalizeYawWithWarning(yawDeg, id);
+  const { snappedYaw } = normalizeYawWithWarning(yawDeg, id, options);
   return {
     id: id as Id,
     kind: "m2",
     floor,
     pose: {
       anchor,
-      yaw: [BigInt(snappedYaw), 1n],
+      yaw: floatToQ(snappedYaw),
       scale: floatToQ(scale),
     },
     bounds,
@@ -189,11 +208,12 @@ export function decorateRooms(
   mapId: number,
   rawRooms: readonly Readonly<Record<string, J>>[],
   floorId: Id,
+  options?: YawNormalizationOptions,
 ): { readonly entities: readonly Entity[]; readonly sources: ReadonlyMap<Id, string> } {
   const entities: Entity[] = [];
   const sources = new Map<Id, string>();
   const pack = getThemePack(theme);
-  if (pack?.id !== "dwarven-industrial" || rawRooms.length === 0) {
+  if (!pack || rawRooms.length === 0) {
     return { entities, sources };
   }
 
@@ -231,6 +251,7 @@ export function decorateRooms(
         spec.radius,
         spec.height,
         `/generation/rooms/${i}/decorate/${spec.suffix}`,
+        options,
       );
       entities.push(ent);
       sources.set(ent.id, spec.modelPath);
@@ -247,8 +268,9 @@ export function decorateRooms(
 export function decorateWarnings(
   theme: DecorationTheme,
   rawRooms: readonly Readonly<Record<string, J>>[],
+  options?: YawNormalizationOptions,
 ): readonly string[] {
-  if (getThemePack(theme)?.id !== "dwarven-industrial" || rawRooms.length === 0) return [];
+  if (!getThemePack(theme) || rawRooms.length === 0) return [];
   const warnings: string[] = [];
   for (let i = 0; i < rawRooms.length; i++) {
     const r = rawRooms[i]!;
@@ -257,7 +279,11 @@ export function decorateWarnings(
     const width = typeof r["width"] === "number" && r["width"] > 8 ? r["width"] : 40;
     const props = buildRoomPropSpecs(roomId, i, rawRooms.length, length, width);
     for (const spec of props) {
-      const { warning } = normalizeYawWithWarning(spec.yawDeg, `prop-${roomId}-${spec.suffix}`);
+      const { warning } = normalizeYawWithWarning(
+        spec.yawDeg,
+        `prop-${roomId}-${spec.suffix}`,
+        options,
+      );
       if (warning) warnings.push(warning);
     }
   }
@@ -272,7 +298,7 @@ export function decorateLayerReport(
   rawRooms: readonly Readonly<Record<string, J>>[],
 ): LayerCoverageReport {
   const present = new Set<DecorationLayerId>();
-  if (getThemePack(theme)?.id === "dwarven-industrial" && rawRooms.length > 0) {
+  if (getThemePack(theme) && rawRooms.length > 0) {
     for (const l of [2, 3, 4, 5, 7] as const) present.add(l);
   }
   return validateLayerCoverage([...present]);

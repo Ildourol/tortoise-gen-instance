@@ -14,9 +14,9 @@ import {
 } from "../src/learning/index.ts";
 
 describe("V5 Continuous Improvement & Universal Dungeon Workflow", () => {
-  it("exposes 12 canonical workflow stages and 14 capabilities", () => {
+  it("exposes 12 canonical workflow stages and 27 capabilities", () => {
     assert.equal(WORKFLOW_STAGES.length, 12);
-    assert.equal(CAPABILITY_REGISTRY.length, 14);
+    assert.equal(CAPABILITY_REGISTRY.length, 27);
   });
 
   it("plans contrasting inputs (video desert city vs prompt cavern/fortress) deterministically", () => {
