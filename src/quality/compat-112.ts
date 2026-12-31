@@ -677,12 +677,23 @@ export function auditWorldPackContent(bundle: WorldPackBundle): WorldPackAuditRe
   };
 }
 
+export interface DungeonWallCollisionEvidence {
+  /** Rays crossing sections of the intended solid perimeter. */
+  readonly perimeterProbeCount: number;
+  readonly blockedPerimeterProbeCount: number;
+  /** Rays crossing the intended openings. */
+  readonly gateProbeCount: number;
+  readonly clearGateProbeCount: number;
+}
+
 export interface DungeonCompletenessInput {
   readonly mddfCount: number;
   readonly modfCount: number;
   readonly totalMcrfDoodadRefs: number;
   readonly totalMcrfWmoRefs: number;
   readonly wallCount?: number | undefined;
+  /** Supply collision readback for the final extracted geometry. */
+  readonly wallCollision?: DungeonWallCollisionEvidence | undefined;
   readonly holesCount: number;
   readonly missingAssetCount: number;
   readonly minDoodads?: number | undefined;
@@ -701,6 +712,9 @@ export interface DungeonCompletenessFinding {
     | "DUNGEON_SPARSE_DOODADS"
     | "DUNGEON_SPARSE_WMOS"
     | "DUNGEON_SPARSE_WALLS"
+    | "DUNGEON_WALL_COLLISION_EVIDENCE_INVALID"
+    | "DUNGEON_WALL_COLLISION_GAPS"
+    | "DUNGEON_GATE_COLLISION_BLOCKED"
     | "DUNGEON_UNBOUNDED_MCAL"
     | "DUNGEON_PLAYTEST_FALLING"
     | "DUNGEON_PLAYTEST_PENDING";
@@ -782,6 +796,38 @@ export function auditDungeonCompleteness(
       severity: "error",
       message: `Only ${input.wallCount} perimeter wall segments placed (minimum ${minWalls} for an enclosed dungeon).`,
     });
+  }
+
+  const wallCollision = input.wallCollision;
+  if (wallCollision !== undefined) {
+    const { perimeterProbeCount, blockedPerimeterProbeCount, gateProbeCount, clearGateProbeCount } = wallCollision;
+    const counts = [perimeterProbeCount, blockedPerimeterProbeCount, gateProbeCount, clearGateProbeCount];
+    if (
+      !counts.every((count) => Number.isSafeInteger(count) && count >= 0) ||
+      perimeterProbeCount === 0 || gateProbeCount === 0 ||
+      blockedPerimeterProbeCount > perimeterProbeCount || clearGateProbeCount > gateProbeCount
+    ) {
+      findings.push({
+        code: "DUNGEON_WALL_COLLISION_EVIDENCE_INVALID",
+        severity: "error",
+        message: "Collision readback must contain nonempty perimeter and gate probes with consistent counts.",
+      });
+    } else {
+      if (blockedPerimeterProbeCount !== perimeterProbeCount) {
+        findings.push({
+          code: "DUNGEON_WALL_COLLISION_GAPS",
+          severity: "error",
+          message: `${perimeterProbeCount - blockedPerimeterProbeCount} perimeter collision probes passed through a planned wall.`,
+        });
+      }
+      if (clearGateProbeCount !== gateProbeCount) {
+        findings.push({
+          code: "DUNGEON_GATE_COLLISION_BLOCKED",
+          severity: "error",
+          message: `${gateProbeCount - clearGateProbeCount} collision probes hit geometry inside planned gate openings.`,
+        });
+      }
+    }
   }
 
   if (input.hasUnboundedMcal === true) {

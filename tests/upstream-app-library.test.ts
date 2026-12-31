@@ -719,6 +719,44 @@ describe("src/quality/compat-112", () => {
     assert.ok(brokenCodes.has("DUNGEON_PLAYTEST_FALLING"));
   });
 
+  it("checks perimeter and gate collision independently of the placement counts", () => {
+    const input = {
+      mddfCount: 100,
+      modfCount: 8,
+      totalMcrfDoodadRefs: 140,
+      totalMcrfWmoRefs: 14,
+      wallCount: 24,
+      holesCount: 0,
+      missingAssetCount: 0,
+    };
+    const wallCollision = {
+      perimeterProbeCount: 40,
+      blockedPerimeterProbeCount: 40,
+      gateProbeCount: 6,
+      clearGateProbeCount: 6,
+    };
+    assert.equal(auditDungeonCompleteness({ ...input, wallCollision }).ok, true);
+
+    const broken = auditDungeonCompleteness({
+      ...input,
+      wallCollision: { ...wallCollision, blockedPerimeterProbeCount: 0, clearGateProbeCount: 5 },
+    });
+    assert.equal(broken.ok, false);
+    assert.deepEqual(broken.findings.map(({ code }) => code), [
+      "DUNGEON_WALL_COLLISION_GAPS", "DUNGEON_GATE_COLLISION_BLOCKED",
+    ]);
+
+    for (const invalid of [
+      { ...wallCollision, gateProbeCount: 0, clearGateProbeCount: 0 },
+      { ...wallCollision, blockedPerimeterProbeCount: 41 },
+      { ...wallCollision, perimeterProbeCount: Number.NaN },
+    ]) {
+      const report = auditDungeonCompleteness({ ...input, wallCollision: invalid });
+      assert.equal(report.ok, false);
+      assert.deepEqual(report.findings.map(({ code }) => code), ["DUNGEON_WALL_COLLISION_EVIDENCE_INVALID"]);
+    }
+  });
+
   it("audits world-pack C1-C16 referential integrity for clean and broken bundles", () => {
     const clean = auditWorldPackContent({
       creatureTemplates: [{ entry: 1000, lootId: 1000, gossipMenuId: 500, spellIds: [133] }],

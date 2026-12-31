@@ -12,6 +12,9 @@
 - Good verified outdoor desert/ruin WMOs: `QuirajTowerBase.wmo`, `QuirajTower01/02/03.wmo`, `TrollTentDesert01.wmo`, `TrollTentSand01.wmo`, `1000NeedlesBridge.wmo`.
 
 ## Wall & Decoration Recipe
+
+- Read each wall kit's extracted collision bounds before laying out a perimeter. Align the longest collision axis with the wall line, and place the last panels on each side of a gate from their measured span. Verify sampled collision across the perimeter and clearance through the intended gate centers, then rerun the navmesh route check.
+- At final collision readback, pass the blocked perimeter and clear gate counts to `auditDungeonCompleteness({ wallCollision })`. Supply both groups of probes from the same extracted tile. Placement counts and chunk references validate serialization. Use collision probes to verify actual gaps and obstructed gates.
 - **Enclosed perimeter walls:** Scale `QuirajWall01/02.m2` to **`1.5–1.6×` (`scale = 1536–1638`)** and space at `20 yd` pitch so adjacent segments overlap cleanly. Anchor corners and mid-spans with `QuirajTowerBase.wmo` / `QuirajTower03.wmo` bastion towers.
 - **Colonnades & sightlines:** Pair `QuirajPillar.m2` rows (`14–16 yd` spacing) with `UldamanBrazier01.m2` (warm orange fire) and `UldamanLamp.m2` (cool doorway accents).
 - **Boss landmarks:** Flanking `ObsidianStatue.m2` (`scale 1.5–2.3×`) + `SilithusRuinsObelisk03.m2` skyline spires.

@@ -31,6 +31,7 @@
 ## Backup & Publishing Hygiene
 
 - Check the actual storage engines before applying SQL. For MyISAM tables, a transaction rollback cannot undo writes. Capture a consistent backup and rehearse the paired forward and reverse operations on temporary copies of the live table definitions. Check exact owned IDs immediately before deployment and reconcile row state before any retry.
+- Recover files immediately when a file installation fails before SQL is sent. Once SQL execution starts, preserve the installed files if the database outcome is uncertain. Read back the owned rows and classify the outcome before deciding whether to finish activation or use paired SQL and file rollback.
 - Rebuild server height grids from serialized ADT vertex values and verify shared V9 seams. Compare client and server wet-cell placement when emitting `MLIQ`. Verify WMO interiors, bridge decks, and wall collision separately with compatible VMAP and MMAP output.
 - Use the target extractor's dry-liquid sentinel when encoding `MLIQ`. The vMaNGOS `z1.4` terrain builder expects `-500.0` for absent liquid. Verify the resulting tile exists and contains polygons even when the extractor exits successfully. Check that the intended bridge deck, entrances, and return route share a traversable component.
 - Always back up the previous `patch-b.mpq` to `artifacts/<slug>/deploy-backup/patch-b-v<N>.mpq` before overwriting.
