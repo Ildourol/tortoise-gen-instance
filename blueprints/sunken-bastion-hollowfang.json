@@ -1,0 +1,1279 @@
+{
+  "schemaVersion": 2,
+  "projectId": "sunken-bastion-hollowfang",
+  "targetProfileId": "fixture-turtle-7272",
+  "operation": "create-map",
+  "units": "yards",
+  "map": {
+    "id": "sunken-bastion-hollowfang",
+    "directory": "sunken_bastion_hollowfang",
+    "name": "Sunken Bastion of Hollowfang",
+    "instanceType": 1,
+    "minLevel": 24,
+    "maxLevel": 32,
+    "maxPlayers": 5
+  },
+  "tiles": [
+    {
+      "tileX": 32,
+      "tileY": 32
+    }
+  ],
+  "areas": [
+    {
+      "id": "hollowfang-courtyard",
+      "name": "Stage 1: Mistveil Outer Courtyard",
+      "flags": 0
+    },
+    {
+      "id": "hollowfang-inner-hall",
+      "name": "Stage 2: Ironvault Inner Hall",
+      "flags": 0
+    },
+    {
+      "id": "hollowfang-side-alcove",
+      "name": "Reliquary Side Alcove",
+      "flags": 0
+    },
+    {
+      "id": "hollowfang-deep-cavern",
+      "name": "Stage 3: Hollowfang Deep Cavern",
+      "flags": 0
+    }
+  ],
+  "artifactRoles": [
+    "client-adt",
+    "client-wdt",
+    "client-wdl",
+    "client-dbc",
+    "client-blp",
+    "client-minimap-index",
+    "client-archive-index",
+    "client-mpq",
+    "client-install-notes",
+    "preview-png",
+    "id-allocation",
+    "server-ownership",
+    "server-forward-sql",
+    "server-rollback-sql",
+    "server-instance-module",
+    "server-extractor-script",
+    "server-extractor-checklist",
+    "diagnostics",
+    "validation-report",
+    "turtle-agent-plan"
+  ],
+  "portals": [
+    {
+      "id": "hollowfang-entry",
+      "role": "entrance",
+      "floor": "stage-1-exterior",
+      "x": 60,
+      "y": -40,
+      "z": 12.5,
+      "position": {
+        "x": 60,
+        "y": -40,
+        "z": 12.5,
+        "orientation": 0.45
+      },
+      "destination": {
+        "x": 60,
+        "y": -40,
+        "z": 12.5,
+        "orientation": 0.45
+      }
+    },
+    {
+      "id": "hollowfang-to-interior",
+      "role": "transition",
+      "floor": "stage-2-interior",
+      "x": 110,
+      "y": -54,
+      "z": 14,
+      "position": {
+        "x": 110,
+        "y": -54,
+        "z": 14,
+        "orientation": 0.78
+      },
+      "destination": {
+        "x": 116,
+        "y": -48,
+        "z": 14,
+        "orientation": -0.25
+      }
+    },
+    {
+      "id": "hollowfang-to-cave",
+      "role": "transition",
+      "floor": "stage-3-cave",
+      "x": 148,
+      "y": -92,
+      "z": 6.5,
+      "position": {
+        "x": 148,
+        "y": -92,
+        "z": 6.5,
+        "orientation": -2.1
+      },
+      "destination": {
+        "x": 136,
+        "y": -114,
+        "z": 6.5,
+        "orientation": -2.8
+      }
+    },
+    {
+      "id": "hollowfang-exit",
+      "role": "exit",
+      "floor": "stage-1-exterior",
+      "x": 74,
+      "y": -96,
+      "z": 12.5,
+      "position": {
+        "x": 74,
+        "y": -96,
+        "z": 12.5,
+        "orientation": 1.57
+      },
+      "destination": {
+        "x": 60,
+        "y": -40,
+        "z": 12.5,
+        "orientation": 0
+      }
+    }
+  ],
+  "placements": [
+    {
+      "id": "courtyard-bastion-gate",
+      "kind": "door",
+      "floor": "stage-1-exterior",
+      "x": 102,
+      "y": -56,
+      "z": 12.5,
+      "radius": 2.4,
+      "height": 5,
+      "position": {
+        "x": 102,
+        "y": -56,
+        "z": 12.5,
+        "orientation": 0.45
+      }
+    },
+    {
+      "id": "inner-vault-door",
+      "kind": "door",
+      "floor": "stage-2-interior",
+      "x": 142,
+      "y": -64,
+      "z": 14,
+      "radius": 2.2,
+      "height": 4.8,
+      "position": {
+        "x": 142,
+        "y": -64,
+        "z": 14,
+        "orientation": -1.57
+      }
+    },
+    {
+      "id": "cavern-iron-grate",
+      "kind": "door",
+      "floor": "stage-3-cave",
+      "x": 126,
+      "y": -120,
+      "z": 6.5,
+      "radius": 2.6,
+      "height": 5.2,
+      "position": {
+        "x": 126,
+        "y": -120,
+        "z": 6.5,
+        "orientation": 2.9
+      }
+    },
+    {
+      "id": "hollowfang-shortcut-gate",
+      "kind": "door",
+      "floor": "stage-3-cave",
+      "x": 76,
+      "y": -92,
+      "z": 6.5,
+      "radius": 2.2,
+      "height": 4.6,
+      "position": {
+        "x": 76,
+        "y": -92,
+        "z": 6.5,
+        "orientation": 1.57
+      }
+    },
+    {
+      "id": "courtyard-watchtower-wmo",
+      "kind": "wmo",
+      "floor": "stage-1-exterior",
+      "x": 74,
+      "y": -44,
+      "z": 12.5,
+      "radius": 5.5,
+      "height": 11,
+      "position": {
+        "x": 74,
+        "y": -44,
+        "z": 12.5,
+        "orientation": 0.25
+      }
+    },
+    {
+      "id": "inner-hall-sanctum-wmo",
+      "kind": "wmo",
+      "floor": "stage-2-interior",
+      "x": 134,
+      "y": -54,
+      "z": 14,
+      "radius": 14,
+      "height": 10.5,
+      "position": {
+        "x": 134,
+        "y": -54,
+        "z": 14,
+        "orientation": -0.35
+      }
+    },
+    {
+      "id": "deep-cavern-arch-wmo",
+      "kind": "wmo",
+      "floor": "stage-3-cave",
+      "x": 104,
+      "y": -116,
+      "z": 6.5,
+      "radius": 16,
+      "height": 12,
+      "position": {
+        "x": 104,
+        "y": -116,
+        "z": 6.5,
+        "orientation": 2.6
+      }
+    },
+    {
+      "id": "decor-courtyard-campfire",
+      "kind": "doodad",
+      "floor": "stage-1-exterior",
+      "x": 66,
+      "y": -48,
+      "z": 12.5,
+      "radius": 1.2,
+      "height": 1,
+      "position": {
+        "x": 66,
+        "y": -48,
+        "z": 12.5,
+        "orientation": 0
+      }
+    },
+    {
+      "id": "decor-courtyard-banner-n",
+      "kind": "doodad",
+      "floor": "stage-1-exterior",
+      "x": 98,
+      "y": -50,
+      "z": 12.5,
+      "radius": 0.6,
+      "height": 4.2,
+      "position": {
+        "x": 98,
+        "y": -50,
+        "z": 12.5,
+        "orientation": 0.45
+      }
+    },
+    {
+      "id": "decor-courtyard-banner-s",
+      "kind": "doodad",
+      "floor": "stage-1-exterior",
+      "x": 99,
+      "y": -62,
+      "z": 12.5,
+      "radius": 0.6,
+      "height": 4.2,
+      "position": {
+        "x": 99,
+        "y": -62,
+        "z": 12.5,
+        "orientation": 0.45
+      }
+    },
+    {
+      "id": "decor-courtyard-crates",
+      "kind": "doodad",
+      "floor": "stage-1-exterior",
+      "x": 82,
+      "y": -62,
+      "z": 12.5,
+      "radius": 1.4,
+      "height": 1.6,
+      "position": {
+        "x": 82,
+        "y": -62,
+        "z": 12.5,
+        "orientation": 1.1
+      }
+    },
+    {
+      "id": "decor-courtyard-barrels",
+      "kind": "doodad",
+      "floor": "stage-1-exterior",
+      "x": 88,
+      "y": -46,
+      "z": 12.5,
+      "radius": 1.1,
+      "height": 1.3,
+      "position": {
+        "x": 88,
+        "y": -46,
+        "z": 12.5,
+        "orientation": 2.3
+      }
+    },
+    {
+      "id": "decor-courtyard-brazier-1",
+      "kind": "doodad",
+      "floor": "stage-1-exterior",
+      "x": 70,
+      "y": -56,
+      "z": 12.5,
+      "radius": 0.8,
+      "height": 2.1,
+      "position": {
+        "x": 70,
+        "y": -56,
+        "z": 12.5,
+        "orientation": 0
+      }
+    },
+    {
+      "id": "decor-courtyard-oasis-shrub",
+      "kind": "doodad",
+      "floor": "stage-1-exterior",
+      "x": 63,
+      "y": -60,
+      "z": 12.5,
+      "radius": 1.5,
+      "height": 2,
+      "position": {
+        "x": 63,
+        "y": -60,
+        "z": 12.5,
+        "orientation": 0.7
+      }
+    },
+    {
+      "id": "decor-interior-pillar-nw",
+      "kind": "doodad",
+      "floor": "stage-2-interior",
+      "x": 124,
+      "y": -46,
+      "z": 14,
+      "radius": 1.1,
+      "height": 6.5,
+      "position": {
+        "x": 124,
+        "y": -46,
+        "z": 14,
+        "orientation": 0
+      }
+    },
+    {
+      "id": "decor-interior-pillar-ne",
+      "kind": "doodad",
+      "floor": "stage-2-interior",
+      "x": 144,
+      "y": -48,
+      "z": 14,
+      "radius": 1.1,
+      "height": 6.5,
+      "position": {
+        "x": 144,
+        "y": -48,
+        "z": 14,
+        "orientation": 0
+      }
+    },
+    {
+      "id": "decor-interior-pillar-sw",
+      "kind": "doodad",
+      "floor": "stage-2-interior",
+      "x": 126,
+      "y": -70,
+      "z": 14,
+      "radius": 1.1,
+      "height": 6.5,
+      "position": {
+        "x": 126,
+        "y": -70,
+        "z": 14,
+        "orientation": 0
+      }
+    },
+    {
+      "id": "decor-interior-pillar-se",
+      "kind": "doodad",
+      "floor": "stage-2-interior",
+      "x": 146,
+      "y": -72,
+      "z": 14,
+      "radius": 1.1,
+      "height": 6.5,
+      "position": {
+        "x": 146,
+        "y": -72,
+        "z": 14,
+        "orientation": 0
+      }
+    },
+    {
+      "id": "decor-interior-brazier-dais-l",
+      "kind": "doodad",
+      "floor": "stage-2-interior",
+      "x": 130,
+      "y": -80,
+      "z": 14,
+      "radius": 0.7,
+      "height": 2.2,
+      "position": {
+        "x": 130,
+        "y": -80,
+        "z": 14,
+        "orientation": 0
+      }
+    },
+    {
+      "id": "decor-interior-brazier-dais-r",
+      "kind": "doodad",
+      "floor": "stage-2-interior",
+      "x": 142,
+      "y": -80,
+      "z": 14,
+      "radius": 0.7,
+      "height": 2.2,
+      "position": {
+        "x": 142,
+        "y": -80,
+        "z": 14,
+        "orientation": 0
+      }
+    },
+    {
+      "id": "decor-interior-bookshelf-alcove",
+      "kind": "doodad",
+      "floor": "stage-2-interior",
+      "x": 118,
+      "y": -76,
+      "z": 14,
+      "radius": 1.2,
+      "height": 3.2,
+      "position": {
+        "x": 118,
+        "y": -76,
+        "z": 14,
+        "orientation": 1.57
+      }
+    },
+    {
+      "id": "decor-interior-alchemy-table",
+      "kind": "doodad",
+      "floor": "stage-2-interior",
+      "x": 114,
+      "y": -66,
+      "z": 14,
+      "radius": 1.3,
+      "height": 1.4,
+      "position": {
+        "x": 114,
+        "y": -66,
+        "z": 14,
+        "orientation": 0.2
+      }
+    },
+    {
+      "id": "decor-interior-weapon-rack",
+      "kind": "doodad",
+      "floor": "stage-2-interior",
+      "x": 150,
+      "y": -58,
+      "z": 14,
+      "radius": 0.9,
+      "height": 2.3,
+      "position": {
+        "x": 150,
+        "y": -58,
+        "z": 14,
+        "orientation": -1.57
+      }
+    },
+    {
+      "id": "decor-interior-hanging-banner",
+      "kind": "doodad",
+      "floor": "stage-2-interior",
+      "x": 136,
+      "y": -52,
+      "z": 14,
+      "radius": 0.8,
+      "height": 4,
+      "position": {
+        "x": 136,
+        "y": -52,
+        "z": 14,
+        "orientation": 0
+      }
+    },
+    {
+      "id": "decor-cave-crystal-cluster-1",
+      "kind": "doodad",
+      "floor": "stage-3-cave",
+      "x": 130,
+      "y": -112,
+      "z": 6.5,
+      "radius": 1.4,
+      "height": 3.4,
+      "position": {
+        "x": 130,
+        "y": -112,
+        "z": 6.5,
+        "orientation": 0.4
+      }
+    },
+    {
+      "id": "decor-cave-crystal-cluster-2",
+      "kind": "doodad",
+      "floor": "stage-3-cave",
+      "x": 92,
+      "y": -126,
+      "z": 6.5,
+      "radius": 1.6,
+      "height": 3.8,
+      "position": {
+        "x": 92,
+        "y": -126,
+        "z": 6.5,
+        "orientation": 2.1
+      }
+    },
+    {
+      "id": "decor-cave-mushroom-ring-1",
+      "kind": "doodad",
+      "floor": "stage-3-cave",
+      "x": 114,
+      "y": -108,
+      "z": 6.5,
+      "radius": 1.5,
+      "height": 1.5,
+      "position": {
+        "x": 114,
+        "y": -108,
+        "z": 6.5,
+        "orientation": 1.2
+      }
+    },
+    {
+      "id": "decor-cave-mushroom-ring-2",
+      "kind": "doodad",
+      "floor": "stage-3-cave",
+      "x": 86,
+      "y": -106,
+      "z": 6.5,
+      "radius": 1.4,
+      "height": 1.4,
+      "position": {
+        "x": 86,
+        "y": -106,
+        "z": 6.5,
+        "orientation": 2.9
+      }
+    },
+    {
+      "id": "decor-cave-stalagmite-nw",
+      "kind": "doodad",
+      "floor": "stage-3-cave",
+      "x": 82,
+      "y": -118,
+      "z": 6.5,
+      "radius": 1.8,
+      "height": 5.2,
+      "position": {
+        "x": 82,
+        "y": -118,
+        "z": 6.5,
+        "orientation": 0.8
+      }
+    },
+    {
+      "id": "decor-cave-ribcage-bones",
+      "kind": "doodad",
+      "floor": "stage-3-cave",
+      "x": 100,
+      "y": -124,
+      "z": 6.5,
+      "radius": 2.2,
+      "height": 2.8,
+      "position": {
+        "x": 100,
+        "y": -124,
+        "z": 6.5,
+        "orientation": -0.6
+      }
+    },
+    {
+      "id": "decor-cave-miner-cart",
+      "kind": "doodad",
+      "floor": "stage-3-cave",
+      "x": 120,
+      "y": -126,
+      "z": 6.5,
+      "radius": 1.3,
+      "height": 1.5,
+      "position": {
+        "x": 120,
+        "y": -126,
+        "z": 6.5,
+        "orientation": 3
+      }
+    },
+    {
+      "id": "decor-cave-glow-lantern",
+      "kind": "doodad",
+      "floor": "stage-3-cave",
+      "x": 96,
+      "y": -112,
+      "z": 6.5,
+      "radius": 0.5,
+      "height": 2,
+      "position": {
+        "x": 96,
+        "y": -112,
+        "z": 6.5,
+        "orientation": 0
+      }
+    },
+    {
+      "id": "decor-interior-alcove-brazier",
+      "kind": "doodad",
+      "floor": "stage-2-interior",
+      "x": 112,
+      "y": -73,
+      "z": 14,
+      "radius": 0.7,
+      "height": 2.1,
+      "position": {
+        "x": 112,
+        "y": -73,
+        "z": 14,
+        "orientation": 0
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "id": "courtyard-scout-pull",
+      "role": "pull",
+      "count": 3,
+      "floor": "stage-1-exterior",
+      "x": 72,
+      "y": -52,
+      "z": 12.5,
+      "position": {
+        "x": 72,
+        "y": -52,
+        "z": 12.5,
+        "orientation": 3.14
+      }
+    },
+    {
+      "id": "courtyard-patrol-pair",
+      "role": "pull",
+      "count": 2,
+      "floor": "stage-1-exterior",
+      "x": 80,
+      "y": -62,
+      "z": 12.5,
+      "position": {
+        "x": 80,
+        "y": -62,
+        "z": 12.5,
+        "orientation": 2.6
+      }
+    },
+    {
+      "id": "warden-kestrel",
+      "role": "boss",
+      "isBoss": true,
+      "floor": "stage-1-exterior",
+      "x": 102,
+      "y": -50,
+      "z": 12.5,
+      "position": {
+        "x": 102,
+        "y": -50,
+        "z": 12.5,
+        "orientation": 2.85
+      }
+    },
+    {
+      "id": "interior-acolyte-pull",
+      "role": "pull",
+      "count": 3,
+      "floor": "stage-2-interior",
+      "x": 128,
+      "y": -58,
+      "z": 14,
+      "position": {
+        "x": 128,
+        "y": -58,
+        "z": 14,
+        "orientation": 1.57
+      }
+    },
+    {
+      "id": "alcove-relic-guardian",
+      "role": "pull",
+      "count": 2,
+      "floor": "stage-2-interior",
+      "x": 116,
+      "y": -72,
+      "z": 14,
+      "position": {
+        "x": 116,
+        "y": -72,
+        "z": 14,
+        "orientation": 0
+      }
+    },
+    {
+      "id": "archivist-vorak",
+      "role": "boss",
+      "isBoss": true,
+      "floor": "stage-2-interior",
+      "x": 136,
+      "y": -82,
+      "z": 14,
+      "position": {
+        "x": 136,
+        "y": -82,
+        "z": 14,
+        "orientation": 1.57
+      }
+    },
+    {
+      "id": "cavern-stalker-pack",
+      "role": "pull",
+      "count": 4,
+      "floor": "stage-3-cave",
+      "x": 122,
+      "y": -116,
+      "z": 6.5,
+      "position": {
+        "x": 122,
+        "y": -116,
+        "z": 6.5,
+        "orientation": 0.25
+      }
+    },
+    {
+      "id": "cavern-spore-pack",
+      "role": "pull",
+      "count": 3,
+      "floor": "stage-3-cave",
+      "x": 108,
+      "y": -122,
+      "z": 6.5,
+      "position": {
+        "x": 108,
+        "y": -122,
+        "z": 6.5,
+        "orientation": 0.45
+      }
+    },
+    {
+      "id": "hollowfang-broodmother",
+      "role": "boss",
+      "isBoss": true,
+      "floor": "stage-3-cave",
+      "x": 92,
+      "y": -114,
+      "z": 6.5,
+      "position": {
+        "x": 92,
+        "y": -114,
+        "z": 6.5,
+        "orientation": 0.1
+      }
+    }
+  ],
+  "chests": [
+    {
+      "id": "alcove-reliquary-chest",
+      "objectIdRef": "hollowfang-reliquary-template",
+      "spawnIdRef": "hollowfang-reliquary-spawn",
+      "tile": {
+        "tileX": 32,
+        "tileY": 32
+      },
+      "position": {
+        "x": 114,
+        "y": -75,
+        "z": 14
+      },
+      "yawDeg": 45,
+      "lootTableId": "hollowfang-alcove-loot",
+      "unlockEncounterId": "alcove-relic-guardian",
+      "floor": "stage-2-interior"
+    },
+    {
+      "id": "broodmother-hoard-chest",
+      "objectIdRef": "hollowfang-hoard-template",
+      "spawnIdRef": "hollowfang-hoard-spawn",
+      "tile": {
+        "tileX": 32,
+        "tileY": 32
+      },
+      "position": {
+        "x": 78,
+        "y": -118,
+        "z": 6.5
+      },
+      "yawDeg": 0,
+      "lootTableId": "hollowfang-final-loot",
+      "unlockEncounterId": "hollowfang-broodmother",
+      "floor": "stage-3-cave"
+    },
+    {
+      "id": "courtyard-warden-chest",
+      "objectIdRef": "hollowfang-warden-template",
+      "spawnIdRef": "hollowfang-warden-spawn",
+      "tile": {
+        "tileX": 32,
+        "tileY": 32
+      },
+      "position": {
+        "x": 96,
+        "y": -44,
+        "z": 12.5
+      },
+      "yawDeg": 180,
+      "lootTableId": "hollowfang-courtyard-loot",
+      "unlockEncounterId": "warden-kestrel",
+      "floor": "stage-1-exterior"
+    }
+  ],
+  "lootTables": [
+    {
+      "id": "hollowfang-courtyard-loot",
+      "items": [
+        {
+          "itemId": 7067,
+          "chance": 0.45
+        },
+        {
+          "itemId": 13446,
+          "chance": 0.35
+        }
+      ]
+    },
+    {
+      "id": "hollowfang-alcove-loot",
+      "items": [
+        {
+          "itemId": 7069,
+          "chance": 0.6
+        },
+        {
+          "itemId": 13444,
+          "chance": 0.5
+        }
+      ]
+    },
+    {
+      "id": "hollowfang-final-loot",
+      "items": [
+        {
+          "itemId": 7067,
+          "chance": 0.75
+        },
+        {
+          "itemId": 7069,
+          "chance": 0.75
+        },
+        {
+          "itemId": 13446,
+          "chance": 0.65
+        },
+        {
+          "itemId": 13444,
+          "chance": 0.65
+        },
+        {
+          "itemId": 13442,
+          "chance": 0.55
+        },
+        {
+          "itemId": 7070,
+          "chance": 0.5
+        }
+      ]
+    }
+  ],
+  "generation": {
+    "source": "procedural",
+    "revision": "hmd-v7-hollowfang-3stage-creative",
+    "seed": 42069,
+    "budgets": {
+      "maxEntities": 256,
+      "maxScatter": 96
+    },
+    "rooms": [
+      {
+        "id": "stage1-mistveil-courtyard",
+        "kind": "room",
+        "floor": "stage-1-exterior",
+        "x": 84,
+        "y": -64,
+        "z": 12.5,
+        "width": 68,
+        "length": 68
+      },
+      {
+        "id": "stage2-ironvault-hall",
+        "kind": "room",
+        "floor": "stage-2-interior",
+        "x": 132,
+        "y": -66,
+        "z": 14,
+        "width": 60,
+        "length": 64
+      },
+      {
+        "id": "stage2-reliquary-alcove",
+        "kind": "room",
+        "floor": "stage-2-interior",
+        "x": 116,
+        "y": -72,
+        "z": 14,
+        "width": 28,
+        "length": 28
+      },
+      {
+        "id": "stage3-hollowfang-cavern",
+        "kind": "room",
+        "floor": "stage-3-cave",
+        "x": 108,
+        "y": -116,
+        "z": 6.5,
+        "width": 92,
+        "length": 56
+      }
+    ],
+    "edges": [
+      {
+        "id": "e-entry-courtyard",
+        "from": "hollowfang-entry",
+        "to": "stage1-mistveil-courtyard",
+        "width": 6
+      },
+      {
+        "id": "e-courtyard-interior",
+        "from": "stage1-mistveil-courtyard",
+        "to": "stage2-ironvault-hall",
+        "width": 6
+      },
+      {
+        "id": "e-interior-alcove",
+        "from": "stage2-ironvault-hall",
+        "to": "stage2-reliquary-alcove",
+        "width": 5
+      },
+      {
+        "id": "e-interior-cavern",
+        "from": "stage2-ironvault-hall",
+        "to": "stage3-hollowfang-cavern",
+        "width": 6
+      },
+      {
+        "id": "e-cavern-shortcut",
+        "from": "stage3-hollowfang-cavern",
+        "to": "stage1-mistveil-courtyard",
+        "width": 5
+      },
+      {
+        "id": "e-p1",
+        "from": "hollowfang-entry",
+        "to": "courtyard-scout-pull",
+        "width": 6
+      },
+      {
+        "id": "e-p2",
+        "from": "courtyard-scout-pull",
+        "to": "courtyard-patrol-pair",
+        "width": 6
+      },
+      {
+        "id": "e-p3",
+        "from": "courtyard-patrol-pair",
+        "to": "warden-kestrel",
+        "width": 6
+      },
+      {
+        "id": "e-p4",
+        "from": "warden-kestrel",
+        "to": "hollowfang-to-interior",
+        "width": 6
+      },
+      {
+        "id": "e-p5",
+        "from": "hollowfang-to-interior",
+        "to": "interior-acolyte-pull",
+        "width": 6
+      },
+      {
+        "id": "e-p6",
+        "from": "interior-acolyte-pull",
+        "to": "alcove-relic-guardian",
+        "width": 5
+      },
+      {
+        "id": "e-p7",
+        "from": "alcove-relic-guardian",
+        "to": "alcove-reliquary-chest",
+        "width": 5
+      },
+      {
+        "id": "e-p8",
+        "from": "interior-acolyte-pull",
+        "to": "archivist-vorak",
+        "width": 6
+      },
+      {
+        "id": "e-p9",
+        "from": "archivist-vorak",
+        "to": "hollowfang-to-cave",
+        "width": 6
+      },
+      {
+        "id": "e-p10",
+        "from": "hollowfang-to-cave",
+        "to": "cavern-stalker-pack",
+        "width": 6
+      },
+      {
+        "id": "e-p11",
+        "from": "cavern-stalker-pack",
+        "to": "cavern-spore-pack",
+        "width": 6
+      },
+      {
+        "id": "e-p12",
+        "from": "cavern-spore-pack",
+        "to": "hollowfang-broodmother",
+        "width": 6
+      },
+      {
+        "id": "e-p13",
+        "from": "hollowfang-broodmother",
+        "to": "broodmother-hoard-chest",
+        "width": 6
+      },
+      {
+        "id": "e-p14",
+        "from": "broodmother-hoard-chest",
+        "to": "hollowfang-exit",
+        "width": 6
+      }
+    ],
+    "encounterStates": [
+      {
+        "id": "hollowfang-entry",
+        "next": "courtyard-scout-pull"
+      },
+      {
+        "id": "courtyard-scout-pull",
+        "next": "courtyard-patrol-pair"
+      },
+      {
+        "id": "courtyard-patrol-pair",
+        "next": "warden-kestrel"
+      },
+      {
+        "id": "warden-kestrel",
+        "next": "hollowfang-to-interior"
+      },
+      {
+        "id": "hollowfang-to-interior",
+        "next": "interior-acolyte-pull"
+      },
+      {
+        "id": "interior-acolyte-pull",
+        "next": "archivist-vorak"
+      },
+      {
+        "id": "archivist-vorak",
+        "next": "hollowfang-to-cave"
+      },
+      {
+        "id": "hollowfang-to-cave",
+        "next": "cavern-stalker-pack"
+      },
+      {
+        "id": "cavern-stalker-pack",
+        "next": "cavern-spore-pack"
+      },
+      {
+        "id": "cavern-spore-pack",
+        "next": "hollowfang-broodmother"
+      },
+      {
+        "id": "hollowfang-broodmother",
+        "next": "broodmother-hoard-chest"
+      },
+      {
+        "id": "broodmother-hoard-chest",
+        "next": "hollowfang-exit"
+      }
+    ],
+    "operations": [
+      {
+        "kind": "plateau",
+        "cx": 4160,
+        "cy": 4160,
+        "radius": 48,
+        "height": 12.5,
+        "blend": 18
+      },
+      {
+        "kind": "plateau",
+        "cx": 4210,
+        "cy": 4148,
+        "radius": 38,
+        "height": 14,
+        "blend": 16
+      },
+      {
+        "kind": "plateau",
+        "cx": 4198,
+        "cy": 4120,
+        "radius": 22,
+        "height": 10.25,
+        "blend": 16
+      },
+      {
+        "kind": "plateau",
+        "cx": 4186,
+        "cy": 4096,
+        "radius": 52,
+        "height": 6.5,
+        "blend": 24
+      }
+    ],
+    "patrols": [
+      {
+        "id": "courtyard-watch-patrol",
+        "floor": "stage-1-exterior",
+        "members": [
+          "courtyard-patrol-pair"
+        ],
+        "points": [
+          {
+            "x": 84,
+            "y": -72,
+            "z": 12.5
+          },
+          {
+            "x": 88,
+            "y": -62,
+            "z": 12.5
+          },
+          {
+            "x": 80,
+            "y": -68,
+            "z": 12.5
+          }
+        ]
+      },
+      {
+        "id": "cavern-stalker-patrol",
+        "floor": "stage-3-cave",
+        "members": [
+          "cavern-spore-pack"
+        ],
+        "points": [
+          {
+            "x": 106,
+            "y": -134,
+            "z": 6.5
+          },
+          {
+            "x": 120,
+            "y": -136,
+            "z": 6.5
+          },
+          {
+            "x": 132,
+            "y": -134,
+            "z": 6.5
+          }
+        ]
+      }
+    ],
+    "scatter": [
+      {
+        "id": "courtyard-clutter-scatter",
+        "assetId": "prop-crates-barrels",
+        "kind": "m2",
+        "count": 16,
+        "avoidWater": true,
+        "clearanceYards": 4,
+        "maxSlope": 0.3
+      },
+      {
+        "id": "interior-banner-pillar-scatter",
+        "assetId": "prop-pillar-brazier",
+        "kind": "m2",
+        "count": 20,
+        "avoidWater": true,
+        "clearanceYards": 5,
+        "maxSlope": 0.2
+      },
+      {
+        "id": "cavern-crystal-mushroom-scatter",
+        "assetId": "prop-crystal-shroom",
+        "kind": "m2",
+        "count": 28,
+        "avoidWater": false,
+        "clearanceYards": 3,
+        "maxSlope": 0.45
+      },
+      {
+        "id": "cavern-bones-rubble-scatter",
+        "assetId": "prop-bones-rubble",
+        "kind": "m2",
+        "count": 10,
+        "avoidWater": false,
+        "clearanceYards": 3,
+        "maxSlope": 0.45
+      }
+    ]
+  },
+  "playtest": {
+    "mode": "offline-mock",
+    "loopbackHost": "127.0.0.1",
+    "scenarios": [
+      "solo-explore",
+      "full-clear",
+      "reset-check"
+    ]
+  },
+  "validation": {
+    "tier": "preflight"
+  }
+}

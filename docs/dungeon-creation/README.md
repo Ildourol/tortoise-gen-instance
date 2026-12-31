@@ -38,3 +38,23 @@ Clean-room TypeScript modules in `hmd` distill concepts from **5** audited read-
 | `src/workflow/doc-usage-verifier.ts` | Internal `hmd` governance gate | Verifies all **13** canonical docs are consulted across **>= 2** stages (`design`, `plan`, `compile`, `validate`, `review`) with SHA-256 hashes and rule-level pass/fail evidence. |
 
 > **Related:** [../project/dungeon-design-and-build-playbook.md](../project/dungeon-design-and-build-playbook.md) · [../project/self-optimization-history.md](../project/self-optimization-history.md)
+
+
+## 10-Agent Sequential Stage-Wave Workflow
+
+When generating or rebuilding a complete dungeon, execute **10 sequential agent waves** (one agent per stage, each validating and handing off to the next):
+
+| Wave | Agent Role | Primary Output | Gate Before Next Wave |
+|---|---|---|---|
+| **Wave 1** | Ground / Floor Builder | `rooms`, `operations`, `edges`, stage Z elevations | Non-linear topology & floor heights frozen |
+| **Wave 2** | Textures & Water | Texture palettes, `MCAL`/`MCSH` rules, water basins | Surface contrast & wet/dry zones documented |
+| **Wave 3** | Walls, Gates & WMOs | `wmo` shells, `door` gates, shortcut barrier | Collision bounds & `floor` tags verified |
+| **Wave 4** | Design & Decorations | Placed `doodad` props, lighting, `scatter` clusters | All props seated on stage floor height |
+| **Wave 5** | Creatures & Patrols | Trash packs, creature scales, `patrols` | `>= 6–9 yd` clearance from unrelated spawns |
+| **Wave 6** | Bosses & Mechanics | Boss arenas, `isBoss` placements, phase mechanics | Arena spacing & progression order checked |
+| **Wave 7** | Loot Tables & Chests | `lootTables`, unlockable `chests`, reward tiers | Unlock links & floor tags valid |
+| **Wave 8** | Scripts & Dialogue | EventAI say/yell, paired SQL, instance module | Rollback pair & ID ceiling verified |
+| **Wave 9** | Connections & Transitions | `portals`, stage transitions, shortcut loops | Sinuosity `>= 1.6`, no broken links |
+| **Wave 10** | Final Verifications & Tests | `validate --tier full`, `npm run check`, `compile` | `0` errors + complete bundle manifest |
+
+> **Mandatory Multi-Round Execution Rule (`OPT-024`):** Do **not** rush or replace the 10 waves with a single script. Always spawn **5 dedicated subagents for Waves 1–5**, wait for all 5 reports, then spawn **5 dedicated subagents for Waves 6–10**. Each agent must perform real design thinking, audit upstream outputs, consult online references (Wowpedia, Mobalytics, Wowhead, Icy Veins) where relevant, and recommend/apply concrete optimizations before passing its gate.

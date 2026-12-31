@@ -34,7 +34,20 @@ docs:
    10. Paired forward/rollback SQL generation with ID ceiling checks
    11. Geometry (`G2-G14`), content (`C1-C16`), and `compat-112` verification
    12. Doc-usage verification, iterative repair, and handoff/release gate
-4. **Multi-Agent Fan-Out**: Dispatch independent stages in parallel (e.g., documentation audits, disjoint module edits). Block dependent stages until upstream contracts (heightfield, room coordinates, ID ranges) are frozen.
+4. **10-Agent Multi-Round Sequential Wave Protocol (MUST — Never Substitute With One Script)**: Every full dungeon creation/rebuild **must** spawn dedicated subagents across two batched rounds (**5 subagents for Waves 1–5**, wait for all 5 reports, then **5 subagents for Waves 6–10**). **Do not rush** — each agent must:
+   - Think through design tradeoffs and edge cases for its wave (no rubber-stamp checks).
+   - Research/cite online WoW references (Wowpedia, Mobalytics, Wowhead, Icy Veins) where relevant to improve layout, pacing, visuals, or mechanics.
+   - Audit the previous wave's output, propose/apply concrete optimizations inside scope, and log lessons in `docs/project/self-optimization-history.md`.
+   - **Wave 1 (`ground-floor-agent`):** Full terrain/floor heightfield (`rooms`, `operations`, stage Z elevations, non-linear layout graph).
+   - **Wave 2 (`textures-water-agent`):** Surface texture palettes, blending rules, `MCAL`/`MCSH` notes, and liquid/water basins.
+   - **Wave 3 (`walls-wmo-agent`):** Structural WMOs, gates, doors, shortcut barriers, and room collision boundaries.
+   - **Wave 4 (`design-decor-agent`):** Dense multi-theme doodads, lighting accents, landmarks, and procedural `scatter` clusters.
+   - **Wave 5 (`creatures-patrols-agent`):** Trash packs, room-size-matched creature scales (`0.5–0.9` small, `1.0–1.2` humanoid), and patrol routes with `>= 6–9 yd` clearance.
+   - **Wave 6 (`bosses-mechanics-agent`):** Boss placements (`1.5–2.2` scale), phases, aggro/phase/death mechanics, and arena spacing.
+   - **Wave 7 (`loot-chests-agent`):** Room-tiered `lootTables`, unlockable `chests`, and gold/item reward pacing.
+   - **Wave 8 (`scripts-dialogue-agent`):** EventAI `creature_ai_texts` + `creature_ai_scripts`, paired forward/rollback SQL, and instance module hooks.
+   - **Wave 9 (`connections-transitions-agent`):** Portals, stage transitions, one-way shortcut loops, `edges`, `encounterStates`, sinuosity audit (`>= 1.6`), and **in-game minimap (`md5translate.trs` + tile BLPs) + world/instance map icons** (`WorldMapArea.dbc` / `AreaPOI.dbc` pins for entrance, bosses, gates, chests, exit).
+   - **Wave 10 (`verification-tests-compile-agent`):** `hmd validate --tier full` (`0` errors), `npm run check`, `npm test`, and `hmd compile` bundle verification.
 5. **Multi-Stage Doc Verification**: Run `src/workflow/doc-usage-verifier.ts` at key stage transitions to confirm every agent read and applied the authoritative `docs/dungeon-creation/` rules.
 6. **Self-Optimization Logging**: If any bug, gap, or improved rule is discovered inside `hmd`, apply the fix within scope and record it in `docs/project/self-optimization-history.md`.
 
