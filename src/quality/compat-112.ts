@@ -676,3 +676,144 @@ export function auditWorldPackContent(bundle: WorldPackBundle): WorldPackAuditRe
     findings,
   };
 }
+
+export interface DungeonCompletenessInput {
+  readonly mddfCount: number;
+  readonly modfCount: number;
+  readonly totalMcrfDoodadRefs: number;
+  readonly totalMcrfWmoRefs: number;
+  readonly wallCount?: number | undefined;
+  readonly holesCount: number;
+  readonly missingAssetCount: number;
+  readonly minDoodads?: number | undefined;
+  readonly minWmos?: number | undefined;
+  readonly minWalls?: number | undefined;
+  readonly hasUnboundedMcal?: boolean | undefined;
+  readonly playtestWalkVerified?: boolean | undefined;
+  readonly playtestFallingDetected?: boolean | undefined;
+}
+
+export interface DungeonCompletenessFinding {
+  readonly code:
+    | "DUNGEON_MISSING_ASSETS"
+    | "DUNGEON_TERRAIN_HOLES"
+    | "DUNGEON_EMPTY_MCRF"
+    | "DUNGEON_SPARSE_DOODADS"
+    | "DUNGEON_SPARSE_WMOS"
+    | "DUNGEON_SPARSE_WALLS"
+    | "DUNGEON_UNBOUNDED_MCAL"
+    | "DUNGEON_PLAYTEST_FALLING"
+    | "DUNGEON_PLAYTEST_PENDING";
+  readonly severity: CompatSeverity;
+  readonly message: string;
+}
+
+export interface DungeonCompletenessReport {
+  readonly ok: boolean;
+  readonly errorCount: number;
+  readonly warningCount: number;
+  readonly findings: readonly DungeonCompletenessFinding[];
+}
+
+/**
+ * Audits whether a compiled dungeon ADT meets minimum enclosed-dungeon completeness
+ * and playtest traversal rules (prevents empty open fields, missing MTEX[0] green terrain,
+ * invisible MDDF/MODF objects, accidental 0x3C terrain holes, and falling bugs).
+ */
+export function auditDungeonCompleteness(
+  input: DungeonCompletenessInput,
+): DungeonCompletenessReport {
+  const minDoodads = input.minDoodads ?? 80;
+  const minWmos = input.minWmos ?? 6;
+  const minWalls = input.minWalls ?? 16;
+  const findings: DungeonCompletenessFinding[] = [];
+
+  if (input.missingAssetCount > 0) {
+    findings.push({
+      code: "DUNGEON_MISSING_ASSETS",
+      severity: "error",
+      message: `${input.missingAssetCount} MTEX/MMDX/MWMO paths are missing from verified client MPQs (causes #00FF00 green terrain or invisible objects).`,
+    });
+  }
+
+  if (input.holesCount > 0) {
+    findings.push({
+      code: "DUNGEON_TERRAIN_HOLES",
+      severity: "error",
+      message: `MCNK holes (offset 0x3C) sum to ${input.holesCount}; expected 0 unless explicitly carving (check nMapObjRefs is at 0x38).`,
+    });
+  }
+
+  if (input.mddfCount > 0 && input.totalMcrfDoodadRefs === 0) {
+    findings.push({
+      code: "DUNGEON_EMPTY_MCRF",
+      severity: "error",
+      message: `ADT places ${input.mddfCount} MDDF doodads but MCNK.nDoodadRefs (0x10) sums to 0.`,
+    });
+  }
+
+  if (input.modfCount > 0 && input.totalMcrfWmoRefs === 0) {
+    findings.push({
+      code: "DUNGEON_EMPTY_MCRF",
+      severity: "error",
+      message: `ADT places ${input.modfCount} MODF WMOs but MCNK.nMapObjRefs (0x38) sums to 0.`,
+    });
+  }
+
+  if (input.mddfCount < minDoodads) {
+    findings.push({
+      code: "DUNGEON_SPARSE_DOODADS",
+      severity: "error",
+      message: `Only ${input.mddfCount} MDDF doodads placed (minimum ${minDoodads} for a packed dungeon).`,
+    });
+  }
+
+  if (input.modfCount < minWmos) {
+    findings.push({
+      code: "DUNGEON_SPARSE_WMOS",
+      severity: "error",
+      message: `Only ${input.modfCount} MODF WMOs placed (minimum ${minWmos} for enclosed bastions/bridges/structures).`,
+    });
+  }
+
+  if (input.wallCount !== undefined && input.wallCount < minWalls) {
+    findings.push({
+      code: "DUNGEON_SPARSE_WALLS",
+      severity: "error",
+      message: `Only ${input.wallCount} perimeter wall segments placed (minimum ${minWalls} for an enclosed dungeon).`,
+    });
+  }
+
+  if (input.hasUnboundedMcal === true) {
+    findings.push({
+      code: "DUNGEON_UNBOUNDED_MCAL",
+      severity: "error",
+      message: "Unbounded or flat-chunk MCAL blend detected; use per-pixel 64x64 smoothstep masks bounded in both X and Y.",
+    });
+  }
+
+  if (input.playtestFallingDetected === true) {
+    findings.push({
+      code: "DUNGEON_PLAYTEST_FALLING",
+      severity: "error",
+      message: "Playtest agent detected falling through terrain or floor seams.",
+    });
+  }
+
+  if (input.playtestWalkVerified === false) {
+    findings.push({
+      code: "DUNGEON_PLAYTEST_PENDING",
+      severity: "warning",
+      message: "Headless playtest agent traversal has not yet been executed against an isolated live realm (requires AUTH-05).",
+    });
+  }
+
+  const errorCount = findings.filter((f) => f.severity === "error").length;
+  const warningCount = findings.length - errorCount;
+  return {
+    ok: errorCount === 0,
+    errorCount,
+    warningCount,
+    findings,
+  };
+}

@@ -52,6 +52,7 @@ import {
 } from "../src/formats/adt/diff-and-id.ts";
 import {
   auditWorldPackContent,
+  auditDungeonCompleteness,
   checkVanilla112Compat,
 } from "../src/quality/compat-112.ts";
 
@@ -665,6 +666,57 @@ describe("src/quality/compat-112", () => {
     assert.ok(codes.has("COMPAT_UNSUPPORTED_LIQUID"));
     assert.ok(codes.has("COMPAT_MODF_0X3E_NONZERO"));
     assert.ok(codes.has("COMPAT_MCAL_MISSING_0X8000"));
+
+    const emptyMcrf = checkVanilla112Compat({
+      mddfCount: 18,
+      modfCount: 4,
+      totalMcrfDoodadRefs: 0,
+      totalMcrfWmoRefs: 0,
+    });
+    assert.equal(emptyMcrf.ok, false);
+    assert.equal(emptyMcrf.errorCount, 2);
+    assert.ok(emptyMcrf.findings.every((f) => f.code === "COMPAT_EMPTY_MCRF_REFS"));
+  });
+
+  it("audits enclosed dungeon completeness and rejects empty/holey/green builds", () => {
+    const complete = auditDungeonCompleteness({
+      mddfCount: 219,
+      modfCount: 15,
+      totalMcrfDoodadRefs: 866,
+      totalMcrfWmoRefs: 291,
+      wallCount: 48,
+      holesCount: 0,
+      missingAssetCount: 0,
+      hasUnboundedMcal: false,
+      playtestWalkVerified: false,
+      playtestFallingDetected: false,
+    });
+    assert.equal(complete.ok, true);
+    assert.equal(complete.errorCount, 0);
+    assert.equal(complete.warningCount, 1);
+    assert.equal(complete.findings[0]?.code, "DUNGEON_PLAYTEST_PENDING");
+
+    const broken = auditDungeonCompleteness({
+      mddfCount: 18,
+      modfCount: 4,
+      totalMcrfDoodadRefs: 0,
+      totalMcrfWmoRefs: 0,
+      wallCount: 0,
+      holesCount: 12,
+      missingAssetCount: 1,
+      hasUnboundedMcal: true,
+      playtestFallingDetected: true,
+    });
+    assert.equal(broken.ok, false);
+    const brokenCodes = new Set(broken.findings.map((f) => f.code));
+    assert.ok(brokenCodes.has("DUNGEON_MISSING_ASSETS"));
+    assert.ok(brokenCodes.has("DUNGEON_TERRAIN_HOLES"));
+    assert.ok(brokenCodes.has("DUNGEON_EMPTY_MCRF"));
+    assert.ok(brokenCodes.has("DUNGEON_SPARSE_DOODADS"));
+    assert.ok(brokenCodes.has("DUNGEON_SPARSE_WMOS"));
+    assert.ok(brokenCodes.has("DUNGEON_SPARSE_WALLS"));
+    assert.ok(brokenCodes.has("DUNGEON_UNBOUNDED_MCAL"));
+    assert.ok(brokenCodes.has("DUNGEON_PLAYTEST_FALLING"));
   });
 
   it("audits world-pack C1-C16 referential integrity for clean and broken bundles", () => {
