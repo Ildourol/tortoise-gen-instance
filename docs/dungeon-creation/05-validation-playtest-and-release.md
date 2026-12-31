@@ -32,3 +32,11 @@
 - Never commit extracted game assets, `.mpq` files, or real credentials to Git source history.
 - Publish compiled binaries (`patch-b.mpq`, `turtle-agent.exe`) only to **GitHub Releases** alongside an updated `SHA256SUMS.txt`.
 - Log every internal `hmd` fix or new doc in [../project/self-optimization-history.md](../project/self-optimization-history.md).
+
+
+## vMaNGOS Extractor Limitations for Custom Maps (`OPT-026`)
+
+Verified live against `Projects Twow\vmangos-test-builds\stage-extractors\Extractors\`:
+- **`MapExtractor.exe`:** Reads only `patch.MPQ` through `patch-9.MPQ` (skips `patch-a.mpq`, `patch-b.mpq`, `patch-c.mpq`, etc.) and has no single-map CLI flag.
+- **`MoveMapGenerator.exe` (`contrib/mmap/src/MapBuilder.cpp` lines 162, 174, 190–209):** Hardcodes a **3-digit Map ID** (`substr(0, 3)`, `substr(3, 2)`, `substr(5, 2)`), so any custom map with a 4–5 digit ID (`>= 1000`, e.g., `60001`, `60002`, `60003`) is skipped with `Tile [32,32] not found in valid tile range!`.
+- **Long-term fix:** Patch `MapBuilder.cpp` to parse variable-width Map IDs (strip `.map` and slice the last 4 digits as `tileY` / `tileX`, the prefix as `mapID`) and rebuild `MoveMapGenerator.exe`, **or** assign custom maps unused IDs `< 1000` (e.g. `900–999`).

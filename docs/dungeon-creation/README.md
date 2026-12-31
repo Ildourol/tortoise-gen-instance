@@ -40,21 +40,24 @@ Clean-room TypeScript modules in `hmd` distill concepts from **5** audited read-
 > **Related:** [../project/dungeon-design-and-build-playbook.md](../project/dungeon-design-and-build-playbook.md) · [../project/self-optimization-history.md](../project/self-optimization-history.md)
 
 
-## 10-Agent Sequential Stage-Wave Workflow
+## 20-Step Deep Multi-Round Dungeon Pipeline (~15 min)
 
-When generating or rebuilding a complete dungeon, execute **10 sequential agent waves** (one agent per stage, each validating and handing off to the next):
+Every complete dungeon creation or rebuild executes **4 sequential multi-agent rounds** (5 dedicated subagents per round = **20 steps**) with **6 mandatory sub-test gates (`G1–G6`)**:
 
-| Wave | Agent Role | Primary Output | Gate Before Next Wave |
-|---|---|---|---|
-| **Wave 1** | Ground / Floor Builder | `rooms`, `operations`, `edges`, stage Z elevations | Non-linear topology & floor heights frozen |
-| **Wave 2** | Textures & Water | Texture palettes, `MCAL`/`MCSH` rules, water basins | Surface contrast & wet/dry zones documented |
-| **Wave 3** | Walls, Gates & WMOs | `wmo` shells, `door` gates, shortcut barrier | Collision bounds & `floor` tags verified |
-| **Wave 4** | Design & Decorations | Placed `doodad` props, lighting, `scatter` clusters | All props seated on stage floor height |
-| **Wave 5** | Creatures & Patrols | Trash packs, creature scales, `patrols` | `>= 6–9 yd` clearance from unrelated spawns |
-| **Wave 6** | Bosses & Mechanics | Boss arenas, `isBoss` placements, phase mechanics | Arena spacing & progression order checked |
-| **Wave 7** | Loot Tables & Chests | `lootTables`, unlockable `chests`, reward tiers | Unlock links & floor tags valid |
-| **Wave 8** | Scripts & Dialogue | EventAI say/yell, paired SQL, instance module | Rollback pair & ID ceiling verified |
-| **Wave 9** | Connections & Transitions | `portals`, stage transitions, shortcut loops | Sinuosity `>= 1.6`, no broken links |
-| **Wave 10** | Final Verifications & Tests | `validate --tier full`, `npm run check`, `compile` | `0` errors + complete bundle manifest |
+| Round | Steps | Sub-Test Gate |
+|---|---|---|
+| **Round A: Foundation & Terrain** | 1. Online research & roster → 2. Free **3-digit Map ID (`< 1000`)** & tile `32,32` negative coords → 3. Non-linear layout graph → 4. Shared `HeightfieldSpec` terrain & ramps → 5. Smoothstep textures (`16–24 yd`) & water basins | **G1:** sinuosity `>= 1.6` · **G2:** every `MTEX` verified in real client MPQs |
+| **Round B: Architecture, Decor & Population** | 6. Real `MWMO` shells & gates → 7. Hero landmarks & lighting anchors → 8. Dense multi-theme `doodad` + `scatter` → 9. Trash packs, scales & patrols (`>= 16 yd` clearance) → 10. Bosses & 1.12.1-safe multi-phase mechanics | **G3:** `validateAdt()` `0` errors + `0` missing `MMDX`/`MWMO` |
+| **Round C: Rewards, Scripting, Maps & SQL** | 11. Room-tiered `lootTables` (zero orphans) & chests → 12. EventAI / `broadcast_text` / module hooks → 13. Full base `Map.dbc` (clone working row: `LoadingScreenID`, `field 16=-1`, `field 41=1.0f`, `field 5=0`) & `AreaTable.dbc` → 14. Full `md5translate.trs` + minimap BLP + world-map POI pins → 15. Paired forward/rollback SQL with real `display_id1` & `item_template` IDs | **G4:** round-trip MPQ extract & hash parity · **G5:** live DB schema/column check (`loot_id=0` on empty trash) |
+| **Round D: Package, Extract, Smoke & Release** | 16. `hmd validate --tier full` (`0` errors) + `hmd compile` → 17. Pack & copy client-safe `patch-<letter>.mpq` (`AUTH-01`) → 18. Sync `server\dbc`, build `<id>3232.map`, run `MoveMapGenerator.exe <id> --tile 32,32` (`AUTH-02`) → 19. Apply SQL (`AUTH-03`), verify row counts & restart `mangosd` → 20. `npm run verify`, optimization log, gitignore check, release (`AUTH-06`/`AUTH-08`) | **G6:** `mangosd` boots past `Starting Map System` cleanly & `.go xyz` lands inside tile `32,32` |
 
-> **Mandatory Multi-Round Execution Rule (`OPT-024`):** Do **not** rush or replace the 10 waves with a single script. Always spawn **5 dedicated subagents for Waves 1–5**, wait for all 5 reports, then spawn **5 dedicated subagents for Waves 6–10**. Each agent must perform real design thinking, audit upstream outputs, consult online references (Wowpedia, Mobalytics, Wowhead, Icy Veins) where relevant, and recommend/apply concrete optimizations before passing its gate.
+> **Mandatory Multi-Round Execution Rule (`OPT-029`):** Do **not** rush or collapse the 20 steps into a single script. Run all 4 rounds deliberately (~15 min end-to-end budget for a full dungeon build) with real design thinking, online research, sub-tests `G1–G6`, and concrete optimizations logged at each gate.
+
+
+### Flexible ~15-Minute Deep-Engineering Target (`OPT-031`)
+The `~15 min` budget is a **quality target, not a strict timer** (never sleep or pad artificially). Spend real engineering time across the 20 steps on:
+1. Live client MPQ asset verification (`MTEX`/`MMDX`/`MWMO` byte-for-byte — zero synthetic stubs)
+2. Multi-layer `MCAL`/`MCSH` terrain + `MCLQ` water + real placed `MDDF`/`MODF` doodads/WMOs inside the ADT
+3. Boss mechanics + `broadcast_text`/`script_texts` dialogue + paired forward/rollback SQL
+4. `MoveMapGenerator` navmesh extraction + `mangosd` boot/log check (`DBErrors.log` + `Server.log`)
+5. Full `npm run verify` suite (`tsc --noEmit`, all tests, build, CLI smoke) before committing or releasing.

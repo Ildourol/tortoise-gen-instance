@@ -34,20 +34,31 @@ docs:
    10. Paired forward/rollback SQL generation with ID ceiling checks
    11. Geometry (`G2-G14`), content (`C1-C16`), and `compat-112` verification
    12. Doc-usage verification, iterative repair, and handoff/release gate
-4. **10-Agent Multi-Round Sequential Wave Protocol (MUST — Never Substitute With One Script)**: Every full dungeon creation/rebuild **must** spawn dedicated subagents across two batched rounds (**5 subagents for Waves 1–5**, wait for all 5 reports, then **5 subagents for Waves 6–10**). **Do not rush** — each agent must:
-   - Think through design tradeoffs and edge cases for its wave (no rubber-stamp checks).
-   - Research/cite online WoW references (Wowpedia, Mobalytics, Wowhead, Icy Veins) where relevant to improve layout, pacing, visuals, or mechanics.
-   - Audit the previous wave's output, propose/apply concrete optimizations inside scope, and log lessons in `docs/project/self-optimization-history.md`.
-   - **Wave 1 (`ground-floor-agent`):** Full terrain/floor heightfield (`rooms`, `operations`, stage Z elevations, non-linear layout graph).
-   - **Wave 2 (`textures-water-agent`):** Surface texture palettes, blending rules, `MCAL`/`MCSH` notes, and liquid/water basins.
-   - **Wave 3 (`walls-wmo-agent`):** Structural WMOs, gates, doors, shortcut barriers, and room collision boundaries.
-   - **Wave 4 (`design-decor-agent`):** Dense multi-theme doodads, lighting accents, landmarks, and procedural `scatter` clusters.
-   - **Wave 5 (`creatures-patrols-agent`):** Trash packs, room-size-matched creature scales (`0.5–0.9` small, `1.0–1.2` humanoid), and patrol routes with `>= 6–9 yd` clearance.
-   - **Wave 6 (`bosses-mechanics-agent`):** Boss placements (`1.5–2.2` scale), phases, aggro/phase/death mechanics, and arena spacing.
-   - **Wave 7 (`loot-chests-agent`):** Room-tiered `lootTables`, unlockable `chests`, and gold/item reward pacing.
-   - **Wave 8 (`scripts-dialogue-agent`):** EventAI `creature_ai_texts` + `creature_ai_scripts`, paired forward/rollback SQL, and instance module hooks.
-   - **Wave 9 (`connections-transitions-agent`):** Portals, stage transitions, one-way shortcut loops, `edges`, `encounterStates`, sinuosity audit (`>= 1.6`), and **in-game minimap (`md5translate.trs` + tile BLPs) + world/instance map icons** (`WorldMapArea.dbc` / `AreaPOI.dbc` pins for entrance, bosses, gates, chests, exit).
-   - **Wave 10 (`verification-tests-compile-agent`):** `hmd validate --tier full` (`0` errors), `npm run check`, `npm test`, and `hmd compile` bundle verification.
+4. **20-Step Deep Multi-Round Dungeon Pipeline (target ~15 min — flexible quality budget, never rush)**: Every full dungeon creation/rebuild **must** run across **4 batched multi-agent rounds** (5 dedicated subagents per round = 20 distinct steps, with **6 mandatory sub-test gates** in between). The ~15 min target is for real engineering depth (live asset verification, multi-layer `MCAL`/`MCLQ`/`MDDF`/`MODF` ADT authoring, dialogue SQL, navmesh extraction, and full `npm run verify`), never artificial waiting. Each agent must audit its inputs, cite online WoW references (Wowpedia, Mobalytics, Wowhead, Icy Veins) where relevant, run its sub-test, apply concrete optimizations, and log lessons in `docs/project/self-optimization-history.md`.
+   - **Round A — Foundation & Terrain (Steps 1–5):**
+     1. `brief-research-agent` — Online research (Wowpedia/Mobalytics/Wowhead/Icy Veins), level band, biome theme, boss/trash roster.
+     2. `map-id-coords-agent` — Reserve free **3-digit Map ID (`< 1000`)** for stock `MoveMapGenerator`, lock tile `32,32` negative world coords (`X,Y ∈ [-533.33, 0]`).
+     3. `layout-graph-agent` — Non-linear rooms, doglegs, side alcoves, shortcut loop; **Sub-Test G1:** sinuosity `>= 1.6`.
+     4. `ground-floor-agent` — Shared `HeightfieldSpec` terrain plateaus, stepped switchback ramps (`Z` span `>= 6–8 yd`), boss daises.
+     5. `textures-water-agent` — `MCAL`/`MCSH` smoothstep blend (`16–24 yd`), water basins, shoreline depth; **Sub-Test G2:** verify every `MTEX` path exists in real client MPQs (zero synthetic stubs).
+   - **Round B — Architecture, Decor & Population (Steps 6–10):**
+     6. `walls-wmo-agent` — Real verified `MWMO` shells, `door` gates, collision bounds, shortcut seam ramp/trigger.
+     7. `decor-hero-agent` — Focal landmarks, boss dais framing, lighting anchors (braziers/lanterns/crystals).
+     8. `decor-scatter-agent` — Dense multi-theme `doodad` + `scatter` clutter (`maxScatter` headroom check); **Sub-Test G3:** `validateAdt()` `0` errors + `0` missing `MMDX`/`MWMO`.
+     9. `creatures-patrols-agent` — Trash packs, room-size-matched `display_scale1` (`0.5–0.9` / `1.0–1.2`), patrol routes (`>= 16 yd` clearance from stationary packs/bosses).
+     10. `bosses-mechanics-agent` — Boss placements (`1.5–2.2` scale), tanking/kite spacing, 1.12.1-safe multi-phase mechanics & LoS pillar usage.
+   - **Round C — Rewards, Scripting, Maps & SQL (Steps 11–15):**
+     11. `loot-chests-agent` — Room-tiered `lootTables` (zero orphaned tables), unique final-boss drops, unlockable chests with explicit `floor` tags.
+     12. `scripts-dialogue-agent` — EventAI / `broadcast_text` / `script_texts` (never assume `creature_ai_texts` on vMaNGOS) + paired C++ instance module hooks.
+     13. `dbc-merge-agent` — Clone a **verified working row** from full base `Map.dbc` (preserving `LoadingScreenID`, `field 16 = -1`, `field 41 = 1.0f`, `field 5 = 0`) and full base `AreaTable.dbc` (**never** overwrite with synthetic stubs).
+     14. `minimap-worldmap-agent` — Emit tile BLP, append to **full** `md5translate.trs`, verify `WorldMapArea.dbc` / `WorldMapOverlay.dbc` / `AreaPOI.dbc` icon pins; **Sub-Test G4:** round-trip MPQ extract & hash parity.
+     15. `sql-pair-agent` — Emit paired forward/rollback SQL using real verified `display_id1`, `item_template`, `gameobject_template` IDs, clean `loot_id = 0` on trash without loot rows; **Sub-Test G5:** dry-run / schema-column check (`display_id1`, `health_multiplier`, `gold_min`/`gold_max`).
+   - **Round D — Packaging, Extraction, Tests & Release (Steps 16–20):**
+     16. `hmd-validate-agent` — Run `hmd validate --tier full` (`0` errors) + `hmd compile` + bundle manifest SHA-256 disk check.
+     17. `client-mpq-agent` — Pack client-safe `patch-<letter>.mpq`, copy to approved isolated test client `Data\` (`AUTH-01`), verify exact size & SHA-256.
+     18. `server-extract-agent` — Sync merged `server\dbc`, generate/extract `server\maps\<id>3232.map`, run `MoveMapGenerator.exe <id> --tile 32,32` with piped stdin `"2\r\n\r\n"` (`AUTH-02`).
+     19. `server-db-smoke-agent` — Apply forward SQL to isolated local DB (`AUTH-03`), verify row counts & clean `DBErrors.log`, restart `mangosd` cleanly; **Sub-Test G6:** confirm `mangosd` boots past `Starting Map System` with `0` fatal errors and `.go xyz` lands inside tile `32,32`.
+     20. `qa-release-handoff-agent` — Run `npm run verify`, update `docs/project/self-optimization-history.md`, verify `local-data/*` stays gitignored, publish clean Git commit/release (`AUTH-06`/`AUTH-08`) when approved.
 5. **Multi-Stage Doc Verification**: Run `src/workflow/doc-usage-verifier.ts` at key stage transitions to confirm every agent read and applied the authoritative `docs/dungeon-creation/` rules.
 6. **Self-Optimization Logging**: If any bug, gap, or improved rule is discovered inside `hmd`, apply the fix within scope and record it in `docs/project/self-optimization-history.md`.
 
